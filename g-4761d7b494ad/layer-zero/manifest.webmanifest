@@ -1,7 +1,7 @@
 {
- "name": "LAYER ZERO",
- "short_name": "Layer Zero",
- "description": "One-tap isometric stacking arcade.",
+ "name": "LAYER TILT",
+ "short_name": "Layer Tilt",
+ "description": "Stack it, tilt it, don't let it topple. Classic mode inside.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
