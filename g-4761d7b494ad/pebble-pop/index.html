@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Pebble Pop</title>
+<style>
+  :root {
+    --bg-top: #eef5fb;
+    --bg-bot: #dce9f5;
+    --card: rgba(255, 255, 255, 0.86);
+    --card-border: rgba(152, 180, 206, 0.45);
+    --ink: #2c3e50;
+    --muted: #6c7f93;
+    --accent: #4c9be8;
+    --accent-dark: #357ec7;
+    --danger: #e55365;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    color: var(--ink);
+  }
+
+  #app {
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: max(6px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+  }
+
+  /* Top bar: Title + 44x44 icon buttons */
+  .top-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 2px;
+  }
+
+  .brand-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffffff 0%, #7ad7f0 32%, #6c7ef5 75%, #4a55c8 100%);
+    box-shadow: 0 2px 5px rgba(74, 85, 200, 0.28);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    border: 1.5px solid var(--card-border);
+    background: var(--card);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(44, 62, 80, 0.07);
+    transition: transform 0.08s ease, background 0.12s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.93);
+    background: #ffffff;
+  }
+
+  .icon-btn svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon-btn.muted {
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.58);
+  }
+
+  /* Stats strip: Score, Best, Next */
+  .stats-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1.5px solid var(--card-border);
+    border-radius: 13px;
+    padding: 4px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    box-shadow: 0 2px 6px rgba(44, 62, 80, 0.05);
+    min-width: 0;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    line-height: 1.1;
+  }
+
+  .stat-value {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .next-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+  }
+
+  #nextCanvas {
+    width: 34px;
+    height: 34px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Playfield container */
+  .stage-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  #gameCanvas {
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #gameCanvas:active {
+    cursor: grabbing;
+  }
+
+  /* Evolution legend bar */
+  .legend-bar {
+    width: 100%;
+    height: 26px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--card-border);
+    border-radius: 13px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  #legendCanvas {
+    width: 100%;
+    height: 22px;
+    display: block;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(34, 49, 66, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 20;
+  }
+
+  .overlay.show {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 300px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 14px 36px rgba(26, 42, 60, 0.24);
+    border: 1.5px solid rgba(180, 204, 226, 0.55);
+  }
+
+  .modal h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .modal p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .result-box {
+    background: #f2f7fc;
+    border-radius: 13px;
+    padding: 10px 8px;
+  }
+
+  .result-box .stat-value {
+    font-size: 22px;
+  }
+
+  .new-best-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ffb84d, #f97316);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+  }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 10px 16px;
+    transition: transform 0.08s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #5aa9f2 0%, #3d89d6 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(61, 137, 214, 0.32);
+  }
+
+  .btn-secondary {
+    background: #edf3f9;
+    color: var(--ink);
+  }
+
+  .btn-danger {
+    background: #fdebec;
+    color: #c9374a;
+  }
+
+  /* Portrait-only prompt for small landscape phones */
+  .rotate-lock {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bot));
+    z-index: 99;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rotate-lock svg {
+    width: 48px;
+    height: 48px;
+    stroke: var(--accent-dark);
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .rotate-lock h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .rotate-lock p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .rotate-lock {
+      display: flex;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <h1>PEBBLE POP</h1>
+    </div>
+    <div class="controls">
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound">
+        <svg id="soundIcon" viewBox="0 0 24 24">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+        </svg>
+      </button>
+      <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause game" title="Pause">
+        <svg viewBox="0 0 24 24">
+          <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
+          <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
+        </svg>
+      </button>
+      <button id="restartBtn" class="icon-btn" type="button" aria-label="Restart game" title="Restart">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 12a8 8 0 1 1-2.35-5.65"></path>
+          <polyline points="20 4 20 10 14 10"></polyline>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="stats-bar" aria-label="Game stats">
+    <div class="stat-card">
+      <span class="stat-label">Score</span>
+      <span id="scoreVal" class="stat-value">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Best</span>
+      <span id="bestVal" class="stat-value">0</span>
+    </div>
+    <div class="stat-card next-card">
+      <span class="stat-label">Next</span>
+      <canvas id="nextCanvas" width="68" height="68" aria-label="Next pebble preview"></canvas>
+    </div>
+  </section>
+
+  <main class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas" aria-label="Pebble Pop glass jar"></canvas>
+  </main>
+
+  <footer class="legend-bar" aria-label="Pebble size order">
+    <canvas id="legendCanvas"></canvas>
+  </footer>
+
+  <!-- Pause Overlay -->
+  <div id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="modal">
+      <h2 id="pauseTitle">Paused</h2>
+      <p>Take a breather. Your pebbles will wait right here.</p>
+      <div class="btn-stack">
+        <button id="resumeBtn" class="btn btn-primary" type="button">Resume</button>
+        <button id="pauseRestartBtn" class="btn btn-secondary" type="button">Restart Jar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restart Confirm Overlay -->
+  <div id="confirmOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h2 id="confirmTitle">Start Fresh?</h2>
+      <p>This will empty the jar and reset your current score.</p>
+      <div class="btn-stack">
+        <button id="confirmRestartBtn" class="btn btn-danger" type="button">Yes, Restart</button>
+        <button id="cancelRestartBtn" class="btn btn-secondary" type="button">Keep Playing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameOverOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <div class="modal">
+      <h2 id="overTitle">Jar Full!</h2>
+      <div id="newBestBadge" class="new-best-badge" style="display:none;">NEW BEST SCORE</div>
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="stat-label">Score</div>
+          <div id="finalScore" class="stat-value">0</div>
+        </div>
+        <div class="result-box">
+          <div class="stat-label">Best</div>
+          <div id="finalBest" class="stat-value">0</div>
+        </div>
+      </div>
+      <p id="bestPebbleText">Biggest pebble: Pebble</p>
+      <div class="btn-stack">
+        <button id="playAgainBtn" class="btn btn-primary" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Portrait Lock Overlay -->
+<div class="rotate-lock" aria-live="polite">
+  <svg viewBox="0 0 24 24">
+    <rect x="6" y="3" width="12" height="18" rx="2.5"></rect>
+    <line x1="11" y1="18" x2="13" y2="18"></line>
+  </svg>
+  <h2>Portrait Mode Only</h2>
+  <p>Rotate your phone upright to play Pebble Pop.</p>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Logical game coordinates
+  const W = 360;
+  const H = 520;
+  const JAR_LEFT = 22;
+  const JAR_RIGHT = 338;
+  const JAR_TOP = 94;
+  const JAR_BOTTOM = 496;
+  const DANGER_Y = 132;
+  const DROP_Y = 56;
+
+  // Physics constants
+  const FIXED_DT = 1 / 60;
+  const SUBSTEPS = 4;
+  const SUB_DT = FIXED_DT / SUBSTEPS;
+  const GRAVITY = 1280;
+  const DROP_COOLDOWN = 0.36;
+  const DANGER_LIMIT = 2.0;
+
+  // 11 pebble tiers: tiny grey pebble -> big glowing crystal
+  const TIERS = [
+    { name: 'Grey Pebble',   r: 13,   score: 2,    hi: '#d7dde3', mid: '#9aa4ae', lo: '#6d7782', rim: '#5a646e', style: 'speckle' },
+    { name: 'River Blue',    r: 17,   score: 4,    hi: '#b8e8ff', mid: '#5bb8f5', lo: '#3288cc', rim: '#276da6', style: 'band' },
+    { name: 'Mint Stone',    r: 21.5, score: 8,    hi: '#bdf7dc', mid: '#52d197', lo: '#289c68', rim: '#1e7d52', style: 'leaf' },
+    { name: 'Sunny Citrine', r: 26.5, score: 16,   hi: '#fff2b0', mid: '#ffd147', lo: '#dfa014', rim: '#b8800b', style: 'ring' },
+    { name: 'Peach Coral',   r: 32,   score: 32,   hi: '#ffd0bf', mid: '#ff8a65', lo: '#d95333', rim: '#b53d21', style: 'stripe' },
+    { name: 'Rose Quartz',   r: 38.5, score: 64,   hi: '#ffc7e3', mid: '#f26bb0', lo: '#c4377e', rim: '#9e2563', style: 'heart' },
+    { name: 'Amethyst',      r: 45.5, score: 128,  hi: '#dfd2ff', mid: '#9f7ef7', lo: '#6a44cc', rim: '#5130a8', style: 'hex' },
+    { name: 'Sea Jade',      r: 53.5, score: 256,  hi: '#b5fff4', mid: '#26ccb8', lo: '#0e8c7e', rim: '#0a6e63', style: 'jade' },
+    { name: 'Amber Sun',     r: 62,   score: 512,  hi: '#ffe0b3', mid: '#f79036', lo: '#c4580c', rim: '#9c4106', style: 'sun' },
+    { name: 'Ruby Garnet',   r: 71.5, score: 1024, hi: '#ffc2ce', mid: '#f03e5d', lo: '#a61432', rim: '#820c24', style: 'gem' },
+    { name: 'Star Crystal',  r: 82,   score: 2048, hi: '#ffffff', mid: '#7ce7ff', lo: '#8c6bff', rim: '#5b42c4', style: 'crystal' }
+  ];
+
+  // Drop weights for the 5 smallest tiers (0..4)
+  const DROP_WEIGHTS = [0.27, 0.26, 0.22, 0.15, 0.10];
+
+  // LocalStorage keys
+  const KEY_BEST = 'pebble_pop_best_v1';
+  const KEY_SOUND = 'pebble_pop_sound_v1';
+
+  // DOM elements
+  const stageWrap = document.getElementById('stageWrap');
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const nextCanvas = document.getElementById('nextCanvas');
+  const nextCtx = nextCanvas.getContext('2d');
+  const legendCanvas = document.getElementById('legendCanvas');
+  const legendCtx = legendCanvas.getContext('2d');
+
+  const scoreEl = document.getElementById('scoreVal');
+  const bestEl = document.getElementById('bestVal');
+  const soundBtn = document.getElementById('soundBtn');
+  const soundIcon = document.getElementById('soundIcon');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const confirmOverlay = document.getElementById('confirmOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+  const resumeBtn = document.getElementById('resumeBtn');
+  const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+  const confirmRestartBtn = document.getElementById('confirmRestartBtn');
+  const cancelRestartBtn = document.getElementById('cancelRestartBtn');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  const finalScoreEl = document.getElementById('finalScore');
+  const finalBestEl = document.getElementById('finalBest');
+  const newBestBadge = document.getElementById('newBestBadge');
+  const bestPebbleText = document.getElementById('bestPebbleText');
+
+  // Safe localStorage helpers
+  function loadStorage(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveStorage(key, value) {
+    try {
+      localStorage.setItem(key, String(value));
+    } catch (_) {}
+  }
+
+  // Web Audio Synthesizer (zero external assets)
+  const Sound = (() => {
+    let ac = null;
+    let enabled = loadStorage(KEY_SOUND, '1') !== '0';
+    let lastClink = 0;
+
+    // Pleasant ascending pentatonic scale for merges
+    const NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
+
+    function ensure() {
+      if (!enabled) return null;
+      try {
+        if (!ac) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ac = new AudioCtx();
+        }
+        if (ac.state === 'suspended') ac.resume();
+        return ac;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function unlock() {
+      ensure();
+    }
+
+    function setEnabled(val) {
+      enabled = !!val;
+      saveStorage(KEY_SOUND, enabled ? '1' : '0');
+      if (enabled) ensure();
+    }
+
+    function isEnabled() {
+      return enabled;
+    }
+
+    function playDrop() {
+      const c = ensure();
+      if (!c) return;
+      try {
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, t);
+        osc.frequency.exponentialRampToValueAtTime(185, t + 0.08);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.095);
+      } catch (_) {}
+    }
+
+    function playClink(speed) {
+      const c = ensure();
+      if (!c) return;
+      const now = performance.now();
+      if (now - lastClink < 65) return;
+      lastClink = now;
+      try {
+        const vol = Math.min(0.065, Math.max(0.012, (speed - 95) / 3800));
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        const base = 240 + Math.random() * 90;
+        osc.frequency.setValueAtTime(base, t);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.72, t + 0.035);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.04);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.045);
+      } catch (_) {}
+    }
+
+    function playMerge(tier, combo) {
+      const c = ensure();
+      if (!c) return;
+      try {
+        const t = c.currentTime;
+        const idx = Math.min(NOTES.length - 1, tier);
+        const freq = NOTES[idx] * (1 + Math.min(combo - 1, 4) * 0.03);
+
+        // Soft pop transient
+        const popOsc = c.createOscillator();
+        const popGain = c.createGain();
+        popOsc.type = 'sine';
+        popOsc.frequency.setValueAtTime(freq * 0.55, t);
+        popOsc.frequency.exponentialRampToValueAtTime(freq * 1.15, t + 0.055);
+        popGain.gain.setValueAtTime(0.001, t);
+        popGain.gain.linearRampToValueAtTime(0.16, t + 0.01);
+        popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+        popOsc.connect(popGain);
+        popGain.connect(c.destination);
+        popOsc.start(t);
+        popOsc.stop(t + 0.08);
+
+        // Pleasant chime overtone
+        const bellOsc = c.createOscillator();
+        const bellGain = c.createGain();
+        bellOsc.type = 'triangle';
+        bellOsc.frequency.setValueAtTime(freq, t + 0.015);
+        bellGain.gain.setValueAtTime(0.001, t + 0.015);
+        bellGain.gain.linearRampToValueAtTime(0.12, t + 0.03);
+        bellGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.28 + tier * 0.02);
+        bellOsc.connect(bellGain);
+        bellGain.connect(c.destination);
+        bellOsc.start(t + 0.015);
+        bellOsc.stop(t + 0.32 + tier * 0.02);
+
+        // Extra sparkle chord for big gems (tier >= 6)
+        if (tier >= 6) {
+          const fifth = c.createOscillator();
+          const fGain = c.createGain();
+          fifth.type = 'sine';
+          fifth.frequency.setValueAtTime(freq * 1.5, t + 0.045);
+          fGain.gain.setValueAtTime(0.001, t + 0.045);
+          fGain.gain.linearRampToValueAtTime(0.08, t + 0.065);
+          fGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+          fifth.connect(fGain);
+          fGain.connect(c.destination);
+          fifth.start(t + 0.045);
+          fifth.stop(t + 0.38);
+        }
+      } catch (_) {}
+    }
+
+    function playCrystalNova() {
+      const c = ensure();
+      if (!c) return;
+      try {
+        const chord = [1046.5, 1318.5, 1568.0, 2093.0];
+        chord.forEach((f, i) => {
+          const t = c.currentTime + i * 0.055;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.58);
+        });
+      } catch (_) {}
+    }
+
+    function playWarn() {
+      const c = ensure();
+      if (!c) return;
+      try {
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.12);
+      } catch (_) {}
+    }
+
+    function playGameOver() {
+      const c = ensure();
+      if (!c) return;
+      try {
+        const notes = [440, 392, 329.63];
+        notes.forEach((f, i) => {
+          const t = c.currentTime + i * 0.13;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.10, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.32);
+        });
+      } catch (_) {}
+    }
+
+    return { unlock, setEnabled, isEnabled, playDrop, playClink, playMerge, playCrystalNova, playWarn, playGameOver };
+  })();
+
+  // Game state
+  let pebbles = [];
+  let particles = [];
+  let rings = [];
+  let popups = [];
+
+  let score = 0;
+  let bestScore = Math.max(0, parseInt(loadStorage(KEY_BEST, '0'), 10) || 0);
+  let beatBestThisRun = false;
+  let maxTierReached = 0;
+
+  let currentTier = 0;
+  let nextTier = 1;
+  let dropCount = 0;
+  let aimX = W * 0.5;
+  let isDragging = false;
+  let activePointerId = null;
+  let dropCooldown = 0;
+  let hangPopAnim = 1;
+  let hasShownHint = false;
+
+  let comboCount = 0;
+  let comboTimer = 0;
+
+  let dangerTimer = 0;
+  let warnTickStage = 0;
+  let elapsedTime = 0;
+
+  let state = 'playing'; // 'playing' | 'paused' | 'confirm' | 'gameover'
+
+  let canvasScale = 1;
+  let dpr = 1;
+  let nextId = 1;
+
+  function pickDroppableTier(isEarly) {
+    if (isEarly) return Math.floor(Math.random() * 3);
+    let r = Math.random();
+    let acc = 0;
+    for (let i = 0; i < DROP_WEIGHTS.length; i++) {
+      acc += DROP_WEIGHTS[i];
+      if (r <= acc) return i;
+    }
+    return 0;
+  }
+
+  function createPebble(tier, x, y, vx, vy, isMerged) {
+    const r = TIERS[tier].r;
+    const mass = r * r * 0.01;
+    return {
+      id: nextId++,
+      tier,
+      r,
+      x,
+      y,
+      vx: vx || 0,
+      vy: vy || 0,
+      angle: (Math.random() - 0.5) * 0.6,
+      omega: (Math.random() - 0.5) * 0.4,
+      mass,
+      invMass: 1 / mass,
+      invInertia: 1 / (0.5 * mass * r * r),
+      hasCollided: !!isMerged,
+      scaleAnim: isMerged ? 0.55 : 1,
+      merged: false,
+      overLine: false
+    };
+  }
+
+  function clampAim(x, tier) {
+    const r = TIERS[tier].r;
+    const pad = 3;
+    return Math.max(JAR_LEFT + r + pad, Math.min(JAR_RIGHT - r - pad, x));
+  }
+
+  function addScore(points) {
+    score += points;
+    if (score > bestScore) {
+      bestScore = score;
+      beatBestThisRun = true;
+      saveStorage(KEY_BEST, bestScore);
+    }
+    updateHud();
+  }
+
+  function updateHud() {
+    scoreEl.textContent = score.toLocaleString();
+    bestEl.textContent = bestScore.toLocaleString();
+  }
+
+  function updateSoundButton() {
+    const on = Sound.isEnabled();
+    soundBtn.classList.toggle('muted', !on);
+    soundBtn.setAttribute('aria-label', on ? 'Mute sound' : 'Unmute sound');
+    if (on) {
+      soundIcon.innerHTML =
+        '<path d="M11 5L6 9H3v6h3l5 4V5z"></path>' +
+        '<path d="M15.5 8.5a5 5 0 0 1 0 7"></path>' +
+        '<path d="M18.5 5.5a9 9 0 0 1 0 13"></path>';
+    } else {
+      soundIcon.innerHTML =
+        '<path d="M11 5L6 9H3v6h3l5 4V5z"></path>' +
+        '<line x1="22" y1="9" x2="16" y2="15"></line>' +
+        '<line x1="16" y1="9" x2="22" y2="15"></line>';
+    }
+  }
+
+  function resetGame() {
+    pebbles = [];
+    particles = [];
+    rings = [];
+    popups = [];
+    score = 0;
+    beatBestThisRun = false;
+    maxTierReached = 0;
+    dropCount = 0;
+    comboCount = 0;
+    comboTimer = 0;
+    dangerTimer = 0;
+    warnTickStage = 0;
+    dropCooldown = 0;
+    isDragging = false;
+    activePointerId = null;
+
+    currentTier = pickDroppableTier(true);
+    nextTier = pickDroppableTier(true);
+    aimX = W * 0.5;
+    hangPopAnim = 1;
+
+    setState('playing');
+    updateHud();
+    drawNextPreview();
+    drawLegend();
+  }
+
+  function setState(newState) {
+    state = newState;
+    pauseOverlay.classList.toggle('show', state === 'paused');
+    confirmOverlay.classList.toggle('show', state === 'confirm');
+    gameOverOverlay.classList.toggle('show', state === 'gameover');
+    if (state === 'gameover') {
+      finalScoreEl.textContent = score.toLocaleString();
+      finalBestEl.textContent = bestScore.toLocaleString();
+      newBestBadge.style.display = beatBestThisRun && score > 0 ? 'inline-block' : 'none';
+      bestPebbleText.textContent = 'Biggest pebble: ' + TIERS[maxTierReached].name;
+    }
+  }
+
+  function dropCurrentPebble() {
+    if (state !== 'playing' || dropCooldown > 0) return;
+    hasShownHint = true;
+    const x = clampAim(aimX, currentTier);
+    const p = createPebble(currentTier, x, DROP_Y, 0, 35, false);
+    pebbles.push(p);
+    if (currentTier > maxTierReached) {
+      maxTierReached = currentTier;
+      drawLegend();
+    }
+    dropCount++;
+    currentTier = nextTier;
+    nextTier = pickDroppableTier(dropCount < 2);
+    aimX = clampAim(aimX, currentTier);
+    dropCooldown = DROP_COOLDOWN;
+    hangPopAnim = 0;
+    Sound.playDrop();
+    drawNextPreview();
+  }
+
+  // Particle & effect spawners
+  function spawnMergeEffect(x, y, tier, points, isNova) {
+    const t = TIERS[tier];
+    const count = isNova ? 34 : Math.min(22, 10 + tier);
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const spd = (isNova ? 120 : 55) + Math.random() * (isNova ? 190 : 115 + tier * 6);
+      const colors = isNova
+        ? ['#7ce7ff', '#ff99d6', '#ffe46b', '#a88bff', '#ffffff']
+        : [t.hi, t.mid, '#ffffff'];
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 25,
+        size: (isNova ? 4 : 2.6) + Math.random() * 3.2,
+        color: colors[i % colors.length],
+        life: 0,
+        maxLife: 0.36 + Math.random() * 0.28,
+        star: i % 3 === 0
+      });
+    }
+
+    rings.push({
+      x,
+      y,
+      r: t.r * 0.55,
+      maxR: isNova ? 135 : t.r * 1.75 + 14,
+      color: isNova ? '#7ce7ff' : t.mid,
+      life: 0,
+      maxLife: isNova ? 0.52 : 0.30
+    });
+
+    const label = isNova
+      ? 'CRYSTAL POP! +' + points
+      : (comboCount >= 2 ? '+' + points + '  x' + comboCount : '+' + points);
+
+    popups.push({
+      x: Math.max(JAR_LEFT + 46, Math.min(JAR_RIGHT - 46, x)),
+      y: Math.max(JAR_TOP + 22, y - t.r * 0.4),
+      text: label,
+      color: isNova ? '#6c49e0' : (comboCount >= 2 ? '#e06614' : '#2c3e50'),
+      life: 0,
+      maxLife: isNova ? 1.15 : 0.78,
+      big: isNova || comboCount >= 2 || tier >= 7
+    });
+  }
+
+  // Physics simulation (fixed-step split-impulse PBD for rock-solid stacking)
+  function stepPhysics(dt) {
+    elapsedTime += dt;
+
+    if (dropCooldown > 0) {
+      dropCooldown = Math.max(0, dropCooldown - dt);
+    } else if (hangPopAnim < 1) {
+      hangPopAnim = Math.min(1, hangPopAnim + dt * 7);
+    }
+
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) comboCount = 0;
+    }
+
+    const mergeQueue = [];
+
+    for (let s = 0; s < SUBSTEPS; s++) {
+      const n = pebbles.length;
+
+      // 1. Integrate gravity and motion
+      for (let i = 0; i < n; i++) {
+        const p = pebbles[i];
+        p.vy += GRAVITY * SUB_DT;
+        p.vx *= 0.9992;
+        p.vy *= 0.9992;
+        p.omega *= 0.996;
+        p.x += p.vx * SUB_DT;
+        p.y += p.vy * SUB_DT;
+        p.angle += p.omega * SUB_DT;
+      }
+
+      // 2. Wall & floor velocity + position resolution
+      for (let i = 0; i < n; i++) {
+        resolveWalls(pebbles[i], true);
+      }
+
+      // 3. Pairwise velocity impulses (2 iterations) & merge detection
+      for (let iter = 0; iter < 2; iter++) {
+        for (let i = 0; i < n; i++) {
+          const a = pebbles[i];
+          if (a.merged) continue;
+          for (let j = i + 1; j < n; j++) {
+            const b = pebbles[j];
+            if (b.merged) continue;
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minDist = a.r + b.r;
+            const distSq = dx * dx + dy * dy;
+
+            // Slight touch tolerance for merges
+            const mergeDist = minDist + 1.2;
+            if (a.tier === b.tier && distSq <= mergeDist * mergeDist) {
+              a.merged = true;
+              b.merged = true;
+              mergeQueue.push([a, b]);
+              continue;
+            }
+
+            if (distSq >= minDist * minDist) continue;
+
+            const dist = Math.sqrt(distSq);
+            const nx = dist > 0.0001 ? dx / dist : 0.01;
+            const ny = dist > 0.0001 ? dy / dist : -1;
+
+            a.hasCollided = true;
+            b.hasCollided = true;
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const vn = rvx * nx + rvy * ny;
+
+            if (vn < 0) {
+              const impactSpeed = -vn;
+              if (iter === 0 && impactSpeed > 130) {
+                Sound.playClink(impactSpeed);
+              }
+              const invMassSum = a.invMass + b.invMass;
+              const e = impactSpeed > 85 ? 0.16 : 0.0;
+              const jn = -(1 + e) * vn / invMassSum;
+
+              const jnx = jn * nx;
+              const jny = jn * ny;
+              a.vx -= jnx * a.invMass;
+              a.vy -= jny * a.invMass;
+              b.vx += jnx * b.invMass;
+              b.vy += jny * b.invMass;
+
+              // Tangential rolling friction
+              const tx = -ny;
+              const ty = nx;
+              const vt = rvx * tx + rvy * ty - (a.omega * a.r + b.omega * b.r);
+              const denomT = 3 * invMassSum;
+              let jt = -vt / denomT;
+              const maxJt = jn * 0.34;
+              if (jt > maxJt) jt = maxJt;
+              else if (jt < -maxJt) jt = -maxJt;
+
+              a.vx -= jt * tx * a.invMass;
+              a.vy -= jt * ty * a.invMass;
+              b.vx += jt * tx * b.invMass;
+              b.vy += jt * ty * b.invMass;
+
+              a.omega -= jt * a.r * a.invInertia;
+              b.omega -= jt * b.r * b.invInertia;
+            }
+          }
+        }
+      }
+
+      // 4. Pure position projection (4 iterations, zero velocity injection -> zero jitter)
+      for (let iter = 0; iter < 4; iter++) {
+        for (let i = 0; i < n; i++) {
+          const a = pebbles[i];
+          if (a.merged) continue;
+          for (let j = i + 1; j < n; j++) {
+            const b = pebbles[j];
+            if (b.merged) continue;
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minDist = a.r + b.r;
+            const distSq = dx * dx + dy * dy;
+            if (distSq >= minDist * minDist) continue;
+
+            const dist = Math.sqrt(distSq);
+            const nx = dist > 0.0001 ? dx / dist : 0.01;
+            const ny = dist > 0.0001 ? dy / dist : -1;
+            const overlap = minDist - dist;
+            if (overlap > 0.02) {
+              const invMassSum = a.invMass + b.invMass;
+              const corr = (overlap - 0.02) * 0.85 / invMassSum;
+              a.x -= corr * a.invMass * nx;
+              a.y -= corr * a.invMass * ny;
+              b.x += corr * b.invMass * nx;
+              b.y += corr * b.invMass * ny;
+            }
+          }
+        }
+        for (let i = 0; i < n; i++) {
+          if (!pebbles[i].merged) resolveWalls(pebbles[i], false);
+        }
+      }
+    }
+
+    // Process merges after substeps
+    if (mergeQueue.length > 0) {
+      pebbles = pebbles.filter(p => !p.merged);
+
+      for (let m = 0; m < mergeQueue.length; m++) {
+        const [a, b] = mergeQueue[m];
+        const mx = (a.x + b.x) * 0.5;
+        const my = (a.y + b.y) * 0.5;
+
+        comboCount++;
+        comboTimer = 0.72;
+        const comboBonus = comboCount > 1 ? Math.round(TIERS[a.tier].score * 0.5 * (comboCount - 1)) : 0;
+
+        if (a.tier === TIERS.length - 1) {
+          // Two Star Crystals fuse in a Crystal Pop!
+          const pts = 5000 + comboBonus;
+          addScore(pts);
+          spawnMergeEffect(mx, my, a.tier, pts, true);
+          Sound.playCrystalNova();
+        } else {
+          const newTier = a.tier + 1;
+          const newR = TIERS[newTier].r;
+          const clampedX = Math.max(JAR_LEFT + newR, Math.min(JAR_RIGHT - newR, mx));
+          const clampedY = Math.min(JAR_BOTTOM - newR, my);
+
+          const np = createPebble(
+            newTier,
+            clampedX,
+            clampedY,
+            (a.vx + b.vx) * 0.3,
+            (a.vy + b.vy) * 0.3 - 15,
+            true
+          );
+          pebbles.push(np);
+
+          // Gentle radial nudge to nearby pebbles for tactile feel
+          for (let i = 0; i < pebbles.length - 1; i++) {
+            const other = pebbles[i];
+            const dx = other.x - clampedX;
+            const dy = other.y - clampedY;
+            const d = Math.hypot(dx, dy);
+            const reach = newR + other.r + 22;
+            if (d > 0.1 && d < reach) {
+              const push = (1 - d / reach) * 48;
+              other.vx += (dx / d) * push;
+              other.vy += (dy / d) * push;
+            }
+          }
+
+          if (newTier > maxTierReached) {
+            maxTierReached = newTier;
+            drawLegend();
+          }
+
+          const pts = TIERS[newTier].score + comboBonus;
+          addScore(pts);
+          spawnMergeEffect(clampedX, clampedY, newTier, pts, false);
+          Sound.playMerge(newTier, comboCount);
+        }
+      }
+    }
+
+    // Gentle settling & animations
+    let anyOverLine = false;
+    for (let i = 0; i < pebbles.length; i++) {
+      const p = pebbles[i];
+      if (p.scaleAnim < 1) {
+        p.scaleAnim = Math.min(1, p.scaleAnim + dt * 5.5);
+      }
+
+      // Micro-velocity calm-down so stacked pebbles rest smoothly
+      const speedSq = p.vx * p.vx + p.vy * p.vy;
+      if (speedSq < 180 && Math.abs(p.omega) < 0.35) {
+        p.vx *= 0.90;
+        p.vy *= 0.90;
+        p.omega *= 0.88;
+      }
+
+      p.overLine = p.hasCollided && (p.y - p.r < DANGER_Y);
+      if (p.overLine) anyOverLine = true;
+    }
+
+    // Red-line 2-second game over timer
+    if (anyOverLine) {
+      dangerTimer += dt;
+      if (dangerTimer >= 0.8 && warnTickStage < 1) {
+        warnTickStage = 1;
+        Sound.playWarn();
+      } else if (dangerTimer >= 1.4 && warnTickStage < 2) {
+        warnTickStage = 2;
+        Sound.playWarn();
+      }
+      if (dangerTimer >= DANGER_LIMIT) {
+        dangerTimer = DANGER_LIMIT;
+        Sound.playGameOver();
+        setState('gameover');
+      }
+    } else {
+      dangerTimer = Math.max(0, dangerTimer - dt * 2.5);
+      if (dangerTimer < 0.2) warnTickStage = 0;
+    }
+
+    // Update particles, rings, and score popups
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life += dt;
+      if (pt.life >= pt.maxLife) {
+        particles.splice(i, 1);
+      } else {
+        pt.vy += 260 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.96;
+      }
+    }
+
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i];
+      rg.life += dt;
+      if (rg.life >= rg.maxLife) rings.splice(i, 1);
+    }
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pp = popups[i];
+      pp.life += dt;
+      pp.y -= 34 * dt;
+      if (pp.life >= pp.maxLife) popups.splice(i, 1);
+    }
+  }
+
+  function resolveWalls(p, doVelocity) {
+    // Floor
+    if (p.y + p.r > JAR_BOTTOM) {
+      p.y = JAR_BOTTOM - p.r;
+      p.hasCollided = true;
+      if (doVelocity && p.vy > 0) {
+        if (p.vy > 130) Sound.playClink(p.vy);
+        const e = p.vy > 85 ? 0.18 : 0.0;
+        const jn = (1 + e) * p.vy * p.mass;
+        p.vy = -p.vy * e;
+
+        const vt = p.vx - p.omega * p.r;
+        const denom = 3 * p.invMass;
+        let jt = -vt / denom;
+        const maxJt = (jn + p.mass * GRAVITY * SUB_DT * 2) * 0.45;
+        if (jt > maxJt) jt = maxJt;
+        else if (jt < -maxJt) jt = -maxJt;
+        p.vx += jt * p.invMass;
+        p.omega -= jt * p.r * p.invInertia;
+        p.omega *= 0.992;
+      }
+    }
+
+    // Left wall
+    if (p.x - p.r < JAR_LEFT) {
+      p.x = JAR_LEFT + p.r;
+      p.hasCollided = true;
+      if (doVelocity && p.vx < 0) {
+        const e = -p.vx > 85 ? 0.18 : 0.0;
+        const jn = (1 + e) * (-p.vx) * p.mass;
+        p.vx = -p.vx * e;
+
+        const vt = p.vy - p.omega * p.r;
+        let jt = -vt / (3 * p.invMass);
+        const maxJt = jn * 0.25;
+        if (jt > maxJt) jt = maxJt;
+        else if (jt < -maxJt) jt = -maxJt;
+        p.vy += jt * p.invMass;
+        p.omega -= jt * p.r * p.invInertia;
+      }
+    }
+
+    // Right wall
+    if (p.x + p.r > JAR_RIGHT) {
+      p.x = JAR_RIGHT - p.r;
+      p.hasCollided = true;
+      if (doVelocity && p.vx > 0) {
+        const e = p.vx > 85 ? 0.18 : 0.0;
+        const jn = (1 + e) * p.vx * p.mass;
+        p.vx = -p.vx * e;
+
+        const vt = p.vy + p.omega * p.r;
+        let jt = -vt / (3 * p.invMass);
+        const maxJt = jn * 0.25;
+        if (jt > maxJt) jt = maxJt;
+        else if (jt < -maxJt) jt = -maxJt;
+        p.vy += jt * p.invMass;
+        p.omega += jt * p.r * p.invInertia;
+      }
+    }
+  }
+
+  // Drawing helpers (zero shadowBlur for locked 60fps on Android)
+  function drawPebble(c, tier, x, y, r, angle, time, warnPulse) {
+    const t = TIERS[tier];
+    c.save();
+    c.translate(x, y);
+
+    // Outer aura for the Tier 10 Star Crystal
+    if (tier === 10) {
+      const pulse = 0.85 + 0.15 * Math.sin(time * 4.2);
+      const aura = c.createRadialGradient(0, 0, r * 0.78, 0, 0, r * 1.24);
+      aura.addColorStop(0, 'rgba(130, 232, 255, ' + (0.42 * pulse).toFixed(3) + ')');
+      aura.addColorStop(0.6, 'rgba(186, 138, 255, ' + (0.22 * pulse).toFixed(3) + ')');
+      aura.addColorStop(1, 'rgba(186, 138, 255, 0)');
+      c.fillStyle = aura;
+      c.beginPath();
+      c.arc(0, 0, r * 1.24, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Soft ambient contact drop shadow (unrotated)
+    c.fillStyle = 'rgba(34, 54, 76, 0.11)';
+    c.beginPath();
+    c.arc(0, r * 0.09, r * 0.99, 0, Math.PI * 2);
+    c.fill();
+
+    // Base sphere gradient
+    const grad = c.createRadialGradient(-r * 0.30, -r * 0.34, r * 0.08, 0, 0, r * 1.05);
+    grad.addColorStop(0, t.hi);
+    grad.addColorStop(0.45, t.mid);
+    grad.addColorStop(1, t.lo);
+
+    c.fillStyle = grad;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+
+    // Rotating internal markings (clipped to circle so rolling is clearly visible)
+    c.save();
+    c.beginPath();
+    c.arc(0, 0, r - 0.8, 0, Math.PI * 2);
+    c.clip();
+    c.rotate(angle);
+
+    if (t.style === 'speckle') {
+      c.fillStyle = 'rgba(255,255,255,0.34)';
+      c.beginPath();
+      c.arc(r * 0.28, r * 0.16, r * 0.16, 0, Math.PI * 2);
+      c.arc(-r * 0.25, r * 0.30, r * 0.12, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = 'rgba(60,70,80,0.22)';
+      c.beginPath();
+      c.arc(r * 0.08, -r * 0.32, r * 0.11, 0, Math.PI * 2);
+      c.fill();
+    } else if (t.style === 'band') {
+      c.strokeStyle = 'rgba(255,255,255,0.34)';
+      c.lineWidth = r * 0.22;
+      c.beginPath();
+      c.arc(0, r * 0.45, r * 0.85, Math.PI * 1.15, Math.PI * 1.85);
+      c.stroke();
+    } else if (t.style === 'leaf') {
+      c.fillStyle = 'rgba(255,255,255,0.26)';
+      c.beginPath();
+      c.ellipse(0, r * 0.08, r * 0.46, r * 0.24, -0.45, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.4)';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(-r * 0.32, r * 0.22);
+      c.lineTo(r * 0.32, -r * 0.08);
+      c.stroke();
+    } else if (t.style === 'ring') {
+      c.strokeStyle = 'rgba(255,255,255,0.36)';
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.arc(0, 0, r * 0.56, 0.3, Math.PI * 1.75);
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.45)';
+      c.beginPath();
+      c.arc(r * 0.54, 0, r * 0.11, 0, Math.PI * 2);
+      c.fill();
+    } else if (t.style === 'stripe') {
+      c.strokeStyle = 'rgba(255,235,220,0.34)';
+      c.lineWidth = r * 0.16;
+      c.beginPath();
+      c.arc(0, -r * 0.65, r * 0.95, 0.25, Math.PI - 0.25);
+      c.stroke();
+      c.beginPath();
+      c.arc(0, r * 0.72, r * 0.88, Math.PI + 0.3, Math.PI * 2 - 0.3);
+      c.stroke();
+    } else if (t.style === 'heart') {
+      drawPolygon(c, 4, r * 0.52, Math.PI / 4);
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.42)';
+      c.lineWidth = 1.6;
+      c.stroke();
+    } else if (t.style === 'hex') {
+      drawPolygon(c, 6, r * 0.64, 0);
+      c.fillStyle = 'rgba(255,255,255,0.16)';
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.44)';
+      c.lineWidth = 1.8;
+      c.stroke();
+      drawPolygon(c, 6, r * 0.30, Math.PI / 6);
+      c.fillStyle = 'rgba(255,255,255,0.24)';
+      c.fill();
+    } else if (t.style === 'jade') {
+      c.strokeStyle = 'rgba(255,255,255,0.38)';
+      c.lineWidth = r * 0.12;
+      c.beginPath();
+      c.arc(0, 0, r * 0.58, 0, Math.PI * 2);
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.25)';
+      c.beginPath();
+      c.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.5)';
+      c.beginPath();
+      c.arc(r * 0.58, 0, r * 0.08, 0, Math.PI * 2);
+      c.fill();
+    } else if (t.style === 'sun') {
+      c.strokeStyle = 'rgba(255,248,215,0.36)';
+      c.lineWidth = 2;
+      for (let k = 0; k < 8; k++) {
+        const a = (Math.PI * 2 * k) / 8;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * r * 0.38, Math.sin(a) * r * 0.38);
+        c.lineTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
+        c.stroke();
+      }
+      c.fillStyle = 'rgba(255,248,220,0.26)';
+      c.beginPath();
+      c.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+      c.fill();
+    } else if (t.style === 'gem') {
+      drawPolygon(c, 8, r * 0.74, Math.PI / 8);
+      c.strokeStyle = 'rgba(255,220,230,0.45)';
+      c.lineWidth = 1.8;
+      c.stroke();
+      drawPolygon(c, 8, r * 0.42, 0);
+      c.fillStyle = 'rgba(255,235,242,0.24)';
+      c.fill();
+      c.stroke();
+      for (let k = 0; k < 8; k++) {
+        const a1 = (Math.PI * 2 * k) / 8;
+        const a2 = a1 + Math.PI / 8;
+        c.beginPath();
+        c.moveTo(Math.cos(a1) * r * 0.42, Math.sin(a1) * r * 0.42);
+        c.lineTo(Math.cos(a2) * r * 0.74, Math.sin(a2) * r * 0.74);
+        c.stroke();
+      }
+    } else if (t.style === 'crystal') {
+      // Iridescent rainbow shimmer layers
+      const shift = Math.sin(time * 2.4) * 0.25;
+      const iris = c.createLinearGradient(-r, -r, r, r);
+      iris.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+      iris.addColorStop(0.35 + shift * 0.2, 'rgba(116, 238, 255, 0.48)');
+      iris.addColorStop(0.68, 'rgba(244, 152, 255, 0.45)');
+      iris.addColorStop(1, 'rgba(255, 236, 130, 0.52)');
+      c.fillStyle = iris;
+      c.fillRect(-r, -r, r * 2, r * 2);
+
+      // Cut crystal facets
+      drawPolygon(c, 8, r * 0.78, Math.PI / 8);
+      c.strokeStyle = 'rgba(255,255,255,0.68)';
+      c.lineWidth = 2;
+      c.stroke();
+      drawPolygon(c, 4, r * 0.50, 0);
+      c.fillStyle = 'rgba(255,255,255,0.34)';
+      c.fill();
+      c.stroke();
+      drawStar(c, 0, 0, 4, r * 0.36, r * 0.12);
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      c.fill();
+    }
+    c.restore();
+
+    // Soft bottom bounce-light rim
+    c.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    c.lineWidth = Math.max(1.2, r * 0.06);
+    c.beginPath();
+    c.arc(0, 0, r * 0.87, Math.PI * 0.18, Math.PI * 0.82);
+    c.stroke();
+
+    // Glossy top-left pebble highlight (unrotated so light stays consistent)
+    c.fillStyle = 'rgba(255, 255, 255, 0.56)';
+    c.beginPath();
+    c.ellipse(-r * 0.32, -r * 0.34, r * 0.25, r * 0.14, -0.65, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    c.beginPath();
+    c.arc(-r * 0.14, -r * 0.52, Math.max(1.4, r * 0.065), 0, Math.PI * 2);
+    c.fill();
+
+    // Clean crisp outline
+    c.strokeStyle = t.rim;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.arc(0, 0, r - 0.75, 0, Math.PI * 2);
+    c.stroke();
+
+    // Gentle warning halo if this pebble is holding above the red line
+    if (warnPulse > 0) {
+      c.strokeStyle = 'rgba(229, 83, 101, ' + (0.45 + 0.45 * warnPulse).toFixed(3) + ')';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, r + 2.5, 0, Math.PI * 2);
+      c.stroke();
+    }
+
+    c.restore();
+  }
+
+  function drawPolygon(c, sides, radius, rot) {
+    c.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const a = rot + (Math.PI * 2 * i) / sides;
+      const px = Math.cos(a) * radius;
+      const py = Math.sin(a) * radius;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+  }
+
+  function drawStar(c, cx, cy, points, outerR, innerR) {
+    c.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (Math.PI * i) / points - Math.PI / 2;
+      const px = cx + Math.cos(a) * r;
+      const py = cy + Math.sin(a) * r;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+  }
+
+  function roundedRectPath(c, x, y, w, h, tl, tr, br, bl) {
+    c.beginPath();
+    c.moveTo(x + tl, y);
+    c.lineTo(x + w - tr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + tr);
+    c.lineTo(x + w, y + h - br);
+    c.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+    c.lineTo(x + bl, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - bl);
+    c.lineTo(x, y + tl);
+    c.quadraticCurveTo(x, y, x + tl, y);
+    c.closePath();
+  }
+
+  function render() {
+    ctx.setTransform(canvasScale * dpr, 0, 0, canvasScale * dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle shadow underneath the jar
+    ctx.fillStyle = 'rgba(42, 68, 96, 0.10)';
+    ctx.beginPath();
+    ctx.ellipse(W * 0.5, JAR_BOTTOM + 12, (JAR_RIGHT - JAR_LEFT) * 0.48, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Jar back glass fill
+    const jarW = JAR_RIGHT - JAR_LEFT;
+    const jarH = JAR_BOTTOM - JAR_TOP;
+    const glassGrad = ctx.createLinearGradient(JAR_LEFT, JAR_TOP, JAR_RIGHT, JAR_BOTTOM);
+    glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.66)');
+    glassGrad.addColorStop(0.5, 'rgba(244, 250, 255, 0.52)');
+    glassGrad.addColorStop(1, 'rgba(226, 240, 252, 0.68)');
+    roundedRectPath(ctx, JAR_LEFT - 6, JAR_TOP, jarW + 12, jarH + 6, 8, 8, 22, 22);
+    ctx.fillStyle = glassGrad;
+    ctx.fill();
+
+    // Soft danger-zone tint when a pebble crosses the red line
+    const isDanger = dangerTimer > 0.04;
+    const warnPulse = isDanger ? (0.5 + 0.5 * Math.sin(elapsedTime * 11)) : 0;
+
+    if (isDanger) {
+      const ratio = Math.min(1, dangerTimer / DANGER_LIMIT);
+      const tint = ctx.createLinearGradient(0, JAR_TOP, 0, DANGER_Y + 24);
+      tint.addColorStop(0, 'rgba(229, 83, 101, ' + (0.08 + 0.16 * ratio * (0.6 + 0.4 * warnPulse)).toFixed(3) + ')');
+      tint.addColorStop(1, 'rgba(229, 83, 101, 0)');
+      ctx.fillStyle = tint;
+      ctx.fillRect(JAR_LEFT, JAR_TOP, jarW, DANGER_Y - JAR_TOP + 24);
+    }
+
+    // Vertical drop guide line while aiming
+    if (state === 'playing' && dropCooldown <= 0) {
+      const guideX = clampAim(aimX, currentTier);
+      const r = TIERS[currentTier].r;
+      ctx.save();
+      ctx.strokeStyle = isDragging ? 'rgba(76, 155, 232, 0.45)' : 'rgba(108, 127, 147, 0.24)';
+      ctx.lineWidth = isDragging ? 2 : 1.5;
+      ctx.setLineDash([5, 6]);
+      ctx.beginPath();
+      ctx.moveTo(guideX, DROP_Y + r + 3);
+      ctx.lineTo(guideX, JAR_BOTTOM - 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Red danger line near top of jar
+    ctx.save();
+    ctx.strokeStyle = isDanger
+      ? 'rgba(229, 83, 101, ' + (0.55 + 0.45 * warnPulse).toFixed(3) + ')'
+      : 'rgba(229, 83, 101, 0.36)';
+    ctx.lineWidth = isDanger ? 2.5 : 1.8;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(JAR_LEFT + 3, DANGER_Y);
+    ctx.lineTo(JAR_RIGHT - 3, DANGER_Y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw all pebbles inside the jar
+    for (let i = 0; i < pebbles.length; i++) {
+      const p = pebbles[i];
+      const scale = p.scaleAnim < 1
+        ? 0.55 + 0.45 * easeOutBack(p.scaleAnim)
+        : 1;
+      drawPebble(ctx, p.tier, p.x, p.y, p.r * scale, p.angle, elapsedTime, p.overLine ? warnPulse : 0);
+    }
+
+    // Merge expanding rings
+    for (let i = 0; i < rings.length; i++) {
+      const rg = rings[i];
+      const prog = rg.life / rg.maxLife;
+      const curR = rg.r + (rg.maxR - rg.r) * (1 - (1 - prog) * (1 - prog));
+      ctx.save();
+      ctx.globalAlpha = (1 - prog) * 0.65;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 3 * (1 - prog) + 1;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, curR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Sparkle particles
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      const alpha = Math.max(0, 1 - pt.life / pt.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      if (pt.star) {
+        drawStar(ctx, pt.x, pt.y, 4, pt.size * 1.35, pt.size * 0.45);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Glass front reflections & jar walls (drawn over pebbles for realistic glass look)
+    ctx.save();
+    // Left vertical glass sheen
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+    roundedRectPath(ctx, JAR_LEFT + 5, JAR_TOP + 14, 9, jarH - 36, 4, 4, 4, 4);
+    ctx.fill();
+    // Right thin glass sheen
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    roundedRectPath(ctx, JAR_RIGHT - 12, JAR_TOP + 22, 5, jarH - 52, 2.5, 2.5, 2.5, 2.5);
+    ctx.fill();
+
+    // Thick glass walls U-shape (open at top)
+    ctx.strokeStyle = 'rgba(138, 174, 206, 0.85)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(JAR_LEFT - 3, JAR_TOP + 2);
+    ctx.lineTo(JAR_LEFT - 3, JAR_BOTTOM - 14);
+    ctx.quadraticCurveTo(JAR_LEFT - 3, JAR_BOTTOM + 3, JAR_LEFT + 14, JAR_BOTTOM + 3);
+    ctx.lineTo(JAR_RIGHT - 14, JAR_BOTTOM + 3);
+    ctx.quadraticCurveTo(JAR_RIGHT + 3, JAR_BOTTOM + 3, JAR_RIGHT + 3, JAR_BOTTOM - 14);
+    ctx.lineTo(JAR_RIGHT + 3, JAR_TOP + 2);
+    ctx.stroke();
+
+    // Inner bright glass rim highlight
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(JAR_LEFT - 1, JAR_TOP + 4);
+    ctx.lineTo(JAR_LEFT - 1, JAR_BOTTOM - 14);
+    ctx.quadraticCurveTo(JAR_LEFT - 1, JAR_BOTTOM + 1, JAR_LEFT + 14, JAR_BOTTOM + 1);
+    ctx.lineTo(JAR_RIGHT - 14, JAR_BOTTOM + 1);
+    ctx.quadraticCurveTo(JAR_RIGHT + 1, JAR_BOTTOM + 1, JAR_RIGHT + 1, JAR_BOTTOM - 14);
+    ctx.lineTo(JAR_RIGHT + 1, JAR_TOP + 4);
+    ctx.stroke();
+
+    // Rounded glass jar lip at top left & right corners
+    ctx.fillStyle = 'rgba(210, 229, 245, 0.92)';
+    ctx.strokeStyle = 'rgba(138, 174, 206, 0.9)';
+    ctx.lineWidth = 2;
+    roundedRectPath(ctx, JAR_LEFT - 10, JAR_TOP - 5, 16, 10, 5, 5, 5, 5);
+    ctx.fill();
+    ctx.stroke();
+    roundedRectPath(ctx, JAR_RIGHT - 6, JAR_TOP - 5, 16, 10, 5, 5, 5, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Hanging pebble at top ready to drop
+    if (state !== 'gameover' && dropCooldown <= 0) {
+      const hx = clampAim(aimX, currentTier);
+      const hr = TIERS[currentTier].r * (0.2 + 0.8 * easeOutBack(hangPopAnim));
+      const bob = isDragging ? 0 : Math.sin(elapsedTime * 3.5) * 1.8;
+
+      // Subtle drag-hint arrows before first drop
+      if (!hasShownHint && !isDragging) {
+        const slide = Math.sin(elapsedTime * 4) * 3;
+        ctx.save();
+        ctx.fillStyle = 'rgba(108, 127, 147, 0.65)';
+        ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('‹', hx - hr - 15 - slide, DROP_Y);
+        ctx.fillText('›', hx + hr + 15 + slide, DROP_Y);
+        ctx.restore();
+      }
+
+      drawPebble(ctx, currentTier, hx, DROP_Y + bob, hr, 0, elapsedTime, 0);
+    }
+
+    // Gentle danger countdown pill above the red line
+    if (dangerTimer > 0.25 && state === 'playing') {
+      const rem = Math.max(0, DANGER_LIMIT - dangerTimer);
+      const pct = Math.min(1, dangerTimer / DANGER_LIMIT);
+      ctx.save();
+      const pillW = 104;
+      const pillH = 24;
+      const px = W * 0.5 - pillW * 0.5;
+      const py = DANGER_Y - 30;
+      roundedRectPath(ctx, px, py, pillW, pillH, 12, 12, 12, 12);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(229, 83, 101, ' + (0.55 + 0.45 * warnPulse).toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Progress fill inside pill
+      ctx.save();
+      roundedRectPath(ctx, px + 2, py + 2, pillW - 4, pillH - 4, 10, 10, 10, 10);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(229, 83, 101, 0.20)';
+      ctx.fillRect(px + 2, py + 2, (pillW - 4) * pct, pillH - 4);
+      ctx.restore();
+
+      ctx.fillStyle = '#c9374a';
+      ctx.font = '800 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('OVERFLOW ' + rem.toFixed(1) + 's', W * 0.5, py + pillH * 0.5 + 0.5);
+      ctx.restore();
+    }
+
+    // Floating score popups
+    for (let i = 0; i < popups.length; i++) {
+      const pp = popups[i];
+      const prog = pp.life / pp.maxLife;
+      const alpha = prog < 0.7 ? 1 : 1 - (prog - 0.7) / 0.3;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.font = (pp.big ? '800 17px' : '800 14px') + ' -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.strokeText(pp.text, pp.x, pp.y);
+      ctx.fillStyle = pp.color;
+      ctx.fillText(pp.text, pp.x, pp.y);
+      ctx.restore();
+    }
+  }
+
+  function easeOutBack(t) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  // Draw the "Next" preview pebble
+  function drawNextPreview() {
+    nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+    const scaleRadius = Math.min(24, 11 + nextTier * 3.1);
+    drawPebble(nextCtx, nextTier, 34, 34, scaleRadius, 0, 0, 0);
+  }
+
+  // Draw the 11-tier order strip at the bottom
+  function drawLegend() {
+    const rect = legendCanvas.getBoundingClientRect();
+    const lw = Math.max(260, Math.round(rect.width));
+    const lh = 22;
+    const ldpr = Math.min(window.devicePixelRatio || 1, 2);
+    legendCanvas.width = Math.round(lw * ldpr);
+    legendCanvas.height = Math.round(lh * ldpr);
+    legendCtx.setTransform(ldpr, 0, 0, ldpr, 0, 0);
+    legendCtx.clearRect(0, 0, lw, lh);
+
+    const step = lw / TIERS.length;
+    for (let i = 0; i < TIERS.length; i++) {
+      const cx = step * (i + 0.5);
+      const cy = lh * 0.5;
+      const rad = 4.2 + i * 0.48;
+      legendCtx.save();
+      if (i > maxTierReached) {
+        legendCtx.globalAlpha = 0.42;
+      }
+      drawPebble(legendCtx, i, cx, cy, rad, 0, 0, 0);
+      legendCtx.restore();
+    }
+  }
+
+  // Responsive canvas sizing
+  function resize() {
+    const rect = stageWrap.getBoundingClientRect();
+    const availW = Math.max(200, rect.width);
+    const availH = Math.max(260, rect.height);
+    canvasScale = Math.min(availW / W, availH / H);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.style.width = Math.floor(W * canvasScale) + 'px';
+    canvas.style.height = Math.floor(H * canvasScale) + 'px';
+    canvas.width = Math.round(W * canvasScale * dpr);
+    canvas.height = Math.round(H * canvasScale * dpr);
+
+    drawLegend();
+    render();
+  }
+
+  // Pointer controls (one-thumb drag to aim, lift to drop)
+  function clientToLogicalX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    return ((clientX - rect.left) / rect.width) * W;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    if (activePointerId !== null) return;
+    e.preventDefault();
+    Sound.unlock();
+    activePointerId = e.pointerId;
+    isDragging = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    aimX = clampAim(clientToLogicalX(e.clientX), currentTier);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isDragging || e.pointerId !== activePointerId) return;
+    e.preventDefault();
+    aimX = clampAim(clientToLogicalX(e.clientX), currentTier);
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!isDragging || e.pointerId !== activePointerId) return;
+    e.preventDefault();
+    aimX = clampAim(clientToLogicalX(e.clientX), currentTier);
+    isDragging = false;
+    activePointerId = null;
+    dropCurrentPebble();
+  });
+
+  canvas.addEventListener('pointercancel', (e) => {
+    if (e.pointerId !== activePointerId) return;
+    isDragging = false;
+    activePointerId = null;
+  });
+
+  // UI buttons
+  soundBtn.addEventListener('click', () => {
+    Sound.setEnabled(!Sound.isEnabled());
+    updateSoundButton();
+    if (Sound.isEnabled()) Sound.playDrop();
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    Sound.unlock();
+    if (state === 'playing') setState('paused');
+    else if (state === 'paused') setState('playing');
+  });
+
+  restartBtn.addEventListener('click', () => {
+    Sound.unlock();
+    if (state === 'gameover' || score === 0) {
+      resetGame();
+    } else {
+      setState('confirm');
+    }
+  });
+
+  resumeBtn.addEventListener('click', () => {
+    Sound.unlock();
+    setState('playing');
+  });
+
+  pauseRestartBtn.addEventListener('click', () => {
+    Sound.unlock();
+    resetGame();
+  });
+
+  confirmRestartBtn.addEventListener('click', () => {
+    Sound.unlock();
+    resetGame();
+  });
+
+  cancelRestartBtn.addEventListener('click', () => {
+    setState('playing');
+  });
+
+  playAgainBtn.addEventListener('click', () => {
+    Sound.unlock();
+    resetGame();
+  });
+
+  // Auto-pause if screen turns off or app moves to background
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state === 'playing') {
+      isDragging = false;
+      activePointerId = null;
+      setState('paused');
+    }
+    lastFrameTime = performance.now();
+    accumulator = 0;
+  });
+
+  window.addEventListener('resize', resize);
+
+  // Main 60Hz fixed-timestep game loop
+  let lastFrameTime = performance.now();
+  let accumulator = 0;
+
+  function loop(now) {
+    let dt = (now - lastFrameTime) / 1000;
+    lastFrameTime = now;
+    if (dt > 0.05) dt = 0.05;
+
+    if (state === 'playing') {
+      accumulator += dt;
+      while (accumulator >= FIXED_DT) {
+        stepPhysics(FIXED_DT);
+        accumulator -= FIXED_DT;
+        if (state !== 'playing') {
+          accumulator = 0;
+          break;
+        }
+      }
+    } else {
+      accumulator = 0;
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Boot
+  updateSoundButton();
+  resetGame();
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});}</script>
+<!--tps-feedback-->
+<style>
+#tpsfb-btn{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(3px,env(safe-area-inset-bottom));z-index:2147483000;
+font:600 10px/1 system-ui,sans-serif;letter-spacing:.04em;color:#9fe;background:rgba(0,0,0,.55);border:1px solid rgba(0,255,255,.35);
+border-radius:10px;padding:5px 8px;opacity:.55;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tpsfb-btn:hover,#tpsfb-btn:focus{opacity:1}
+#tpsfb-ov{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:12px;touch-action:manipulation}
+#tpsfb-ov.on{display:flex}
+#tpsfb-box{width:100%;max-width:360px;background:#0a0f14;color:#e8f;border:1px solid rgba(0,255,255,.4);border-radius:14px;padding:14px;
+font:14px system-ui,sans-serif;color:#dff;box-sizing:border-box}
+#tpsfb-box h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;color:#0ff}
+#tpsfb-box textarea,#tpsfb-box input{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #356;border-radius:8px;padding:8px;font:16px system-ui,sans-serif;margin-bottom:8px}
+#tpsfb-box textarea{height:120px;resize:none}
+#tpsfb-row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#tpsfb-box button{font:600 14px system-ui,sans-serif;border-radius:8px;padding:9px 14px;border:1px solid #0ff6;background:#042;color:#0ff}
+#tpsfb-cancel{background:transparent!important;color:#9ab!important;border-color:#456!important}
+#tpsfb-msg{flex:1;font-size:13px;color:#9fb}
+#tpsfb-cnt{font-size:11px;color:#789;text-align:right;margin:-4px 0 6px}
+</style>
+<button id="tpsfb-btn" type="button" aria-label="Send feedback">Feedback</button>
+<div id="tpsfb-ov" role="dialog" aria-modal="true"><div id="tpsfb-box">
+<h3>FEEDBACK</h3>
+<input id="tpsfb-name" maxlength="40" placeholder="Your name (optional)" autocomplete="off">
+<textarea id="tpsfb-text" maxlength="1000" placeholder="What did you like? What was annoying? Any bug?"></textarea>
+<div id="tpsfb-cnt">0 / 1000</div>
+<div id="tpsfb-row"><span id="tpsfb-msg"></span><button id="tpsfb-cancel" type="button">Cancel</button><button id="tpsfb-send" type="button">Send</button></div>
+</div></div>
+<script>(function(){
+var GAME="pebble-pop",URL="https://ntfy.sh/tps-fb-5BNjkrK2FT5SeoglhaaJ9WmB",$=function(i){return document.getElementById(i)};
+var ov=$("tpsfb-ov"),btn=$("tpsfb-btn"),t=$("tpsfb-text"),n=$("tpsfb-name"),m=$("tpsfb-msg"),s=$("tpsfb-send"),last=0;
+["pointerdown","pointerup","pointermove","pointercancel","mousedown","mouseup","touchstart","touchend","touchmove","click","keydown","keyup","keypress","wheel","contextmenu"].forEach(function(ev){
+ [btn,ov].forEach(function(el){el.addEventListener(ev,function(e){e.stopPropagation()},false)})});
+function open(){ov.classList.add("on");m.textContent="";t.focus()}
+function close(){ov.classList.remove("on");try{t.blur();n.blur()}catch(e){}}
+btn.addEventListener("click",open);$("tpsfb-cancel").addEventListener("click",close);
+ov.addEventListener("click",function(e){if(e.target===ov)close()});
+t.addEventListener("input",function(){$("tpsfb-cnt").textContent=t.value.length+" / 1000"});
+s.addEventListener("click",function(){
+ var txt=t.value.trim();if(!txt){m.textContent="Write something first.";return}
+ var wait=30000-(Date.now()-last);if(wait>0){m.textContent="Please wait "+Math.ceil(wait/1000)+" s.";return}
+ s.disabled=true;m.textContent="Sending...";
+ var body=JSON.stringify({game:GAME,name:n.value.trim().slice(0,40),text:txt.slice(0,1000),ts:new Date().toISOString()});
+ fetch(URL,{method:"POST",body:body}).then(function(r){
+  if(!r.ok)throw 0;last=Date.now();t.value="";$("tpsfb-cnt").textContent="0 / 1000";m.textContent="Thanks!";setTimeout(close,1200);
+ }).catch(function(){m.textContent="Could not send. Check your connection and try again."}).then(function(){s.disabled=false});
+});
+})();</script>
+</body>
+</html>
