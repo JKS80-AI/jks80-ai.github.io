@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ORBIT LOCK</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --panel: #111622;
+    --border: #232c42;
+    --text: #eef2ff;
+    --muted: #8b9bb8;
+    --cyan: #00e5ff;
+    --amber: #ffab00;
+    --magenta: #ff2a85;
+    --emerald: #00e676;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 50% 45%, #121829 0%, #080a0f 75%);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 6px;
+    z-index: 2;
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--cyan);
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .icon-btn:active {
+    transform: scale(0.95);
+    border-color: var(--cyan);
+  }
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 6px 16px 8px;
+    z-index: 2;
+  }
+  .stat {
+    background: rgba(17, 22, 34, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .stat-val {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  #movesVal.low {
+    color: var(--magenta);
+  }
+  .stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .hint-bar {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 4px 16px 14px;
+    min-height: 32px;
+    z-index: 2;
+  }
+  .hint-bar strong {
+    color: var(--amber);
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 15, 0.92);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+  }
+  .card h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    color: var(--magenta);
+  }
+  .card p {
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #c8d3ea;
+  }
+  .rules {
+    text-align: left;
+    margin: 14px 0 18px;
+    padding: 12px 14px;
+    background: rgba(8, 10, 15, 0.65);
+    border-radius: 10px;
+    border: 1px solid #1d2538;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #d6e0f5;
+  }
+  .rules div {
+    margin-bottom: 6px;
+  }
+  .rules div:last-child {
+    margin-bottom: 0;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .primary-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #00e5ff, #0091ea);
+    color: #051018;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .primary-btn:active {
+    transform: scale(0.97);
+  }
+  .final-stats {
+    display: flex;
+    justify-content: space-around;
+    margin: 16px 0;
+    padding: 12px;
+    background: rgba(8, 10, 15, 0.65);
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">ORBIT LOCK</div>
+    <div class="controls">
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">SFX: ON</button>
+      <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
+      <button class="icon-btn" id="restartBtn" aria-label="Restart game">RESTART</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="stat">
+      <div class="stat-label">Level</div>
+      <div class="stat-val" id="levelVal">1</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Moves</div>
+      <div class="stat-val" id="movesVal">6</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Score</div>
+      <div class="stat-val" id="scoreVal">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Best</div>
+      <div class="stat-val" id="bestVal">0</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game"></canvas>
+  </div>
+
+  <div class="hint-bar" id="hintBar">Drag any ring with your thumb to rotate it.</div>
+
+  <div class="overlay" id="howToOverlay">
+    <div class="card">
+      <h1>ORBIT LOCK</h1>
+      <p>Route every colored laser into the central core before you run out of moves.</p>
+      <div class="rules">
+        <div><span class="dot" style="background:var(--cyan)"></span><strong>Drag any ring</strong> clockwise or counter-clockwise to rotate its colored windows.</div>
+        <div><span class="dot" style="background:var(--amber)"></span>A laser passes through a ring <strong>only</strong> when it hits a window of the same color.</div>
+        <div><span class="dot" style="background:var(--magenta)"></span><strong>Linked rings</strong> (marked with a glowing bridge) turn together in opposite directions.</div>
+      </div>
+      <button class="primary-btn" id="startBtn">PLAY</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="card">
+      <h2>OUT OF MOVES</h2>
+      <p>The core lost power on Level <span id="goLevel">1</span>.</p>
+      <div class="final-stats">
+        <div>
+          <div class="stat-label">Score</div>
+          <div class="stat-val" id="goScore">0</div>
+        </div>
+        <div>
+          <div class="stat-label">Best</div>
+          <div class="stat-val" id="goBest">0</div>
+        </div>
+      </div>
+      <button class="primary-btn" id="retryBtn">PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const COLORS = [
+    { id: 1, hex: '#00e5ff', glow: 'rgba(0, 229, 255, 0.55)' },
+    { id: 2, hex: '#ffab00', glow: 'rgba(255, 171, 0, 0.55)' },
+    { id: 3, hex: '#ff2a85', glow: 'rgba(255, 42, 133, 0.55)' },
+    { id: 4, hex: '#00e676', glow: 'rgba(0, 230, 118, 0.55)' }
+  ];
+  const BEST_KEY = 'orbit_lock_best_v1';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const levelVal = document.getElementById('levelVal');
+  const movesVal = document.getElementById('movesVal');
+  const scoreVal = document.getElementById('scoreVal');
+  const bestVal = document.getElementById('bestVal');
+  const hintBar = document.getElementById('hintBar');
+  const howToOverlay = document.getElementById('howToOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const goLevel = document.getElementById('goLevel');
+  const goScore = document.getElementById('goScore');
+  const goBest = document.getElementById('goBest');
+  const soundBtn = document.getElementById('soundBtn');
+
+  let audioCtx = null;
+  let soundOn = true;
+
+  function initAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
+    if (!soundOn) return;
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function sfxClick() {
+    playTone(320, 0.045, 'triangle', 0.07);
+  }
+
+  function sfxWin() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playTone(f, 0.28, 'sine', 0.08, i * 0.06);
+    });
+  }
+
+  function sfxFail() {
+    playTone(190, 0.25, 'sawtooth', 0.06, 0);
+    playTone(140, 0.35, 'sawtooth', 0.06, 0.14);
+  }
+
+  // Game state
+  let width = 360;
+  let height = 500;
+  let cx = 180;
+  let cy = 250;
+  let maxRadius = 140;
+
+  let level = 1;
+  let score = 0;
+  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  let movesLeft = 0;
+  let numSlots = 6;
+  let rings = [];
+  let emitters = [];
+  let links = []; // { from, to, dir }
+  let particles = [];
+  let pulse = 0;
+  let winAnim = 0;
+  let isTransitioning = false;
+  let gameOver = false;
+
+  // Touch / Pointer drag state
+  let drag = {
+    active: false,
+    pointerId: null,
+    ringIdx: -1,
+    lastAngle: 0,
+    accum: 0
+  };
+
+  bestVal.textContent = best;
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = rect.width;
+    height = rect.height;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = width / 2;
+    cy = height / 2;
+    maxRadius = Math.min(width, height) * 0.41;
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function mod(n, m) {
+    return ((n % m) + m) % m;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function getRingRadii(idx) {
+    const coreR = maxRadius * 0.22;
+    const usable = maxRadius * 0.78;
+    const band = usable / 3;
+    const gap = 4;
+    return {
+      inner: coreR + idx * band + gap,
+      outer: coreR + (idx + 1) * band - gap
+    };
+  }
+
+  function applyStep(ringIdx, dir, countMove = true) {
+    rings[ringIdx].offset = mod(rings[ringIdx].offset + dir, numSlots);
+    rings[ringIdx].targetAngle += dir * (Math.PI * 2 / numSlots);
+
+    for (const link of links) {
+      if (link.from === ringIdx) {
+        const linkedDir = dir * link.dir;
+        rings[link.to].offset = mod(rings[link.to].offset + linkedDir, numSlots);
+        rings[link.to].targetAngle += linkedDir * (Math.PI * 2 / numSlots);
+      }
+    }
+
+    if (countMove) {
+      movesLeft = Math.max(0, movesLeft - 1);
+      sfxClick();
+      updateHUD();
+      checkBoardState();
+    }
+  }
+
+  function evaluateBeams() {
+    let allConnected = true;
+    for (const em of emitters) {
+      let reachedRing = 3; // 3 = outside outer ring, 0 = reached core
+      for (let r = 2; r >= 0; r--) {
+        const localSlot = mod(em.slot - rings[r].offset, numSlots);
+        if (rings[r].slots[localSlot] === em.color) {
+          reachedRing = r;
+        } else {
+          break;
+        }
+      }
+      em.reachedRing = reachedRing;
+      em.connected = (reachedRing === 0);
+      if (!em.connected) allConnected = false;
+    }
+    return allConnected;
+  }
+
+  function generateLevel(lvl) {
+    isTransitioning = false;
+    gameOver = false;
+    winAnim = 0;
+    drag.active = false;
+
+    numSlots = lvl >= 9 ? 8 : 6;
+    const numEmitters = lvl <= 2 ? 2 : lvl <= 6 ? 3 : 4;
+    const scrambleSteps = Math.min(3 + Math.floor(lvl * 0.7), 10);
+    const buffer = lvl <= 3 ? 4 : lvl <= 7 ? 3 : 2;
+
+    // Pick emitter positions and colors
+    const slotPool = shuffle(Array.from({ length: numSlots }, (_, i) => i));
+    emitters = [];
+    for (let i = 0; i < numEmitters; i++) {
+      emitters.push({
+        slot: slotPool[i],
+        color: COLORS[i % COLORS.length].id,
+        reachedRing: 3,
+        connected: false
+      });
+    }
+
+    // Build solved rings
+    rings = [];
+    for (let r = 0; r < 3; r++) {
+      const slots = new Array(numSlots).fill(0);
+      for (const em of emitters) {
+        slots[em.slot] = em.color;
+      }
+      // Add 1-2 decoy colored windows on empty slots for visual challenge
+      const emptySlots = [];
+      for (let s = 0; s < numSlots; s++) {
+        if (slots[s] === 0) emptySlots.push(s);
+      }
+      shuffle(emptySlots);
+      const decoyCount = Math.min(emptySlots.length, lvl <= 2 ? 1 : 2);
+      for (let d = 0; d < decoyCount; d++) {
+        slots[emptySlots[d]] = COLORS[randInt(0, numEmitters - 1)].id;
+      }
+      rings.push({
+        slots,
+        offset: 0,
+        angle: 0,
+        targetAngle: 0
+      });
+    }
+
+    // Coupled gear links from Level 4+
+    links = [];
+    if (lvl >= 4 && lvl <= 7) {
+      links.push({ from: 1, to: 0, dir: -1 });
+    } else if (lvl >= 8) {
+      links.push({ from: 2, to: 1, dir: -1 });
+      if (lvl >= 11) {
+        links.push({ from: 1, to: 0, dir: -1 });
+      }
+    }
+
+    // Scramble using valid moves so solvability is 100% guaranteed
+    let lastRing = -1;
+    for (let i = 0; i < scrambleSteps; i++) {
+      let rIdx = randInt(0, 2);
+      if (rIdx === lastRing) rIdx = (rIdx + 1) % 3;
+      lastRing = rIdx;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      applyStep(rIdx, dir, false);
+    }
+
+    // Ensure it is not already solved
+    let safety = 0;
+    while (evaluateBeams() && safety < 10) {
+      applyStep(safety % 3, 1, false);
+      safety++;
+    }
+
+    // Snap visual angles immediately on level start
+    for (const r of rings) {
+      r.angle = r.targetAngle;
+    }
+
+    movesLeft = scrambleSteps + buffer;
+    updateHUD();
+
+    if (links.length > 0) {
+      hintBar.innerHTML = '<strong>Linked rings active:</strong> turning an outer linked ring counter-rotates its partner.';
+    } else if (lvl === 1) {
+      hintBar.textContent = 'Drag any ring with your thumb to align the matching colored windows.';
+    } else {
+      hintBar.textContent = 'Align all laser beams into the core.';
+    }
+  }
+
+  function updateHUD() {
+    levelVal.textContent = level;
+    movesVal.textContent = movesLeft;
+    movesVal.classList.toggle('low', movesLeft <= 2);
+    scoreVal.textContent = score;
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+    }
+    bestVal.textContent = best;
+  }
+
+  function spawnBurst(x, y, colorHex, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 1.2 + Math.random() * 3.2;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 1,
+        color: colorHex,
+        size: 2 + Math.random() * 2.5
+      });
+    }
+  }
+
+  function checkBoardState() {
+    if (isTransitioning || gameOver) return;
+    const solved = evaluateBeams();
+    if (solved) {
+      isTransitioning = true;
+      drag.active = false;
+      winAnim = 1;
+      const bonus = 100 * level + movesLeft * 25;
+      score += bonus;
+      updateHUD();
+      sfxWin();
+      for (const em of emitters) {
+        const c = COLORS.find(col => col.id === em.color);
+        spawnBurst(cx, cy, c.hex, 14);
+      }
+      hintBar.innerHTML = `<strong>CORE LOCKED!</strong> +${bonus} pts`;
+      setTimeout(() => {
+        level++;
+        generateLevel(level);
+      }, 950);
+    } else if (movesLeft <= 0) {
+      gameOver = true;
+      drag.active = false;
+      sfxFail();
+      goLevel.textContent = level;
+      goScore.textContent = score;
+      goBest.textContent = best;
+      gameOverOverlay.classList.remove('hidden');
+    }
+  }
+
+  function startNewGame() {
+    level = 1;
+    score = 0;
+    howToOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+    generateLevel(1);
+  }
+
+  // Pointer / Touch Controls
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  function hitTestRing(x, y) {
+    const dist = Math.hypot(x - cx, y - cy);
+    for (let i = 0; i < 3; i++) {
+      const { inner, outer } = getRingRadii(i);
+      const pad = i === 2 ? 26 : 4;
+      if (dist >= inner - 4 && dist <= outer + pad) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (isTransitioning || gameOver) return;
+    initAudio();
+    const pos = getPointerPos(e);
+    const rIdx = hitTestRing(pos.x, pos.y);
+    if (rIdx === -1) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag.active = true;
+    drag.pointerId = e.pointerId;
+    drag.ringIdx = rIdx;
+    drag.lastAngle = Math.atan2(pos.y - cy, pos.x - cx);
+    drag.accum = 0;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag.active || e.pointerId !== drag.pointerId) return;
+    const pos = getPointerPos(e);
+    const angle = Math.atan2(pos.y - cy, pos.x - cx);
+    let delta = angle - drag.lastAngle;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    drag.lastAngle = angle;
+    drag.accum += delta;
+
+    const stepAngle = (Math.PI * 2) / numSlots;
+    const threshold = stepAngle * 0.62;
+    if (Math.abs(drag.accum) >= threshold) {
+      const dir = drag.accum > 0 ? 1 : -1;
+      drag.accum -= dir * stepAngle;
+      applyStep(drag.ringIdx, dir, true);
+    }
+  });
+
+  function endDrag(e) {
+    if (drag.active && e.pointerId === drag.pointerId) {
+      drag.active = false;
+      drag.ringIdx = -1;
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // UI Buttons
+  document.getElementById('startBtn').addEventListener('click', () => {
+    initAudio();
+    startNewGame();
+  });
+  document.getElementById('retryBtn').addEventListener('click', startNewGame);
+  document.getElementById('restartBtn').addEventListener('click', startNewGame);
+  document.getElementById('helpBtn').addEventListener('click', () => {
+    howToOverlay.classList.remove('hidden');
+  });
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? 'SFX: ON' : 'SFX: OFF';
+  });
+
+  // Rendering Loop (60fps)
+  function draw() {
+    pulse += 0.04;
+    if (winAnim > 0) winAnim = Math.max(0, winAnim - 0.025);
+
+    // Smooth spring interpolation for ring rotation
+    for (const r of rings) {
+      r.angle += (r.targetAngle - r.angle) * 0.24;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+
+    const stepAngle = (Math.PI * 2) / numSlots;
+    const baseOffset = -Math.PI / 2; // Slot 0 at 12 o'clock
+
+    // Subtle background guide spokes
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+    ctx.lineWidth = 1;
+    for (let s = 0; s < numSlots; s++) {
+      const a = baseOffset + s * stepAngle;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * (maxRadius + 28), cy + Math.sin(a) * (maxRadius + 28));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Draw 3 concentric rings
+    for (let rIdx = 0; rIdx < 3; rIdx++) {
+      const ring = rings[rIdx];
+      const { inner, outer } = getRingRadii(rIdx);
+      const midR = (inner + outer) / 2;
+      const thickness = outer - inner;
+      const isSelected = drag.active && drag.ringIdx === rIdx;
+
+      for (let s = 0; s < numSlots; s++) {
+        const centerA = baseOffset + s * stepAngle + ring.angle;
+        const a0 = centerA - stepAngle * 0.44;
+        const a1 = centerA + stepAngle * 0.44;
+        const colorId = ring.slots[s];
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, midR, a0, a1);
+        ctx.lineWidth = thickness;
+        ctx.lineCap = 'butt';
+
+        if (colorId === 0) {
+          ctx.strokeStyle = isSelected ? '#27334d' : '#192133';
+          ctx.stroke();
+        } else {
+          const c = COLORS.find(col => col.id === colorId);
+          ctx.save();
+          ctx.strokeStyle = c.hex;
+          ctx.shadowColor = c.glow;
+          ctx.shadowBlur = isSelected ? 16 : 8;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Subtle ring rim outline
+      ctx.beginPath();
+      ctx.arc(cx, cy, outer, 0, Math.PI * 2);
+      ctx.strokeStyle = isSelected ? 'rgba(0, 229, 255, 0.45)' : 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = isSelected ? 1.5 : 1;
+      ctx.stroke();
+    }
+
+    // Draw Coupled Gear Link indicators
+    for (const link of links) {
+      const rFrom = getRingRadii(link.from);
+      const rTo = getRingRadii(link.to);
+      const bridgeR = (rFrom.inner + rTo.outer) / 2;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 171, 0, 0.55)';
+      ctx.setLineDash([4, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, bridgeR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Emitters & Laser Beams
+    const emitterDist = maxRadius + 24;
+    const coreR = maxRadius * 0.22;
+
+    for (const em of emitters) {
+      const c = COLORS.find(col => col.id === em.color);
+      const a = baseOffset + em.slot * stepAngle;
+      const ex = cx + Math.cos(a) * emitterDist;
+      const ey = cy + Math.sin(a) * emitterDist;
+
+      // Determine beam end radius
+      let endR = coreR * 0.4;
+      if (em.reachedRing > 0) {
+        const blockedRing = getRingRadii(em.reachedRing - 1);
+        endR = blockedRing.outer;
+      }
+
+      const tx = cx + Math.cos(a) * endR;
+      const ty = cy + Math.sin(a) * endR;
+
+      // Beam glow
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(tx, ty);
+      ctx.strokeStyle = c.hex;
+      ctx.lineWidth = em.connected ? 5 : 3.5;
+      ctx.shadowColor = c.hex;
+      ctx.shadowBlur = em.connected ? 18 : 10;
+      ctx.stroke();
+
+      // White hot inner beam core
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(tx, ty);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = em.connected ? 1.8 : 1;
+      ctx.stroke();
+      ctx.restore();
+
+      // Impact dot where beam stops
+      if (!em.connected) {
+        ctx.beginPath();
+        ctx.arc(tx, ty, 3.5 + Math.sin(pulse * 2) * 1, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+
+      // Emitter node
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ex, ey, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#0e1320';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = c.hex;
+      ctx.shadowColor = c.hex;
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Central Core
+    const connectedCount = emitters.filter(e => e.connected).length;
+    const ratio = emitters.length ? connectedCount / emitters.length : 0;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR - 2, 0, Math.PI * 2);
+    ctx.fillStyle = ratio === 1 ? '#00e5ff' : '#101624';
+    ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = ratio === 1 ? 26 : 8 + ratio * 12;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = ratio === 1 ? '#ffffff' : 'rgba(0, 229, 255, 0.45)';
+    ctx.stroke();
+
+    // Core charge progress text
+    ctx.fillStyle = ratio === 1 ? '#04121a' : '#eef2ff';
+    ctx.font = '800 13px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${connectedCount}/${emitters.length}`, cx, cy);
+    ctx.restore();
+
+    // Win shockwave
+    if (winAnim > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR + (1 - winAnim) * maxRadius * 1.1, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(0, 229, 255, ${winAnim * 0.8})`;
+      ctx.lineWidth = 4 * winAnim;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= 0.025;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(draw);
+  }
+
+  generateLevel(1);
+  requestAnimationFrame(draw);
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});}</script>
+<!--tps-feedback-->
+<style>
+#tpsfb-btn{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(3px,env(safe-area-inset-bottom));z-index:2147483000;
+font:600 10px/1 system-ui,sans-serif;letter-spacing:.04em;color:#9fe;background:rgba(0,0,0,.55);border:1px solid rgba(0,255,255,.35);
+border-radius:10px;padding:5px 8px;opacity:.55;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tpsfb-btn:hover,#tpsfb-btn:focus{opacity:1}
+#tpsfb-ov{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:12px;touch-action:manipulation}
+#tpsfb-ov.on{display:flex}
+#tpsfb-box{width:100%;max-width:360px;background:#0a0f14;color:#e8f;border:1px solid rgba(0,255,255,.4);border-radius:14px;padding:14px;
+font:14px system-ui,sans-serif;color:#dff;box-sizing:border-box}
+#tpsfb-box h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;color:#0ff}
+#tpsfb-box textarea,#tpsfb-box input{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #356;border-radius:8px;padding:8px;font:16px system-ui,sans-serif;margin-bottom:8px}
+#tpsfb-box textarea{height:120px;resize:none}
+#tpsfb-row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#tpsfb-box button{font:600 14px system-ui,sans-serif;border-radius:8px;padding:9px 14px;border:1px solid #0ff6;background:#042;color:#0ff}
+#tpsfb-cancel{background:transparent!important;color:#9ab!important;border-color:#456!important}
+#tpsfb-msg{flex:1;font-size:13px;color:#9fb}
+#tpsfb-cnt{font-size:11px;color:#789;text-align:right;margin:-4px 0 6px}
+</style>
+<button id="tpsfb-btn" type="button" aria-label="Send feedback">Feedback</button>
+<div id="tpsfb-ov" role="dialog" aria-modal="true"><div id="tpsfb-box">
+<h3>FEEDBACK</h3>
+<input id="tpsfb-name" maxlength="40" placeholder="Your name (optional)" autocomplete="off">
+<textarea id="tpsfb-text" maxlength="1000" placeholder="What did you like? What was annoying? Any bug?"></textarea>
+<div id="tpsfb-cnt">0 / 1000</div>
+<div id="tpsfb-row"><span id="tpsfb-msg"></span><button id="tpsfb-cancel" type="button">Cancel</button><button id="tpsfb-send" type="button">Send</button></div>
+</div></div>
+<script>(function(){
+var GAME="orbit-lock",URL="https://ntfy.sh/tps-fb-5BNjkrK2FT5SeoglhaaJ9WmB",$=function(i){return document.getElementById(i)};
+var ov=$("tpsfb-ov"),btn=$("tpsfb-btn"),t=$("tpsfb-text"),n=$("tpsfb-name"),m=$("tpsfb-msg"),s=$("tpsfb-send"),last=0;
+["pointerdown","pointerup","pointermove","pointercancel","mousedown","mouseup","touchstart","touchend","touchmove","click","keydown","keyup","keypress","wheel","contextmenu"].forEach(function(ev){
+ [btn,ov].forEach(function(el){el.addEventListener(ev,function(e){e.stopPropagation()},false)})});
+function open(){ov.classList.add("on");m.textContent="";t.focus()}
+function close(){ov.classList.remove("on");try{t.blur();n.blur()}catch(e){}}
+btn.addEventListener("click",open);$("tpsfb-cancel").addEventListener("click",close);
+ov.addEventListener("click",function(e){if(e.target===ov)close()});
+t.addEventListener("input",function(){$("tpsfb-cnt").textContent=t.value.length+" / 1000"});
+s.addEventListener("click",function(){
+ var txt=t.value.trim();if(!txt){m.textContent="Write something first.";return}
+ var wait=30000-(Date.now()-last);if(wait>0){m.textContent="Please wait "+Math.ceil(wait/1000)+" s.";return}
+ s.disabled=true;m.textContent="Sending...";
+ var body=JSON.stringify({game:GAME,name:n.value.trim().slice(0,40),text:txt.slice(0,1000),ts:new Date().toISOString()});
+ fetch(URL,{method:"POST",body:body}).then(function(r){
+  if(!r.ok)throw 0;last=Date.now();t.value="";$("tpsfb-cnt").textContent="0 / 1000";m.textContent="Thanks!";setTimeout(close,1200);
+ }).catch(function(){m.textContent="Could not send. Check your connection and try again."}).then(function(){s.disabled=false});
+});
+})();</script>
+</body>
+</html>
