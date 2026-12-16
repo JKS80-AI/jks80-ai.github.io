@@ -1,6 +1,6 @@
 {
- "name": "ORBIT LOCK",
- "short_name": "ORBIT LOCK",
+ "name": "RINGBEAM",
+ "short_name": "RINGBEAM",
  "description": "Turn the rings until every laser reaches the core.",
  "start_url": "./",
  "scope": "./",
