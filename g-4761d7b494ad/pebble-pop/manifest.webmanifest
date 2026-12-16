@@ -1,6 +1,6 @@
 {
- "name": "PEBBLE POP",
- "short_name": "PEBBLE POP",
+ "name": "PEBBLE JAR",
+ "short_name": "PEBBLE JAR",
  "description": "Drop pebbles in the jar; two the same merge into a bigger one.",
  "start_url": "./",
  "scope": "./",
