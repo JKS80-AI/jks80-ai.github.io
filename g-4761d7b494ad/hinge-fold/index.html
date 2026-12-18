@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Knick</title>
+<style>
+:root{--bg:#151821;--panel:#1f2432;--ink:#eef1f6;--muted:#8d96ad;--accent:#ffb703;--bad:#ef476f;--ok:#06d6a0;--cell:#252b3b;--wall:#424c63;--hole:#0b0d13;--tile:#d7dee9;--tile2:#bac5d6;--hinge:#ffb703}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#app{max-width:430px;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 14px;gap:8px}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+.btn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);color:#1a1400}
+.btn.on{outline:2px solid var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.38;pointer-events:none}
+#title{align-items:center;justify-content:center;text-align:center;gap:18px;padding:12px}
+#logo{font-size:64px;font-weight:900;letter-spacing:4px;line-height:1;color:var(--ink);text-shadow:0 6px 0 #0c0e14}
+#logo span{color:var(--accent)}
+.sub{color:var(--muted);font-size:15px;max-width:290px;line-height:1.4}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mid{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
+.lvl{font-weight:800;font-size:16px;white-space:nowrap}
+.hint{color:var(--muted);font-size:12px;text-align:center;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stats{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;padding:6px 12px;font-size:14px;font-weight:700}
+.stats span b{color:var(--accent)}
+#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none}
+canvas{display:block;border-radius:14px;touch-action:none}
+.shake{animation:shk .22s linear}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.dir{display:flex;gap:6px;flex:1}
+.dir .btn{flex:1;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:auto;padding:4px 0;flex:1;align-content:start}
+.lv{min-height:60px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative}
+.lv.done{background:#22303c;outline:1px solid #06d6a055}
+.lv .st{font-size:11px;color:var(--accent);letter-spacing:1px}
+.lv.lock{opacity:.4}
+.overlay{position:fixed;inset:0;background:rgba(10,12,18,.76);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.overlay.on{display:flex}
+.card{width:100%;max-width:340px;background:var(--panel);border-radius:18px;padding:20px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
+.bigStars{font-size:34px;color:var(--accent);letter-spacing:6px}
+.msg{color:var(--muted);font-size:14px;line-height:1.35}
+.row{display:flex;gap:8px;justify-content:center}
+.row .btn{flex:1}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#0d1018;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;z-index:30;border:1px solid #30384e}
+#toast.on{opacity:1}
+.miniIcon{font-size:18px;line-height:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="title" class="screen on">
+    <div id="logo">KN<span>I</span>CK</div>
+    <div class="sub">Fold hinged strips 90° around the gold pins. Put every shaped piece on its matching target.</div>
+    <div class="row" style="width:100%;max-width:290px">
+      <button class="btn pri" id="playBtn">Play</button>
+      <button class="btn" id="levelsBtn">Levels</button>
+    </div>
+    <div class="row" style="width:100%;max-width:290px">
+      <button class="btn" id="titleMute">Sound: On</button>
+    </div>
+  </section>
+
+  <section id="select" class="screen">
+    <div class="top">
+      <button class="btn" id="selBack" aria-label="Back">←</button>
+      <div class="lvl">Select Level</div>
+      <button class="btn" id="selMute" aria-label="Mute">🔊</button>
+    </div>
+    <div class="stats"><span>Cleared: <b id="clearedCount">0/24</b></span><span>Stars: <b id="totalStars">0/72</b></span></div>
+    <div class="grid" id="lvlGrid"></div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="top">
+      <button class="btn" id="gBack" aria-label="Levels">☰</button>
+      <div class="mid">
+        <div class="lvl" id="gTitle">Level 1</div>
+        <div class="hint" id="gHint">Tap a gold hinge</div>
+      </div>
+      <button class="btn" id="gMute" aria-label="Mute">🔊</button>
+    </div>
+    <div class="stats">
+      <span>Moves: <b id="gMoves">0</b>/<span id="gBudget">6</span></span>
+      <span>Par: <b id="gPar">2</b></span>
+      <span id="gStars">★★★</span>
+    </div>
+    <div id="boardWrap"><canvas id="cv"></canvas></div>
+    <div class="bar">
+      <div class="dir">
+        <button class="btn on" id="dirCW">↻ CW</button>
+        <button class="btn" id="dirCCW">↺ CCW</button>
+      </div>
+      <button class="btn" id="undoBtn" aria-label="Undo">↶</button>
+      <button class="btn" id="resetBtn" aria-label="Restart">⟲</button>
+    </div>
+  </section>
+</div>
+
+<div id="win" class="overlay">
+  <div class="card">
+    <div class="lvl" id="winTitle">Level Clear!</div>
+    <div class="bigStars" id="winStars">★★★</div>
+    <div class="msg" id="winMsg"></div>
+    <div class="row">
+      <button class="btn" id="winRetry">Retry</button>
+      <button class="btn pri" id="winNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="lose" class="overlay">
+  <div class="card">
+    <div class="lvl">Out of Moves</div>
+    <div class="msg" id="loseMsg">Try a shorter fold sequence.</div>
+    <div class="row">
+      <button class="btn" id="loseLevels">Levels</button>
+      <button class="btn pri" id="loseRetry">Retry</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+const STORE_KEY = 'knick_save_v1';
+const ANIM_MS = 200;
+const DIRS = [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}]; // E,S,W,N
+const PIECES = [
+  {col:'#ef476f', shape:'circle'},
+  {col:'#118ab2', shape:'square'},
+  {col:'#06d6a0', shape:'tri'},
+  {col:'#ffd166', shape:'diamond'}
+];
+
+// Audio (Web Audio only)
+let actx = null;
+let muted = false;
+function initAudio(){
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) actx = new AC();
+  }
+  if (actx && actx.state === 'suspended') actx.resume().catch(()=>{});
+}
+function tone(freq, dur, type='triangle', vol=0.09, slide=0){
+  if (muted || !actx) return;
+  const t = actx.currentTime;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + dur + 0.01);
+}
+const sfx = {
+  click(){ tone(520, .06, 'sine', .07, 140); },
+  block(){ tone(130, .14, 'sawtooth', .06, -40); },
+  undo(){ tone(360, .07, 'triangle', .06, -90); },
+  win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.08), i*75)); },
+  fail(){ tone(220,.18,'sawtooth',.06,-100); }
+};
+
+// Save / load
+let save = {stars:{}, best:{}, muted:false};
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) save = Object.assign(save, JSON.parse(raw));
+  muted = !!save.muted;
+} catch(_){}
+function persist(){
+  save.muted = muted;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(save)); } catch(_){}
+}
+
+// Geometry helpers for hinged strips
+// Each strip is { anchor:[x,y], tiles:[[x,y],...], pieces:[{i,c},...], fixed:bool }
+// Hinge h (0 .. tiles.length-2) sits between tiles[h] and tiles[h+1].
+// Swinging hinge h by dir (+1 CW on screen y-down, -1 CCW) rotates tiles[h+1..end] 90° around the center of tiles[h].
+function rot90(dx, dy, dir){
+  // screen coords: x right, y down. CW = (dx,dy)->(-dy,dx), CCW = (dy,-dx)
+  return dir > 0 ? [-dy, dx] : [dy, -dx];
+}
+function cloneState(strips){
+  return strips.map(s => s.map(t => [t[0], t[1]]));
+}
+function stateKey(strips){
+  return strips.map(s => s.map(t => t[0] + ',' + t[1]).join(';')).join('|');
+}
+function isSolved(lvl, strips){
+  for (const tg of lvl.targets){
+    const s = strips[tg.s];
+    const p = s[tg.i];
+    if (!p || p[0] !== tg.x || p[1] !== tg.y) return false;
+  }
+  return true;
+}
+function blockedCell(lvl, x, y){
+  if (x < 0 || y < 0 || x >= lvl.w || y >= lvl.h) return true;
+  if (lvl.walls.has(x + ',' + y)) return true;
+  if (lvl.holes.has(x + ',' + y)) return true;
+  return false;
+}
+function applyMove(lvl, strips, sIdx, hIdx, dir){
+  const s = strips[sIdx];
+  const pivot = s[hIdx];
+  const px = pivot[0], py = pivot[1];
+  const moved = [];
+  for (let i = hIdx + 1; i < s.length; i++){
+    const dx = s[i][0] - px, dy = s[i][1] - py;
+    const [rx, ry] = rot90(dx, dy, dir);
+    const nx = px + rx, ny = py + ry;
+    if (blockedCell(lvl, nx, ny)) return null;
+    moved.push([nx, ny]);
+  }
+  // Collision check
+  const occ = new Set();
+  for (let si = 0; si < strips.length; si++){
+    const st = strips[si];
+    const limit = (si === sIdx) ? hIdx + 1 : st.length;
+    for (let i = 0; i < limit; i++){
+      occ.add(st[i][0] + ',' + st[i][1]);
+    }
+  }
+  for (const [nx, ny] of moved){
+    const k = nx + ',' + ny;
+    if (occ.has(k)) return null;
+    occ.add(k);
+  }
+  const next = cloneState(strips);
+  for (let j = 0; j < moved.length; j++){
+    next[sIdx][hIdx + 1 + j] = moved[j];
+  }
+  return next;
+}
+
+// BFS solver (returns shortest move count, or -1 if unsolvable within limit)
+function solveLevel(lvl, maxDepth=10, maxNodes=8000){
+  const start = lvl.start;
+  if (isSolved(lvl, start)) return 0;
+  const seen = new Set([stateKey(start)]);
+  const q = [{st:start, d:0}];
+  let head = 0;
+  while (head < q.length && head < maxNodes){
+    const {st, d} = q[head++];
+    if (d >= maxDepth) continue;
+    for (let si = 0; si < st.length; si++){
+      const len = st[si].length;
+      for (let hi = 0; hi < len - 1; hi++){
+        for (const dir of [1, -1]){
+          const ns = applyMove(lvl, st, si, hi, dir);
+          if (!ns) continue;
+          if (isSolved(lvl, ns)) return d + 1;
+          const k = stateKey(ns);
+          if (!seen.has(k)){
+            seen.add(k);
+            q.push({st:ns, d:d+1});
+          }
+        }
+      }
+    }
+  }
+  return -1;
+}
+
+// Build 24 verified levels from solved state backwards using deterministic legal moves
+function makeLevel(cfg, idx = 0){
+  const walls = new Set((cfg.walls||[]).map(p=>p[0]+','+p[1]));
+  const holes = new Set((cfg.holes||[]).map(p=>p[0]+','+p[1]));
+  const lvl = {
+    name: cfg.name,
+    hint: cfg.hint || '',
+    w: cfg.w, h: cfg.h,
+    walls, holes,
+    stripsMeta: cfg.strips.map(s => ({color: s.color || '#d7dee9'})),
+    pieces: cfg.pieces, // [{s,i,c}]
+    targets: cfg.pieces.map(p => {
+      const xy = cfg.strips[p.s].tiles[p.i];
+      return {s:p.s, i:p.i, c:p.c, x:xy[0], y:xy[1]};
+    }),
+    goal: cfg.strips.map(s => s.tiles.map(t => [t[0], t[1]])),
+    start: null,
+    par: 2,
+    budget: 6
+  };
+  // Jarvis 2026-12-18: the start is a state exactly `want` swings away from the goal (search outward from the goal;
+  // every swing can be swung back), so each level is winnable, never starts solved, and gets harder level by level.
+  const want = cfg.par || Math.min(9, 2 + Math.floor(idx / 3));
+  const off = st => lvl.targets.filter(t => st[t.s][t.i][0] !== t.x || st[t.s][t.i][1] !== t.y).length;
+  let frontier = [cloneState(lvl.goal)], depth = 0;
+  const seen = new Set([stateKey(lvl.goal)]);
+  while (depth < want && seen.size < 30000){
+    const next = [];
+    for (const st of frontier) for (let si = 0; si < st.length; si++) for (let hi = 0; hi < st[si].length - 1; hi++)
+      for (const dir of [1, -1]){
+        const ns = applyMove(lvl, st, si, hi, dir);
+        if (!ns) continue;
+        const k = stateKey(ns);
+        if (!seen.has(k)){ seen.add(k); next.push(ns); }
+      }
+    const moved = next.filter(st => !isSolved(lvl, st));
+    if (!moved.length) break;
+    frontier = moved; depth++;
+  }
+  lvl.start = frontier.reduce((a, b) => off(b) > off(a) ? b : a);
+  const real = solveLevel(lvl, depth, 200000);  // another solved layout may sit nearer than the goal: par = the real shortest win
+  lvl.par = real > 0 ? real : depth;
+  lvl.budget = lvl.par + (cfg.slack != null ? cfg.slack : Math.max(2, Math.ceil(lvl.par * 0.6)));
+  return lvl;
+}
+
+const RAW_LEVELS = [
+  // 1-4: single hinge basics (level 1 solvable in 2 moves)
+  {name:'First Fold', hint:'Tap a gold hinge to swing 90°', w:5, h:5,
+    strips:[{tiles:[[1,2],[2,2],[3,2]]}],
+    pieces:[{s:0,i:2,c:0}],
+    backMoves:[[0,1,1],[0,0,1]], slack:4},
+  {name:'Reverse Turn', hint:'Toggle CW / CCW or tap again', w:5, h:5,
+    strips:[{tiles:[[2,1],[2,2],[2,3]]}],
+    pieces:[{s:0,i:2,c:1}],
+    backMoves:[[0,0,-1],[0,1,1]], slack:4},
+  {name:'Reach Out', hint:'Swing the middle hinge first', w:5, h:5,
+    strips:[{tiles:[[1,1],[1,2],[2,2],[3,2]]}],
+    pieces:[{s:0,i:3,c:2}],
+    backMoves:[[0,1,1],[0,2,-1]], slack:4},
+  {name:'Corner Stop', hint:'Edges block a swing', w:5, h:5,
+    strips:[{tiles:[[0,2],[1,2],[2,2],[2,1]]}],
+    pieces:[{s:0,i:3,c:3}],
+    backMoves:[[0,1,-1],[0,0,1],[0,2,1]], slack:4},
+
+  // 5-8: walls
+  {name:'Wall Block', hint:'Gray blocks stop a swing', w:5, h:5,
+    walls:[[2,1]],
+    strips:[{tiles:[[1,2],[2,2],[3,2],[3,3]]}],
+    pieces:[{s:0,i:3,c:0}],
+    backMoves:[[0,1,1],[0,2,1]], slack:4},
+  {name:'Swing Around', hint:'Clear the pillar from behind', w:5, h:5,
+    walls:[[2,2]],
+    strips:[{tiles:[[1,1],[1,2],[1,3],[2,3]]}],
+    pieces:[{s:0,i:3,c:1}],
+    backMoves:[[0,0,-1],[0,2,-1]], slack:4},
+  {name:'Two Walls', hint:'Thread the narrow gap', w:6, h:5,
+    walls:[[2,1],[3,3]],
+    strips:[{tiles:[[1,2],[2,2],[3,2],[4,2]]}],
+    pieces:[{s:0,i:3,c:2}],
+    backMoves:[[0,0,1],[0,1,-1],[0,2,1]], slack:4},
+  {name:'Tuck In', hint:'Fold the tail before turning', w:6, h:5,
+    walls:[[4,1],[4,3]],
+    strips:[{tiles:[[1,2],[2,2],[3,2],[4,2],[5,2]]}],
+    pieces:[{s:0,i:4,c:3}],
+    backMoves:[[0,2,1],[0,1,-1],[0,3,-1]], slack:4},
+
+  // 9-12: holes
+  {name:'Open Pit', hint:'Holes block swings just like walls', w:5, h:5,
+    holes:[[2,3]],
+    strips:[{tiles:[[1,1],[2,1],[3,1],[3,2]]}],
+    pieces:[{s:0,i:3,c:0}],
+    backMoves:[[0,0,1],[0,2,1],[0,1,-1]], slack:4},
+  {name:'Pit Step', hint:'Fold away from the gap', w:6, h:5,
+    holes:[[2,2],[3,2]],
+    strips:[{tiles:[[1,1],[2,1],[3,1],[4,1]]}],
+    pieces:[{s:0,i:3,c:1}],
+    backMoves:[[0,2,1],[0,1,-1],[0,0,1]], slack:4},
+  {name:'Bridge', hint:'Keep the arm over solid floor', w:6, h:6,
+    holes:[[1,3],[4,3]],
+    walls:[[3,1]],
+    strips:[{tiles:[[1,2],[2,2],[3,2],[4,2]]}],
+    pieces:[{s:0,i:3,c:2}],
+    backMoves:[[0,1,-1],[0,2,-1],[0,0,1]], slack:4},
+  {name:'Hook Turn', hint:'Watch the whole tail arc', w:6, h:6,
+    holes:[[2,4],[4,2]],
+    strips:[{tiles:[[1,2],[2,2],[3,2],[3,3],[4,3]]}],
+    pieces:[{s:0,i:4,c:3}],
+    backMoves:[[0,2,-1],[0,1,1],[0,3,1]], slack:4},
+
+  // 13-16: two pieces on one strip
+  {name:'Twin Pins', hint:'Match both shaped pieces', w:6, h:6,
+    strips:[{tiles:[[1,2],[2,2],[3,2],[4,2]]}],
+    pieces:[{s:0,i:1,c:0},{s:0,i:3,c:1}],
+    backMoves:[[0,0,1],[0,2,1],[0,1,-1]], slack:4},
+  {name:'Elbow Pair', hint:'Anchor one, swing the other', w:6, h:6,
+    walls:[[3,1]],
+    strips:[{tiles:[[1,3],[2,3],[3,3],[3,4],[4,4]]}],
+    pieces:[{s:0,i:2,c:2},{s:0,i:4,c:3}],
+    backMoves:[[0,1,-1],[0,3,-1],[0,0,-1]], slack:4},
+  {name:'Tight Fold', hint:'A strip cannot fold onto itself', w:6, h:6,
+    holes:[[4,1]],
+    strips:[{tiles:[[2,1],[2,2],[2,3],[3,3],[4,3]]}],
+    pieces:[{s:0,i:1,c:0},{s:0,i:4,c:2}],
+    backMoves:[[0,2,1],[0,0,-1],[0,3,-1]], slack:4},
+  {name:'Three Piece', hint:'All three targets at once', w:6, h:6,
+    walls:[[1,1],[4,4]],
+    strips:[{tiles:[[1,3],[2,3],[3,3],[4,3],[4,2]]}],
+    pieces:[{s:0,i:1,c:0},{s:0,i:3,c:1},{s:0,i:4,c:3}],
+    backMoves:[[0,2,-1],[0,0,1],[0,3,1]], slack:4},
+
+  // 17-20: two strips!
+  {name:'Two Strips', hint:'New twist: fold either strip', w:6, h:6,
+    strips:[
+      {tiles:[[1,1],[2,1],[3,1]], color:'#d7dee9'},
+      {tiles:[[1,4],[2,4],[3,4]], color:'#c7d7ef'}
+    ],
+    pieces:[{s:0,i:2,c:0},{s:1,i:2,c:1}],
+    backMoves:[[0,0,1],[1,0,-1],[0,1,-1]], slack:4},
+  {name:'Pass By', hint:'Move one strip out of the way', w:6, h:6,
+    strips:[
+      {tiles:[[1,2],[2,2],[3,2]], color:'#d7dee9'},
+      {tiles:[[4,4],[4,3],[4,2]], color:'#c7d7ef'}
+    ],
+    pieces:[{s:0,i:2,c:2},{s:1,i:2,c:3}],
+    backMoves:[[1,0,1],[0,0,-1],[1,1,-1]], slack:4},
+  {name:'Crossroads', hint:'Keep strips from colliding', w:6, h:6,
+    walls:[[2,3]],
+    strips:[
+      {tiles:[[0,1],[1,1],[2,1],[3,1]], color:'#d7dee9'},
+      {tiles:[[5,4],[4,4],[3,4],[3,3]], color:'#c7d7ef'}
+    ],
+    pieces:[{s:0,i:3,c:0},{s:1,i:3,c:1}],
+    backMoves:[[0,1,1],[1,0,1],[0,2,-1]], slack:4},
+  {name:'Gatekeepers', hint:'Order matters with two arms', w:6, h:6,
+    holes:[[1,4],[4,1]],
+    strips:[
+      {tiles:[[1,1],[2,1],[3,1],[3,2]], color:'#d7dee9'},
+      {tiles:[[4,4],[3,4],[2,4],[2,3]], color:'#c7d7ef'}
+    ],
+    pieces:[{s:0,i:3,c:2},{s:1,i:3,c:3}],
+    backMoves:[[0,0,1],[1,0,1],[0,2,1],[1,2,1]], slack:5},
+
+  // 21-24: longer strips, tighter puzzles
+  {name:'Long Arm', hint:'Five tiles need careful room', w:6, h:6,
+    walls:[[1,4],[4,1]],
+    strips:[{tiles:[[1,2],[2,2],[3,2],[4,2],[4,3]]}],
+    pieces:[{s:0,i:2,c:0},{s:0,i:4,c:2}],
+    backMoves:[[0,2,1],[0,0,-1],[0,3,-1],[0,1,1]], slack:5},
+  {name:'Double Lock', hint:'Clear the corner, then unfold', w:6, h:6,
+    holes:[[2,1],[3,4]],
+    walls:[[5,2]],
+    strips:[
+      {tiles:[[0,2],[1,2],[2,2],[3,2]], color:'#d7dee9'},
+      {tiles:[[4,5],[4,4],[4,3]], color:'#c7d7ef'}
+    ],
+    pieces:[{s:0,i:3,c:1},{s:1,i:2,c:3}],
+    backMoves:[[1,0,-1],[0,1,1],[0,0,1],[1,1,1]], slack:5},
+  {name:'Fold Dance', hint:'Use both CW and CCW', w:6, h:6,
+    walls:[[2,2],[4,4]],
+    holes:[[0,4]],
+    strips:[
+      {tiles:[[1,1],[2,1],[3,1],[4,1]], color:'#d7dee9'},
+      {tiles:[[1,5],[2,5],[3,5],[3,4]], color:'#c7d7ef'}
+    ],
+    pieces:[{s:0,i:3,c:0},{s:1,i:3,c:2}],
+    backMoves:[[0,1,-1],[1,0,-1],[0,2,1],[1,2,1]], slack:5},
+  {name:'Grand Knick', hint:'Final fold: every piece home', w:6, h:6,
+    walls:[[2,3],[3,2]],
+    holes:[[5,0],[0,5]],
+    strips:[
+      {tiles:[[0,1],[1,1],[2,1],[3,1],[4,1]], color:'#d7dee9'},
+      {tiles:[[5,4],[4,4],[3,4],[2,4]], color:'#c7d7ef'}
+    ],
+    pieces:[{s:0,i:4,c:0},{s:0,i:2,c:3},{s:1,i:3,c:1}],
+    backMoves:[[0,2,1],[1,0,1],[0,0,1],[1,2,-1]], slack:5}
+];
+
+const LEVELS = RAW_LEVELS.map(makeLevel);
+
+// UI elements
+const $ = id => document.getElementById(id);
+const screens = {title:$('title'), select:$('select'), game:$('game')};
+const cv = $('cv');
+const ctx = cv.getContext('2d');
+let current = 0;
+let state = null;
+let history = [];
+let moves = 0;
+let swingDir = 1; // +1 CW, -1 CCW
+let anim = null; // {sIdx, hIdx, dir, t0, from, to}
+let lastHinge = null;
+let cellSize = 56, pad = 10, dpr = 1;
+
+function showScreen(name){
+  Object.values(screens).forEach(s => s.classList.remove('on'));
+  screens[name].classList.add('on');
+  if (name === 'select') renderSelect();
+  if (name === 'game') requestAnimationFrame(layoutAndDraw);
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('on'), 1300);
+}
+
+function syncMuteUI(){
+  $('titleMute').textContent = muted ? 'Sound: Off' : 'Sound: On';
+  $('selMute').textContent = muted ? '🔇' : '🔊';
+  $('gMute').textContent = muted ? '🔇' : '🔊';
+}
+function toggleMute(){
+  initAudio();
+  muted = !muted;
+  syncMuteUI();
+  persist();
+}
+
+function starCount(m, par){
+  if (m <= par) return 3;
+  if (m <= par + 2) return 2;
+  return 1;
+}
+
+function renderSelect(){
+  const grid = $('lvlGrid');
+  grid.innerHTML = '';
+  let cleared = 0, total = 0;
+  LEVELS.forEach((lv, idx) => {
+    const st = save.stars[idx] || 0;
+    if (st > 0) cleared++;
+    total += st;
+    const b = document.createElement('button');
+    b.className = 'lv' + (st > 0 ? ' done' : '');
+    b.innerHTML = `<span>${idx+1}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span>`;
+    b.onclick = () => { initAudio(); sfx.click(); startLevel(idx); };
+    grid.appendChild(b);
+  });
+  $('clearedCount').textContent = `${cleared}/${LEVELS.length}`;
+  $('totalStars').textContent = `${total}/${LEVELS.length*3}`;
+}
+
+function startLevel(idx){
+  current = idx;
+  const lv = LEVELS[idx];
+  state = cloneState(lv.start);
+  history = [];
+  moves = 0;
+  anim = null;
+  lastHinge = null;
+  $('win').classList.remove('on');
+  $('lose').classList.remove('on');
+  $('gTitle').textContent = `${idx+1}. ${lv.name}`;
+  $('gHint').textContent = lv.hint || 'Tap a gold hinge';
+  $('gPar').textContent = lv.par;
+  $('gBudget').textContent = lv.budget;
+  updateHud();
+  showScreen('game');
+}
+
+function updateHud(){
+  const lv = LEVELS[current];
+  $('gMoves').textContent = moves;
+  const sc = moves <= lv.par ? 3 : (moves <= lv.par + 2 ? 2 : 1);
+  $('gStars').textContent = '★'.repeat(sc) + '☆'.repeat(3-sc);
+  $('undoBtn').disabled = history.length === 0 || !!anim;
+}
+
+function setDir(d){
+  swingDir = d;
+  $('dirCW').classList.toggle('on', d === 1);
+  $('dirCCW').classList.toggle('on', d === -1);
+}
+
+// Drawing
+function layoutAndDraw(){
+  const lv = LEVELS[current];
+  if (!lv || !state) return;
+  const wrap = $('boardWrap');
+  const maxW = Math.max(240, wrap.clientWidth - 4);
+  const maxH = Math.max(240, wrap.clientHeight - 4);
+  pad = 10;
+  cellSize = Math.floor(Math.min((maxW - pad*2) / lv.w, (maxH - pad*2) / lv.h));
+  cellSize = Math.max(40, Math.min(cellSize, 66));
+  const bw = lv.w * cellSize + pad*2;
+  const bh = lv.h * cellSize + pad*2;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = bw + 'px';
+  cv.style.height = bh + 'px';
+  cv.width = Math.round(bw * dpr);
+  cv.height = Math.round(bh * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw(performance.now());
+}
+
+function drawShape(shape, cx, cy, r, fill, stroke, filled=true){
+  ctx.beginPath();
+  if (shape === 'circle'){
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+  } else if (shape === 'square'){
+    ctx.rect(cx - r*0.86, cy - r*0.86, r*1.72, r*1.72);
+  } else if (shape === 'tri'){
+    ctx.moveTo(cx, cy - r*1.05);
+    ctx.lineTo(cx + r*0.95, cy + r*0.8);
+    ctx.lineTo(cx - r*0.95, cy + r*0.8);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(cx, cy - r*1.05);
+    ctx.lineTo(cx + r*0.95, cy);
+    ctx.lineTo(cx, cy + r*1.05);
+    ctx.lineTo(cx - r*0.95, cy);
+    ctx.closePath();
+  }
+  if (filled){ ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 2.5; ctx.stroke(); }
+}
+
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+}
+
+function tileCenter(x, y){
+  return [pad + (x + 0.5) * cellSize, pad + (y + 0.5) * cellSize];
+}
+
+function draw(now){
+  const lv = LEVELS[current];
+  if (!lv || !state) return;
+  const bw = lv.w * cellSize + pad*2;
+  const bh = lv.h * cellSize + pad*2;
+  ctx.clearRect(0, 0, bw, bh);
+
+  // Board background
+  ctx.fillStyle = '#1b202d';
+  roundRect(0, 0, bw, bh, 14);
+  ctx.fill();
+
+  // Grid cells
+  for (let y = 0; y < lv.h; y++){
+    for (let x = 0; x < lv.w; x++){
+      const px = pad + x * cellSize + 2;
+      const py = pad + y * cellSize + 2;
+      const sz = cellSize - 4;
+      const k = x + ',' + y;
+      if (lv.holes.has(k)){
+        ctx.fillStyle = '#090b10';
+        roundRect(px, py, sz, sz, 9); ctx.fill();
+        ctx.strokeStyle = '#1c2231'; ctx.lineWidth = 2; ctx.stroke();
+      } else if (lv.walls.has(k)){
+        ctx.fillStyle = '#47526c';
+        roundRect(px, py, sz, sz, 9); ctx.fill();
+        ctx.fillStyle = '#5a6684';
+        roundRect(px+4, py+4, sz-8, sz-12, 6); ctx.fill();
+      } else {
+        ctx.fillStyle = '#262d3f';
+        roundRect(px, py, sz, sz, 9); ctx.fill();
+      }
+    }
+  }
+
+  // Targets (drawn under strips as crisp outlined shapes)
+  for (const tg of lv.targets){
+    const [cx, cy] = tileCenter(tg.x, tg.y);
+    const meta = PIECES[tg.c];
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    drawShape(meta.shape, cx, cy, cellSize * 0.29, 'transparent', meta.col, false);
+    ctx.restore();
+  }
+
+  // Compute animation angle
+  let ang = 0;
+  if (anim){
+    const p = Math.min(1, (now - anim.t0) / ANIM_MS);
+    const ease = 1 - Math.pow(1 - p, 3);
+    ang = ease * (Math.PI / 2) * anim.dir;
+    if (p >= 1){
+      state = anim.to;
+      anim = null;
+      updateHud();
+      checkEnd();
+    }
+  }
+
+  // Strips
+  for (let si = 0; si < state.length; si++){
+    const st = state[si];
+    const baseCol = lv.stripsMeta[si].color;
+    const isAnimStrip = anim && anim.sIdx === si;
+    const piv = isAnimStrip ? st[anim.hIdx] : null;
+    const [pcx, pcy] = piv ? tileCenter(piv[0], piv[1]) : [0,0];
+
+    const getPos = (i) => {
+      const [cx, cy] = tileCenter(st[i][0], st[i][1]);
+      if (isAnimStrip && i > anim.hIdx){
+        const dx = cx - pcx, dy = cy - pcy;
+        const c = Math.cos(ang), s = Math.sin(ang);
+        return [pcx + dx*c - dy*s, pcy + dx*s + dy*c];
+      }
+      return [cx, cy];
+    };
+
+    // Connectors
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(10, cellSize * 0.28);
+    ctx.strokeStyle = baseCol;
+    for (let i = 0; i < st.length - 1; i++){
+      const [x1,y1] = getPos(i);
+      const [x2,y2] = getPos(i+1);
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+
+    // Tile plates
+    for (let i = 0; i < st.length; i++){
+      const [cx, cy] = getPos(i);
+      const r = cellSize * 0.36;
+      ctx.fillStyle = '#0d1018';
+      roundRect(cx - r, cy - r + 2, r*2, r*2, 10); ctx.fill();
+      ctx.fillStyle = i === 0 ? '#aebad0' : baseCol;
+      roundRect(cx - r, cy - r, r*2, r*2, 10); ctx.fill();
+      if (i === 0){
+        // Fixed anchor rivet
+        ctx.fillStyle = '#536079';
+        ctx.beginPath(); ctx.arc(cx, cy, cellSize*0.09, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    // Pieces on tiles
+    for (const p of lv.pieces){
+      if (p.s !== si) continue;
+      const [cx, cy] = getPos(p.i);
+      const meta = PIECES[p.c];
+      drawShape(meta.shape, cx, cy, cellSize * 0.23, meta.col, '#151821', true);
+    }
+
+    // Hinges (gold pins between tile i and i+1)
+    for (let i = 0; i < st.length - 1; i++){
+      const [cx, cy] = getPos(i);
+      const [nx, ny] = getPos(i+1);
+      const hx = (cx + nx) * 0.5;
+      const hy = (cy + ny) * 0.5;
+      const hr = Math.max(8, cellSize * 0.17);
+      ctx.beginPath(); ctx.arc(hx, hy, hr + 2, 0, Math.PI*2);
+      ctx.fillStyle = '#151821'; ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI*2);
+      ctx.fillStyle = '#ffb703'; ctx.fill();
+      ctx.beginPath(); ctx.arc(hx - 2, hy - 2, hr * 0.3, 0, Math.PI*2);
+      ctx.fillStyle = '#fff0b3'; ctx.fill();
+    }
+  }
+
+  if (anim) requestAnimationFrame(draw);
+}
+
+function checkEnd(){
+  const lv = LEVELS[current];
+  if (isSolved(lv, state)){
+    sfx.win();
+    const sc = starCount(moves, lv.par);
+    const prev = save.stars[current] || 0;
+    if (sc > prev) save.stars[current] = sc;
+    if (!save.best[current] || moves < save.best[current]) save.best[current] = moves;
+    persist();
+    $('winStars').textContent = '★'.repeat(sc) + '☆'.repeat(3-sc);
+    $('winMsg').textContent = `Solved in ${moves} move${moves===1?'':'s'} (Par ${lv.par}).`;
+    $('winNext').style.display = current < LEVELS.length - 1 ? '' : 'none';
+    $('win').classList.add('on');
+    return;
+  }
+  if (moves >= lv.budget){
+    sfx.fail();
+    $('loseMsg').textContent = `You reached the ${lv.budget}-move budget. Par is ${lv.par}.`;
+    $('lose').classList.add('on');
+  }
+}
+
+function trySwing(sIdx, hIdx){
+  if (anim) return;
+  const lv = LEVELS[current];
+  if (moves >= lv.budget) return;
+
+  // Tapping the same hinge again automatically reverses direction
+  let dir = swingDir;
+  if (lastHinge && lastHinge.s === sIdx && lastHinge.h === hIdx){
+    dir = -lastHinge.dir;
+    setDir(dir);
+  }
+  const ns = applyMove(lv, state, sIdx, hIdx, dir);
+  if (!ns){
+    sfx.block();
+    const w = $('boardWrap');
+    w.classList.remove('shake');
+    void w.offsetWidth;
+    w.classList.add('shake');
+    toast('Blocked');
+    return;
+  }
+  sfx.click();
+  history.push(cloneState(state));
+  moves++;
+  lastHinge = {s:sIdx, h:hIdx, dir};
+  anim = {sIdx, hIdx, dir, t0:performance.now(), to:ns};
+  updateHud();
+  requestAnimationFrame(draw);
+}
+
+// Hit testing for hinges (generous touch radius >= 22px => 44px diameter)
+function onPointerDown(e){
+  if (anim) return;
+  initAudio();
+  const rect = cv.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  let best = null, bestD = Math.max(24, cellSize * 0.45);
+  for (let si = 0; si < state.length; si++){
+    const st = state[si];
+    for (let hi = 0; hi < st.length - 1; hi++){
+      const [x1,y1] = tileCenter(st[hi][0], st[hi][1]);
+      const [x2,y2] = tileCenter(st[hi+1][0], st[hi+1][1]);
+      const hx = (x1 + x2) * 0.5, hy = (y1 + y2) * 0.5;
+      const d = Math.hypot(x - hx, y - hy);
+      if (d < bestD){ bestD = d; best = {s:si, h:hi}; }
+    }
+  }
+  if (best) trySwing(best.s, best.h);
+}
+
+cv.addEventListener('pointerdown', onPointerDown);
+
+// Controls
+$('playBtn').onclick = () => {
+  initAudio(); sfx.click();
+  const firstOpen = LEVELS.findIndex((_,i) => !(save.stars[i] > 0));
+  startLevel(firstOpen >= 0 ? firstOpen : 0);
+};
+$('levelsBtn').onclick = () => { initAudio(); sfx.click(); showScreen('select'); };
+$('selBack').onclick = () => { sfx.click(); showScreen('title'); };
+$('gBack').onclick = () => { sfx.click(); showScreen('select'); };
+$('titleMute').onclick = toggleMute;
+$('selMute').onclick = toggleMute;
+$('gMute').onclick = toggleMute;
+$('dirCW').onclick = () => { initAudio(); sfx.click(); setDir(1); lastHinge = null; };
+$('dirCCW').onclick = () => { initAudio(); sfx.click(); setDir(-1); lastHinge = null; };
+$('undoBtn').onclick = () => {
+  if (anim || !history.length) return;
+  sfx.undo();
+  state = history.pop();
+  moves = Math.max(0, moves - 1);
+  lastHinge = null;
+  updateHud();
+  draw(performance.now());
+};
+$('resetBtn').onclick = () => { sfx.click(); startLevel(current); };
+$('winRetry').onclick = () => { sfx.click(); startLevel(current); };
+$('winNext').onclick = () => { sfx.click(); startLevel(Math.min(LEVELS.length - 1, current + 1)); };
+$('loseRetry').onclick = () => { sfx.click(); startLevel(current); };
+$('loseLevels').onclick = () => { sfx.click(); showScreen('select'); };
+window.addEventListener('resize', () => { if (screens.game.classList.contains('on')) layoutAndDraw(); });
+
+syncMuteUI();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});}</script>
+<!--tps-feedback-->
+<style>
+#tpsfb-btn{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(3px,env(safe-area-inset-bottom));z-index:2147483000;
+font:600 10px/1 system-ui,sans-serif;letter-spacing:.04em;color:#9fe;background:rgba(0,0,0,.55);border:1px solid rgba(0,255,255,.35);
+border-radius:10px;padding:5px 8px;opacity:.55;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tpsfb-btn:hover,#tpsfb-btn:focus{opacity:1}
+#tpsfb-ov{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:12px;touch-action:manipulation}
+#tpsfb-ov.on{display:flex}
+#tpsfb-box{width:100%;max-width:360px;background:#0a0f14;color:#e8f;border:1px solid rgba(0,255,255,.4);border-radius:14px;padding:14px;
+font:14px system-ui,sans-serif;color:#dff;box-sizing:border-box}
+#tpsfb-box h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;color:#0ff}
+#tpsfb-box textarea,#tpsfb-box input{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #356;border-radius:8px;padding:8px;font:16px system-ui,sans-serif;margin-bottom:8px}
+#tpsfb-box textarea{height:120px;resize:none}
+#tpsfb-row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+#tpsfb-box button{font:600 14px system-ui,sans-serif;border-radius:8px;padding:9px 14px;border:1px solid #0ff6;background:#042;color:#0ff}
+#tpsfb-cancel{background:transparent!important;color:#9ab!important;border-color:#456!important}
+#tpsfb-msg{flex:1;font-size:13px;color:#9fb}
+#tpsfb-cnt{font-size:11px;color:#789;text-align:right;margin:-4px 0 6px}
+</style>
+<button id="tpsfb-btn" type="button" aria-label="Send feedback">Feedback</button>
+<div id="tpsfb-ov" role="dialog" aria-modal="true"><div id="tpsfb-box">
+<h3>FEEDBACK</h3>
+<input id="tpsfb-name" maxlength="40" placeholder="Your name (optional)" autocomplete="off">
+<textarea id="tpsfb-text" maxlength="1000" placeholder="What did you like? What was annoying? Any bug?"></textarea>
+<div id="tpsfb-cnt">0 / 1000</div>
+<div id="tpsfb-row"><span id="tpsfb-msg"></span><button id="tpsfb-cancel" type="button">Cancel</button><button id="tpsfb-send" type="button">Send</button></div>
+</div></div>
+<script>(function(){
+var GAME="hinge-fold",URL="https://ntfy.sh/tps-fb-5BNjkrK2FT5SeoglhaaJ9WmB",$=function(i){return document.getElementById(i)};
+var ov=$("tpsfb-ov"),btn=$("tpsfb-btn"),t=$("tpsfb-text"),n=$("tpsfb-name"),m=$("tpsfb-msg"),s=$("tpsfb-send"),last=0;
+["pointerdown","pointerup","pointermove","pointercancel","mousedown","mouseup","touchstart","touchend","touchmove","click","keydown","keyup","keypress","wheel","contextmenu"].forEach(function(ev){
+ [btn,ov].forEach(function(el){el.addEventListener(ev,function(e){e.stopPropagation()},false)})});
+function open(){ov.classList.add("on");m.textContent="";t.focus()}
+function close(){ov.classList.remove("on");try{t.blur();n.blur()}catch(e){}}
+btn.addEventListener("click",open);$("tpsfb-cancel").addEventListener("click",close);
+ov.addEventListener("click",function(e){if(e.target===ov)close()});
+t.addEventListener("input",function(){$("tpsfb-cnt").textContent=t.value.length+" / 1000"});
+s.addEventListener("click",function(){
+ var txt=t.value.trim();if(!txt){m.textContent="Write something first.";return}
+ var wait=30000-(Date.now()-last);if(wait>0){m.textContent="Please wait "+Math.ceil(wait/1000)+" s.";return}
+ s.disabled=true;m.textContent="Sending...";
+ var body=JSON.stringify({game:GAME,name:n.value.trim().slice(0,40),text:txt.slice(0,1000),ts:new Date().toISOString()});
+ fetch(URL,{method:"POST",body:body}).then(function(r){
+  if(!r.ok)throw 0;last=Date.now();t.value="";$("tpsfb-cnt").textContent="0 / 1000";m.textContent="Thanks!";setTimeout(close,1200);
+ }).catch(function(){m.textContent="Could not send. Check your connection and try again."}).then(function(){s.disabled=false});
+});
+})();</script>
+</body>
+</html>
