@@ -343,6 +343,109 @@
     color: #c9374a;
   }
 
+  /* The help card sits in the browser's modal layer above all game controls. */
+  #howToBtn {
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(#509fe9, var(--accent-dark));
+    border-color: var(--accent-dark);
+  }
+
+  #howTo {
+    width: min(366px, 92vw);
+    max-height: 94vh;
+    max-height: calc(100dvh - max(28px, env(safe-area-inset-top), env(safe-area-inset-bottom)) * 2);
+    padding: 0;
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(26, 42, 60, 0.24);
+    overflow: hidden;
+  }
+
+  #howTo[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #howTo::backdrop {
+    background: rgba(34, 49, 66, 0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  #howTo header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 10px 18px;
+    background: linear-gradient(#fff, #eef6fe);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  #howToTitle {
+    margin: 0 auto 0 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+
+  #howToClose { flex: 0 0 44px; }
+
+  #howTo ol {
+    margin: 0;
+    padding: 3px 16px;
+    overflow-y: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  #howTo li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 0 12px 5px;
+    font-size: 15px;
+    line-height: 1.35;
+    counter-increment: step;
+  }
+
+  #howTo li + li { border-top: 1px solid #e1ebf5; }
+
+  #howTo li::before {
+    content: counter(step);
+    position: absolute;
+    top: 7px;
+    left: -3px;
+    width: 21px;
+    line-height: 21px;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    color: #fff;
+    background: #316fae;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  #howTo li svg {
+    flex: 0 0 94px;
+    width: 94px;
+    height: 68px;
+    border-radius: 14px;
+    background: linear-gradient(#f2f8fe, #deedfb);
+  }
+
+  #howTo li:nth-child(4) svg { background: linear-gradient(#f6f3ff, #e8e2ff); }
+  #howTo li:last-child svg { background: linear-gradient(#fff5f5, #fde4e7); }
+  #howTo li:last-child strong { color: #b42c40; }
+
   /* Portrait-only prompt for small landscape phones */
   .rotate-lock {
     display: none;
@@ -392,6 +495,7 @@
       <h1>PEBBLE JAR</h1>
     </div>
     <div class="controls">
+      <button id="howToBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-controls="howTo">?</button>
       <button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound">
         <svg id="soundIcon" viewBox="0 0 24 24">
           <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
@@ -483,6 +587,131 @@
     </div>
   </div>
 </div>
+
+<dialog id="howTo" aria-labelledby="howToTitle">
+  <header>
+    <div class="brand-dot" aria-hidden="true"></div>
+    <h2 id="howToTitle"></h2>
+    <button id="howToClose" class="icon-btn" type="button" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </header>
+  <ol>
+    <li>
+      <svg viewBox="0 0 88 64" aria-hidden="true">
+        <defs>
+          <!-- Shared pebble artwork, centred at the origin with radius 10. -->
+          <radialGradient id="htBlue" fx="35%" fy="33%">
+            <stop stop-color="#b8e8ff"/><stop offset=".45" stop-color="#5bb8f5"/><stop offset="1" stop-color="#3288cc"/>
+          </radialGradient>
+          <radialGradient id="htMint" fx="35%" fy="33%">
+            <stop stop-color="#bdf7dc"/><stop offset=".45" stop-color="#52d197"/><stop offset="1" stop-color="#289c68"/>
+          </radialGradient>
+          <radialGradient id="htGold" fx="35%" fy="33%">
+            <stop stop-color="#fff2b0"/><stop offset=".45" stop-color="#ffd147"/><stop offset="1" stop-color="#dfa014"/>
+          </radialGradient>
+          <linearGradient id="htIris" x2="85%" y2="100%">
+            <stop stop-color="#fff"/><stop offset=".35" stop-color="#7ce7ff"/>
+            <stop offset=".7" stop-color="#8c6bff"/><stop offset="1" stop-color="#ffb5eb"/>
+          </linearGradient>
+          <g id="htGloss" fill="white">
+            <ellipse cx="-3.6" cy="-4" rx="2.6" ry="1.5" transform="rotate(-36 -3.6 -4)" opacity=".7"/>
+            <path d="M-7 5Q0 12 7 5" fill="none" stroke="white" opacity=".35"/>
+          </g>
+          <g id="htRiver">
+            <circle r="10" fill="url(#htBlue)" stroke="#276da6"/>
+            <path d="M-7.5 1Q0-9 7.5 1" stroke="white" opacity=".36" stroke-width="2" fill="none"/>
+            <use href="#htGloss"/>
+          </g>
+          <g id="htLeaf">
+            <circle r="10" fill="url(#htMint)" stroke="#1e7d52"/>
+            <ellipse rx="5" ry="2.6" transform="rotate(-28)" fill="white" opacity=".35"/>
+            <path d="M-4 2L4-2" stroke="white" opacity=".6"/>
+            <use href="#htGloss"/>
+          </g>
+          <g id="htSun">
+            <circle r="10" fill="url(#htGold)" stroke="#b8800b"/>
+            <circle r="5.6" fill="none" stroke="white" stroke-width="1.3" opacity=".5" stroke-dasharray="30 6"/>
+            <use href="#htGloss"/>
+          </g>
+          <path id="htSpark" d="M0-5Q.7-.7 4 0Q.7.7 0 5Q-.7.7-4 0Q-.7-.7 0-5"/>
+          <g id="htStar">
+            <circle r="11.5" fill="#b68aff" opacity=".24"/>
+            <circle r="10" fill="url(#htIris)" stroke="#5b42c4"/>
+            <path d="M-3-7.4H3L7.4-3V3L3 7.4H-3L-7.4 3V-3ZM0-6L6 0L0 6L-6 0Z" fill="none" stroke="white" opacity=".75"/>
+            <use href="#htSpark" fill="white"/>
+            <use href="#htGloss"/>
+          </g>
+          <g id="htJar">
+            <path d="M16 0V30Q16 38 24 38H64Q72 38 72 30V0" fill="#ffffff99" stroke="#8aaece" stroke-width="2.5"/>
+            <path d="M20 5V29M68 5V29" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M13 0h6M69 0h6" stroke="#8aaece" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </defs>
+        <use href="#htJar" y="21"/>
+        <use href="#htLeaf" transform="translate(26 49) scale(.85)"/>
+        <use href="#htSun" transform="translate(45.5 46.5) scale(1.05)"/>
+        <use href="#htRiver" transform="translate(63.5 50) scale(.7)"/>
+        <use href="#htStar" transform="translate(44 21) scale(1.4)"/>
+        <use href="#htSpark" x="24" y="14" fill="#dfa014"/>
+        <use href="#htSpark" x="63" y="9" fill="#8c6bff"/>
+      </svg>
+      <span></span>
+    </li>
+    <li>
+      <svg viewBox="0 0 88 64" aria-hidden="true">
+        <use href="#htRiver" x="44" y="14"/>
+        <g fill="none" stroke="#276da6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M30 14H17l5-5m-5 5 5 5M58 14h13l-5-5m5 5-5 5"/>
+          <path d="M44 28v21" stroke-dasharray="3 4"/>
+          <path d="M38 45l6 6 6-6"/>
+        </g>
+        <g fill="#ffdfc5" stroke="#825340" stroke-width="1.6" stroke-linejoin="round">
+          <path d="M68 60L56 52Q52 48 56 46L63 48L55 29Q54 24 59 25L67 39Q69 35 73 37Q76 34 79 38Q83 37 84 44L85 55Z"/>
+        </g>
+        <circle cx="56" cy="24" r="6" fill="#4c9be8" opacity=".22" stroke="#276da6"/>
+        <path d="M10 31v21q0 7 7 7h38" fill="none" stroke="#8aaece" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span></span>
+    </li>
+    <li>
+      <svg viewBox="0 0 88 64" aria-hidden="true">
+        <use href="#htRiver" x="13" y="35"/>
+        <use href="#htRiver" x="33" y="35"/>
+        <path d="M46 35h9l-4-4m4 4-4 4" fill="none" stroke="#357ec7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="71" cy="35" r="16" stroke="#52d197" stroke-width="1.5" opacity=".5" fill="none"/>
+        <use href="#htLeaf" transform="translate(71 35) scale(1.26)"/>
+        <text x="71" y="15" font-size="14" font-weight="800" text-anchor="middle" fill="#1e7d52">+8</text>
+      </svg>
+      <span></span>
+    </li>
+    <li>
+      <svg viewBox="0 0 88 64" aria-hidden="true">
+        <path d="M44 2l4 14 13-9-3 15 18-3-14 12 17 7-24 2-11 13-11-13-24-2 17-7-14-12 18 3-3-15 13 9Z" fill="#ffda58"/>
+        <use href="#htStar" transform="translate(31 26) scale(1.27)"/>
+        <use href="#htStar" transform="translate(57 26) scale(1.27)"/>
+        <use href="#htSpark" x="12" y="30" fill="#8c6bff"/>
+        <use href="#htSpark" x="76" y="12" fill="#8c6bff"/>
+        <text x="44" y="57" font-size="17" font-weight="800" text-anchor="middle" fill="#5b42c4">+5000</text>
+      </svg>
+      <span></span>
+    </li>
+    <li>
+      <svg viewBox="0 0 88 64" aria-hidden="true">
+        <use href="#htJar" y="21"/>
+        <use href="#htSun" transform="translate(30 45) scale(1.2)"/>
+        <use href="#htLeaf" x="52" y="47"/>
+        <use href="#htRiver" transform="translate(63 33) scale(.75)"/>
+        <circle cx="44" cy="27" r="12" fill="none" stroke="#e55365" stroke-width="1.8"/>
+        <use href="#htRiver" transform="translate(44 27) scale(.92)"/>
+        <path d="M7 25h75" stroke="#d63249" stroke-width="2.4" stroke-dasharray="6 3"/>
+        <rect x="29" y="1" width="30" height="15" rx="7.5" fill="#c9374a"/>
+        <text x="44" y="13" font-size="12" font-weight="800" text-anchor="middle" fill="white">2 s</text>
+      </svg>
+      <span></span>
+    </li>
+  </ol>
+</dialog>
 
 <!-- Portrait Lock Overlay -->
 <div class="rotate-lock" aria-live="polite">
@@ -1910,6 +2139,72 @@
     activePointerId = null;
   });
 
+  // The game starts in the jar, so help is always available from the top bar.
+  const howTo = document.getElementById('howTo');
+  const howToBtn = document.getElementById('howToBtn');
+  const howToClose = document.getElementById('howToClose');
+  const helpLanguage = navigator.language.toLowerCase().slice(0, 2);
+  const helpCopy = {
+    en: {
+      title: 'HOW TO PLAY', close: 'Close',
+      steps: [
+        'Merge pebbles to <strong>beat your best score</strong>.',
+        '<strong>Slide sideways</strong> to aim, then lift your finger to drop.',
+        'When <strong>matching pebbles</strong> touch, they merge into a bigger one.',
+        'Quick merges earn bonuses, and two Star Crystals pop for <strong>5,000+ points</strong>.',
+        'You lose if the pile stays above the <strong>red line</strong> for two seconds.'
+      ]
+    },
+    pl: {
+      title: 'JAK GRAĆ', close: 'Zamknij',
+      steps: [
+        'Łącz kamyki i <strong>pobij swój rekord</strong>.',
+        '<strong>Przesuwaj palcem w bok</strong>, żeby wycelować, a potem puść – kamyk spadnie.',
+        'Gdy <strong>dwa takie same kamyki</strong> się zetkną, powstaje jeden większy.',
+        'Łączenia szybko po sobie dają premię, a dwa gwiezdne kryształy – <strong>co najmniej 5000 punktów</strong>.',
+        'Przegrasz, jeśli przez dwie sekundy kamyki wystają ponad <strong>czerwoną linię</strong>.'
+      ]
+    },
+    de: {
+      title: 'SO SPIELST DU', close: 'Schließen',
+      steps: [
+        'Verbinde Steine und <strong>knack deinen Rekord</strong>.',
+        'Zieh zum Zielen <strong>nach links oder rechts</strong> und lass dann los.',
+        'Berühren sich <strong>zwei gleiche Steine</strong>, wird daraus ein größerer.',
+        'Für schnelle Kombinationen gibt’s Extrapunkte, für zwei Sternkristalle <strong>mindestens 5.000 Punkte</strong>.',
+        'Bleibt der Stapel zwei Sekunden über der <strong>roten Linie</strong>, verlierst du.'
+      ]
+    }
+  };
+  const lang = helpLanguage === 'pl' || helpLanguage === 'de' ? helpLanguage : 'en';
+  const copy = helpCopy[lang];
+  howTo.lang = howToBtn.lang = lang;
+  howToBtn.title = copy.title;
+  howToBtn.setAttribute('aria-label', copy.title);
+  howToClose.setAttribute('aria-label', copy.close);
+  document.getElementById('howToTitle').textContent = copy.title;
+  howTo.querySelectorAll('li span').forEach((caption, i) => {
+    caption.innerHTML = copy.steps[i];
+  });
+
+  howToBtn.addEventListener('click', () => {
+    // Opens in every state; the loop below only runs physics while playing and help is closed.
+    // Cancel an aim held by a second finger so releasing it cannot drop a pebble.
+    isDragging = false;
+    activePointerId = null;
+    howTo.showModal();
+    howTo.querySelector('ol').scrollTop = 0;
+  });
+  howToClose.addEventListener('click', () => howTo.close());
+  howTo.addEventListener('click', (e) => {
+    // A native dialog receives clicks on its backdrop as well as its own padding.
+    if (e.target !== howTo) return;
+    const r = howTo.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+      howTo.close();
+    }
+  });
+
   // UI buttons
   soundBtn.addEventListener('click', () => {
     Sound.setEnabled(!Sound.isEnabled());
@@ -1978,7 +2273,7 @@
     lastFrameTime = now;
     if (dt > 0.05) dt = 0.05;
 
-    if (state === 'playing') {
+    if (state === 'playing' && !howTo.open) {
       accumulator += dt;
       while (accumulator >= FIXED_DT) {
         stepPhysics(FIXED_DT);
