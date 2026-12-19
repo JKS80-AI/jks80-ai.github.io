@@ -53,6 +53,26 @@ canvas{display:block;border-radius:14px;touch-action:none}
 #toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#0d1018;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;z-index:30;border:1px solid #30384e}
 #toast.on{opacity:1}
 .miniIcon{font-size:18px;line-height:1}
+#titleHelp{width:100%;max-width:290px;color:var(--accent);border:1px solid #ffb70380;letter-spacing:.6px}
+#gameHelp{color:var(--accent);font-size:20px}
+#titleHelp span:first-child{border:2px solid;border-radius:50%;width:23px;line-height:19px;font-size:16px}
+#gHint{white-space:normal}
+#howto{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:14px;border:0;background:transparent;color:var(--ink);overflow:hidden}
+#howto[open]{display:flex;align-items:center;justify-content:center}
+#howto::backdrop{background:rgba(10,12,18,.84)}
+.helpCard{width:100%;max-width:368px;max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid #384158;border-radius:18px;box-shadow:0 16px 40px #0008;overflow:hidden}
+.helpCard header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid #384158}
+#helpTitle{font-size:20px;letter-spacing:.7px;font-weight:900;margin:0;color:var(--accent)}
+#closeHelp{background:#30384e;font-size:26px}
+#helpSteps{margin:0;padding:0 12px;list-style:none;overflow:auto;overscroll-behavior:contain;counter-reset:step}
+#helpSteps li{display:grid;grid-template-columns:88px 20px 1fr;align-items:center;gap:8px;padding:12px 0;font-size:14px;line-height:1.35;font-weight:500;counter-increment:step}
+#helpSteps li+li{border-top:1px solid #30384e}
+#helpSteps li::before{content:counter(step);grid-column:2;grid-row:1;color:var(--accent);font-size:17px;font-weight:900;text-align:center}
+#helpSteps svg{grid-column:1;grid-row:1;width:88px;height:64px;background:#151a26;border-radius:10px;fill:var(--tile);stroke-linecap:round;stroke-linejoin:round}
+#helpSteps .arrow{fill:none;stroke:var(--accent);stroke-width:2.6}
+@media(max-height:680px){
+  #helpSteps li{padding:9px 0}
+}
 </style>
 </head>
 <body>
@@ -64,6 +84,7 @@ canvas{display:block;border-radius:14px;touch-action:none}
       <button class="btn pri" id="playBtn">Play</button>
       <button class="btn" id="levelsBtn">Levels</button>
     </div>
+    <button class="btn" id="titleHelp" aria-haspopup="dialog" aria-controls="howto"><span>?</span> <span id="helpLabel"></span></button>
     <div class="row" style="width:100%;max-width:290px">
       <button class="btn" id="titleMute">Sound: On</button>
     </div>
@@ -86,6 +107,7 @@ canvas{display:block;border-radius:14px;touch-action:none}
         <div class="lvl" id="gTitle">Level 1</div>
         <div class="hint" id="gHint">Tap a gold hinge</div>
       </div>
+      <button class="btn" id="gameHelp" aria-haspopup="dialog" aria-controls="howto">?</button>
       <button class="btn" id="gMute" aria-label="Mute">🔊</button>
     </div>
     <div class="stats">
@@ -129,6 +151,108 @@ canvas{display:block;border-radius:14px;touch-action:none}
 </div>
 
 <div id="toast"></div>
+
+<dialog id="howto" aria-labelledby="helpTitle">
+  <div class="helpCard">
+    <header>
+      <h2 id="helpTitle"></h2>
+      <button class="btn" id="closeHelp" autofocus>×</button>
+    </header>
+    <ol id="helpSteps">
+      <li>
+        <svg viewBox="0 0 88 64" aria-hidden="true">
+          <defs>
+            <rect id="helpTile" x="-11" y="-11" width="22" height="22" rx="5"/>
+            <circle id="helpPiece" r="7" fill="#ef476f" stroke="#151821" stroke-width="1.6"/>
+            <circle id="helpTarget" r="8" fill="none" stroke="#ef476f" stroke-width="2.4"/>
+            <g id="helpPin">
+              <circle r="5.6" fill="#ffb703" stroke="#151821" stroke-width="1.8"/>
+              <circle cx="-1.6" cy="-1.6" r="1.5" fill="#fff0b3"/>
+            </g>
+            <path id="helpCross" d="M-5-5 5 5M-5 5 5-5" stroke="#ef476f" stroke-width="3"/>
+          </defs>
+          <use href="#helpTile" x="17" y="18"/>
+          <use href="#helpPiece" x="17" y="18"/>
+          <use href="#helpTile" x="17" y="46"/>
+          <path d="M17 38 24 52H10Z" fill="#06d6a0" stroke="#151821" stroke-width="1.6"/>
+          <path class="arrow" d="M35 18H53M48 13l5 5-5 5M35 46H53M48 41l5 5-5 5"/>
+          <use href="#helpTile" x="71" y="18" fill="#262d3f"/>
+          <use href="#helpTarget" x="71" y="18"/>
+          <use href="#helpTile" x="71" y="46" fill="#262d3f"/>
+          <path d="M71 37 79 53H63Z" fill="none" stroke="#06d6a0" stroke-width="2.4"/>
+        </svg>
+        <span></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 88 64" aria-hidden="true">
+          <g opacity=".55">
+            <path d="M44 46H74" stroke="#d7dee9" stroke-width="8"/>
+            <use href="#helpTile" x="74" y="46"/>
+            <use href="#helpPiece" x="74" y="46"/>
+            <use href="#helpPin" x="59" y="46"/>
+          </g>
+          <path d="M14 46H44V16" stroke="#d7dee9" stroke-width="8" fill="none"/>
+          <use href="#helpTile" x="14" y="46" fill="#aebad0"/>
+          <circle cx="14" cy="46" r="3" fill="#536079"/>
+          <use href="#helpTile" x="44" y="46"/>
+          <use href="#helpTile" x="44" y="16"/>
+          <use href="#helpPiece" x="44" y="16"/>
+          <use href="#helpPin" x="29" y="46"/>
+          <use href="#helpPin" x="44" y="31"/>
+          <circle cx="44" cy="31" r="9" stroke="#ffb703" stroke-width="1.5" fill="none"/>
+          <path class="arrow" d="M59 16Q71 19 74 31M67 27l7 4 3-7"/>
+          <path d="M5 22 11 8l11 1q4 0 3 5 5 0 3 6l12 6q5 3 1 7L22 26l2 4q1 5-4 4L9 26Z"
+                fill="#eef1f6" stroke="#151821" stroke-width="1.6"/>
+        </svg>
+        <span></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 88 64" aria-hidden="true">
+          <rect x="4" y="7" width="38" height="50" rx="8" fill="#252b3b" stroke="#ffb703" stroke-width="2"/>
+          <rect x="46" y="7" width="38" height="50" rx="8" fill="#252b3b"/>
+          <path class="arrow" d="M31 30A10 10 0 1 1 32 21M32 14V22H24"/>
+          <path d="M57 30A10 10 0 1 0 56 21M56 14V22H64" fill="none" stroke="#eef1f6" stroke-width="2.6"/>
+          <g font-size="11" font-weight="800" text-anchor="middle">
+            <text x="23" y="49" fill="#ffb703">CW</text>
+            <text x="65" y="49" fill="#eef1f6">CCW</text>
+          </g>
+        </svg>
+        <span></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 88 64" aria-hidden="true">
+          <rect x="3" y="12" width="18" height="18" rx="4" fill="#47526c"/>
+          <rect x="5" y="14" width="14" height="12" rx="3" fill="#5a6684"/>
+          <rect x="24" y="12" width="18" height="18" rx="4" fill="#090b10" stroke="#30384e" stroke-width="2"/>
+          <rect x="45" y="12" width="18" height="18" rx="4" fill="#aebad0"/>
+          <circle cx="54" cy="21" r="2.5" fill="#536079"/>
+          <path d="M66 5V36" stroke="#8d96ad" stroke-width="2"/>
+          <rect x="70" y="14" width="14" height="14" rx="3" fill="none" stroke="#8d96ad" stroke-dasharray="3 3"/>
+          <use href="#helpCross" x="12" y="46"/>
+          <use href="#helpCross" x="33" y="46"/>
+          <use href="#helpCross" x="54" y="46"/>
+          <use href="#helpCross" x="77" y="46"/>
+        </svg>
+        <span></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 88 64" aria-hidden="true">
+          <use href="#helpTile" x="17" y="18"/>
+          <use href="#helpPiece" x="17" y="18"/>
+          <use href="#helpTile" x="17" y="46" fill="#262d3f"/>
+          <use href="#helpTarget" x="17" y="46"/>
+          <g font-size="15" font-weight="800" text-anchor="middle" fill="#ffb703">
+            <text x="46" y="23">6/6</text>
+            <text x="46" y="51">6/6</text>
+          </g>
+          <path d="M66 18l5 5 9-11" stroke="#06d6a0" fill="none" stroke-width="3"/>
+          <use href="#helpCross" x="73" y="46"/>
+        </svg>
+        <span></span>
+      </li>
+    </ol>
+  </div>
+</dialog>
 
 <script>
 (() => {
@@ -479,6 +603,58 @@ const LEVELS = RAW_LEVELS.map(makeLevel);
 
 // UI elements
 const $ = id => document.getElementById(id);
+function setupHelp(){
+  const locale = navigator.language.toLowerCase();
+  const lang = locale.startsWith('pl') ? 'pl' : locale.startsWith('de') ? 'de' : 'en';
+  const copy = {
+    en: {
+      title:'HOW TO PLAY', close:'Close',
+      steps:[
+        'Match each coloured piece to its outline.',
+        'Tap a gold hinge to swing the strip 90°.',
+        'Pick ↻ or ↺ for direction; tapping the same hinge again turns it back.',
+        'Tiles can\'t land off the board, on grey blocks, in holes or on other tiles.',
+        'Match all pieces within the move limit or you lose.'
+      ]
+    },
+    pl: {
+      title:'JAK GRAĆ', close:'Zamknij',
+      steps:[
+        'Ustaw każdą kolorową figurkę na jej obrysie.',
+        'Dotknij złotego zawiasu, żeby obrócić pasek o 90°.',
+        'Przyciskami ↻ i ↺ wybierasz kierunek, a drugi dotyk tego samego zawiasu obraca z powrotem.',
+        'Płytki nie mogą wylądować poza planszą, na szarym bloku, w dziurze ani na innej płytce.',
+        'Ułóż wszystkie figurki, zanim skończą ci się ruchy – inaczej przegrywasz.'
+      ]
+    },
+    de: {
+      title:'SO SPIELST DU', close:'Schließen',
+      steps:[
+        'Bring jede farbige Figur auf den passenden Umriss.',
+        'Tipp auf ein goldenes Gelenk, um den Streifen um 90° zu drehen.',
+        'Mit ↻ oder ↺ wählst du die Richtung, ein zweiter Tipp aufs Gelenk dreht zurück.',
+        'Plättchen können nicht neben dem Feld, auf grauen Blöcken, in Löchern oder auf anderen landen.',
+        'Bring alle Figuren in den erlaubten Zügen ins Ziel, sonst verlierst du.'
+      ]
+    }
+  }[lang];
+  const dialog = $('howto');
+  dialog.lang = lang;
+  $('helpTitle').textContent = $('helpLabel').textContent = copy.title;
+  $('gameHelp').setAttribute('aria-label', copy.title);
+  $('closeHelp').setAttribute('aria-label', copy.close);
+  $('helpSteps').querySelectorAll('li > span').forEach((el, i) => el.textContent = copy.steps[i]);
+  for (const button of [$('titleHelp'), $('gameHelp')]){
+    button.lang = lang;
+    button.onclick = () => {
+      dialog.showModal();
+      $('helpSteps').scrollTop = 0;
+    };
+  }
+  $('closeHelp').onclick = () => dialog.close();
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+}
+setupHelp();
 const screens = {title:$('title'), select:$('select'), game:$('game')};
 const cv = $('cv');
 const ctx = cv.getContext('2d');
