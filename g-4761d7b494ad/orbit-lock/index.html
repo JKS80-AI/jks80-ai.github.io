@@ -27,6 +27,12 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html.large-text { font-size: 20px; }
   html, body {
     margin: 0;
     padding: 0;
@@ -52,26 +58,28 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 16px 6px;
+    padding: 12px 10px 6px;
     z-index: 2;
   }
   .brand {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     color: var(--cyan);
   }
   .controls {
     display: flex;
-    gap: 8px;
+    gap: 4px;
   }
   .icon-btn {
     background: var(--panel);
     border: 1px solid var(--border);
     color: var(--text);
-    font-size: 12px;
+    font-size: .75rem;
     font-weight: 700;
-    padding: 7px 10px;
+    padding: 4px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 8px;
     cursor: pointer;
   }
@@ -79,11 +87,24 @@
     transform: scale(0.95);
     border-color: var(--cyan);
   }
-  #helpBtn {
-    min-width: 44px;
-    min-height: 44px;
-    font-size: 18px;
+  #soundBtn {
+    min-width: 70px;
+    max-width: 86px;
+    overflow-wrap: normal;
+  }
+  #soundBtn[aria-pressed="false"] { color: #a7b6ce; }
+  #helpBtn { font-size: 1.125rem; }
+  #helpBtn, .gear {
     color: var(--cyan);
+  }
+  .gear, #restartBtn {
+    display: grid;
+    place-items: center;
+  }
+  .icon-btn svg { width: 24px; height: 24px; }
+  @media (max-width: 374px) {
+    .large-text .brand { letter-spacing: 0; }
+    .large-text #soundBtn { max-width: 78px; }
   }
   .hud {
     display: grid;
@@ -100,13 +121,13 @@
     text-align: center;
   }
   .stat-label {
-    font-size: 10px;
-    letter-spacing: 0.8px;
+    font-size: .625rem;
+    letter-spacing: 0.4px;
     color: var(--muted);
     text-transform: uppercase;
   }
   .stat-val {
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 800;
     margin-top: 2px;
   }
@@ -127,7 +148,7 @@
   }
   .hint-bar {
     text-align: center;
-    font-size: 12px;
+    font-size: .75rem;
     color: var(--muted);
     padding: 4px 16px 14px;
     min-height: 32px;
@@ -165,26 +186,27 @@
   }
   .card h1 {
     margin: 0 0 6px;
-    font-size: 24px;
+    font-size: 1.5rem;
     letter-spacing: 3px;
     color: var(--cyan);
   }
   .card h2 {
     margin: 0 0 8px;
-    font-size: 20px;
+    font-size: 1.25rem;
     color: var(--magenta);
   }
   .card p {
     margin: 8px 0;
-    font-size: 14px;
+    font-size: .875rem;
     line-height: 1.45;
     color: #c8d3ea;
   }
-  #startOverlay.hidden, #howToOverlay:not([open]) {
+  #startOverlay.hidden, #gameOverOverlay.hidden, dialog.overlay:not([open]) {
     display: none;
   }
   .start-actions {
     display: grid;
+    grid-template-columns: 1fr 52px;
     gap: 10px;
     margin-top: 16px;
   }
@@ -192,14 +214,17 @@
     min-height: 48px;
     margin: 0;
   }
-  #startHelpBtn {
+  #startBtn { grid-column: 1 / -1; }
+  #startHelpBtn, #startSettingsBtn, #settingsHelpBtn {
     background: var(--panel);
     border: 1px solid #00e5ff99;
     color: var(--cyan);
     letter-spacing: .5px;
-    font-size: 14px;
+    font-size: .875rem;
+    border-radius: 10px;
+    padding: 6px;
   }
-  #howToOverlay {
+  dialog.overlay {
     position: fixed;
     margin: 0;
     width: 100%;
@@ -212,10 +237,10 @@
     background: #060912cc;
     overflow: hidden;
   }
-  #howToOverlay::backdrop {
+  dialog.overlay::backdrop {
     background: transparent;
   }
-  #howToOverlay .card {
+  dialog.overlay .card {
     max-width: 378px;
     max-height: 100%;
     overflow-y: auto;
@@ -234,12 +259,12 @@
     z-index: 1;
     background: var(--panel);
   }
-  #howToTitle {
+  .help-heading h2 {
     color: var(--cyan);
     letter-spacing: 1.5px;
     margin: 0;
   }
-  #closeHelpBtn {
+  .help-heading .icon-btn {
     width: 44px;
     height: 44px;
     font: 26px/1 Arial, sans-serif;
@@ -252,7 +277,7 @@
     counter-reset: step;
     text-align: left;
     color: #e0e8fa;
-    font-size: 14px;
+    font-size: .875rem;
     line-height: 1.35;
   }
   .rules li {
@@ -264,6 +289,9 @@
     padding: clamp(11px, 2vh, 18px) 0;
     border-top: 1px solid var(--border);
   }
+  @media (max-height: 680px) {
+    .large-text .rules li { padding: 8px 0; }
+  }
   .rules li::before {
     counter-increment: step;
     content: counter(step);
@@ -274,7 +302,7 @@
     border-radius: 50%;
     background: #243650;
     color: var(--cyan);
-    font: bold 12px/20px Arial, sans-serif;
+    font: bold .75rem/20px Arial, sans-serif;
     text-align: center;
     width: 20px;
   }
@@ -306,7 +334,7 @@
     border-radius: 10px;
     background: linear-gradient(135deg, #00e5ff, #0091ea);
     color: #051018;
-    font-size: 15px;
+    font-size: .9375rem;
     font-weight: 800;
     letter-spacing: 1px;
     cursor: pointer;
@@ -323,34 +351,153 @@
     background: rgba(8, 10, 15, 0.65);
     border-radius: 10px;
   }
+  #settingsOverlay .card, #resetOverlay .card {
+    max-width: 354px;
+    padding-bottom: 14px;
+  }
+  #settingsOverlay .card {
+    text-align: left;
+    font-size: .9375rem;
+    font-weight: 600;
+  }
+  .setting-row, .volume-label, .language-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .setting-row, .volume-label, .language-label, .settings-actions {
+    border-top: 1px solid var(--border);
+  }
+  .setting-row { min-height: 54px; padding: 8px 0; cursor: pointer; }
+  .language-label { padding: 14px 0 10px; flex-wrap: wrap; }
+  #settingsOverlay small {
+    display: block;
+    color: #a9bad6;
+    font-size: .75rem;
+    font-weight: 400;
+  }
+  #settingsOverlay [hidden] { display: none; }
+  #languageOptions {
+    display: grid;
+    grid-template-columns: .8fr 1.12fr .96fr 1.15fr;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 11px;
+    margin-bottom: 14px;
+  }
+  #languageOptions button {
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #c8d3ea;
+    min-height: 44px;
+    padding: 0 2px;
+    font-size: .8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #languageOptions [aria-pressed="true"] {
+    background: var(--cyan);
+    color: #051018;
+  }
+  .setting-row input {
+    appearance: none;
+    flex-shrink: 0;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    padding: 4px;
+    border-radius: 16px;
+    background: #42516a;
+    cursor: inherit;
+  }
+  .setting-row input::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--text);
+  }
+  .setting-row input:checked { background: var(--cyan); }
+  .setting-row input:checked::before {
+    transform: translateX(20px);
+    background: #051018;
+  }
+  .setting-row:has(:disabled) { color: #a9bad6; cursor: default; }
+  .setting-row input:disabled { opacity: .5; }
+  .volume-label { padding-top: 12px; }
+  #volumeValue { color: var(--cyan); font-variant-numeric: tabular-nums; }
+  #volumeSlider {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .settings-actions, .reset-actions {
+    display: grid;
+    gap: 8px;
+    padding-top: 12px;
+  }
+  .reset-actions { grid-template-columns: 1fr 1.4fr; }
+  .settings-actions button, .reset-actions button {
+    margin: 0;
+    min-height: 46px;
+    font-size: .875rem;
+    padding: 6px;
+    letter-spacing: 0;
+  }
+  #resetBtn { color: #c8d3ea; background: var(--bg); }
+  #resetOverlay .card { padding-top: 24px; }
+  #resetTitle { color: var(--text); }
+  #confirmResetBtn { color: var(--amber); border-color: #ffab0066; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gearIcon" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+      <path d="M10 2h4l.6 2.5 2 .9 2.2-1.3 2.8 2.8-1.3 2.2.9 2 2.5.6v4l-2.5.6-.9 2 1.3 2.2-2.8 2.8-2.2-1.3-2 .9-.6 2.5h-4l-.6-2.5-2-.9-2.2 1.3-2.8-2.8 1.3-2.2-.9-2-2.5-.6v-4l2.5-.6.9-2-1.3-2.2 2.8-2.8 2.2 1.3 2-.9Z" transform="translate(1.44 -.05) scale(.88)"/>
+      <circle cx="12" cy="12" r="3.5"/>
+    </g>
+  </symbol>
+</svg>
 <div id="app">
   <header>
     <div class="brand">RINGBEAM</div>
     <div class="controls">
       <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">SFX: ON</button>
       <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
-      <button class="icon-btn" id="restartBtn" aria-label="Restart game">RESTART</button>
+      <button class="icon-btn gear" id="settingsBtn" aria-label="Settings" aria-controls="settingsOverlay">
+        <svg aria-hidden="true"><use href="#gearIcon"/></svg>
+      </button>
+      <button class="icon-btn" id="restartBtn" aria-label="Restart game">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+        </svg>
+      </button>
     </div>
   </header>
 
   <div class="hud">
     <div class="stat">
-      <div class="stat-label">Level</div>
+      <div class="stat-label" data-copy="level">Level</div>
       <div class="stat-val" id="levelVal">1</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Moves</div>
+      <div class="stat-label" data-copy="moves">Moves</div>
       <div class="stat-val" id="movesVal">6</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Score</div>
+      <div class="stat-label" data-copy="score">Score</div>
       <div class="stat-val" id="scoreVal">0</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Best</div>
+      <div class="stat-label" data-copy="best">Best</div>
       <div class="stat-val" id="bestVal">0</div>
     </div>
   </div>
@@ -364,13 +511,69 @@
   <div class="overlay" id="startOverlay">
     <div class="card">
       <h1>RINGBEAM</h1>
-      <p>Route every colored laser into the central core before you run out of moves.</p>
+      <p data-copy="intro">Route every colored laser into the central core before you run out of moves.</p>
       <div class="start-actions">
-        <button class="primary-btn" id="startBtn">PLAY</button>
+        <button class="primary-btn" id="startBtn" data-copy="play">PLAY</button>
         <button class="primary-btn" id="startHelpBtn" aria-controls="howToOverlay">? HOW TO PLAY</button>
+        <button class="icon-btn gear" id="startSettingsBtn" aria-label="Settings" aria-controls="settingsOverlay">
+          <svg aria-hidden="true"><use href="#gearIcon"/></svg>
+        </button>
       </div>
     </div>
   </div>
+
+  <dialog class="overlay" id="settingsOverlay" aria-labelledby="settingsTitle">
+    <div class="card">
+      <div class="help-heading">
+        <h2 id="settingsTitle" data-copy="settings"></h2>
+        <button class="icon-btn" id="closeSettingsBtn" autofocus aria-label="Close">×</button>
+      </div>
+      <div class="language-label">
+        <span id="languageLabel" data-copy="language"></span>
+        <small data-copy="autoInfo"></small>
+      </div>
+      <div id="languageOptions" role="group" aria-labelledby="languageLabel">
+        <button data-lang="auto">Auto</button>
+        <button data-lang="en" lang="en">English</button>
+        <button data-lang="pl" lang="pl">Polski</button>
+        <button data-lang="de" lang="de">Deutsch</button>
+      </div>
+      <label class="setting-row">
+        <span data-copy="sound"></span>
+        <input type="checkbox" role="switch" id="soundToggle">
+      </label>
+      <label class="volume-label" for="volumeSlider">
+        <span data-copy="volume"></span>
+        <output id="volumeValue" for="volumeSlider"></output>
+      </label>
+      <input type="range" min="0" max="100" id="volumeSlider">
+      <label class="setting-row">
+        <span><span data-copy="vibration"></span>
+          <small id="vibrationNote" data-copy="unsupported" hidden></small>
+        </span>
+        <input type="checkbox" role="switch" id="vibrationToggle">
+      </label>
+      <label class="setting-row">
+        <span data-copy="largeText"></span>
+        <input type="checkbox" role="switch" id="largeTextToggle">
+      </label>
+      <div class="settings-actions">
+        <button class="icon-btn" id="settingsHelpBtn" aria-controls="howToOverlay"></button>
+        <button class="icon-btn" id="resetBtn" data-copy="reset" aria-controls="resetOverlay"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="overlay" id="resetOverlay" aria-labelledby="resetTitle" aria-describedby="resetNote">
+    <div class="card">
+      <h2 id="resetTitle" data-copy="question"></h2>
+      <p id="resetNote" data-copy="keep"></p>
+      <div class="reset-actions">
+        <button class="icon-btn" id="cancelResetBtn" data-copy="cancel" autofocus></button>
+        <button class="icon-btn" id="confirmResetBtn" data-copy="confirm"></button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog class="overlay hidden" id="howToOverlay" aria-labelledby="howToTitle">
     <div class="card">
@@ -466,19 +669,19 @@
 
   <div class="overlay hidden" id="gameOverOverlay">
     <div class="card">
-      <h2>OUT OF MOVES</h2>
-      <p>The core lost power on Level <span id="goLevel">1</span>.</p>
+      <h2 data-copy="lost">OUT OF MOVES</h2>
+      <p><span data-copy="lostLevel"></span> <span id="goLevel">1</span><span data-copy="lostEnd"></span></p>
       <div class="final-stats">
         <div>
-          <div class="stat-label">Score</div>
+          <div class="stat-label" data-copy="score">Score</div>
           <div class="stat-val" id="goScore">0</div>
         </div>
         <div>
-          <div class="stat-label">Best</div>
+          <div class="stat-label" data-copy="best">Best</div>
           <div class="stat-val" id="goBest">0</div>
         </div>
       </div>
-      <button class="primary-btn" id="retryBtn">PLAY AGAIN</button>
+      <button class="primary-btn" id="retryBtn" data-copy="retry">PLAY AGAIN</button>
     </div>
   </div>
 </div>
@@ -494,6 +697,29 @@
     { id: 4, hex: '#00e676', glow: 'rgba(0, 230, 118, 0.55)' }
   ];
   const BEST_KEY = 'orbit_lock_best_v1';
+  const SETTINGS_KEY = 'ringbeam_settings_v1';
+
+  function readStored(key) {
+    try { return JSON.parse(localStorage.getItem(key)); }
+    catch { return null; }
+  }
+
+  function store(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
+    } catch { /* Continue with the in-memory state when storage is unavailable. */ }
+  }
+
+  const saved = readStored(SETTINGS_KEY) || {};
+  const settings = {
+    language: ['en', 'pl', 'de'].includes(saved.language) ? saved.language : 'auto',
+    sound: saved.sound !== false,
+    volume: Number.isInteger(saved.volume) && saved.volume >= 0 && saved.volume <= 100
+      ? saved.volume : 100,
+    vibration: saved.vibration === true,
+    largeText: saved.largeText === true
+  };
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -513,11 +739,34 @@
   const goScore = document.getElementById('goScore');
   const goBest = document.getElementById('goBest');
   const soundBtn = document.getElementById('soundBtn');
+  const settingsOverlay = document.getElementById('settingsOverlay');
+  const resetOverlay = document.getElementById('resetOverlay');
+  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  const settingsHelpBtn = document.getElementById('settingsHelpBtn');
+  const soundToggle = document.getElementById('soundToggle');
+  const volumeSlider = document.getElementById('volumeSlider');
+  const volumeValue = document.getElementById('volumeValue');
+  const vibrationToggle = document.getElementById('vibrationToggle');
+  const largeTextToggle = document.getElementById('largeTextToggle');
+  const canVibrate = typeof navigator.vibrate === 'function';
+  vibrationToggle.disabled = !canVibrate;
+  document.getElementById('vibrationNote').hidden = canVibrate;
 
-  const language = navigator.language.toLowerCase();
-  const helpLanguage = language.startsWith('pl') ? 'pl' : language.startsWith('de') ? 'de' : 'en';
-  const helpCopy = {
+  const translations = {
     en: {
+      intro: 'Route every colored laser into the central core before you run out of moves.',
+      play: 'PLAY', restart: 'Restart game', level: 'Level', moves: 'Moves',
+      score: 'Score', best: 'Best', soundOn: 'SFX: ON', soundOff: 'SFX: OFF',
+      first: 'Drag any ring with your thumb to align the matching colored windows.',
+      align: 'Align all laser beams into the core.',
+      linked: 'Linked rings active:', partner: 'Turning an outer linked ring turns its partner the other way.',
+      win: 'CORE LOCKED!', points: 'pts', lost: 'OUT OF MOVES',
+      lostLevel: 'The core lost power on Level', lostEnd: '.', retry: 'PLAY AGAIN',
+      settings: 'SETTINGS', language: 'Language', autoInfo: 'Auto = phone language',
+      sound: 'Sound', volume: 'Volume', vibration: 'Vibration', largeText: 'Large text',
+      unsupported: 'Not supported on this device', reset: 'Reset progress',
+      question: 'Delete all progress?', keep: 'Your settings stay.',
+      cancel: 'Cancel', confirm: 'Yes, reset',
       title: 'HOW TO PLAY', close: 'Close',
       steps: [
         'Guide each laser to the core through windows of the same colour.',
@@ -528,6 +777,19 @@
       ]
     },
     pl: {
+      intro: 'Skieruj wszystkie lasery do środka, zanim skończą ci się ruchy.',
+      play: 'GRAJ', restart: 'Zacznij od nowa', level: 'Poziom', moves: 'Ruchy',
+      score: 'Wynik', best: 'Rekord', soundOn: 'Dźwięk: wł.', soundOff: 'Dźwięk: wył.',
+      first: 'Obróć pierścień palcem, żeby dopasować kolory okienek do laserów.',
+      align: 'Skieruj wszystkie lasery do środka.',
+      linked: 'Połączone pierścienie!', partner: 'Gdy obrócisz zewnętrzny, wewnętrzny obróci się w drugą stronę.',
+      win: 'RDZEŃ NAŁADOWANY!', points: 'pkt', lost: 'KONIEC RUCHÓW',
+      lostLevel: 'Rdzeń zgasł na poziomie', lostEnd: '.', retry: 'ZAGRAJ JESZCZE RAZ',
+      settings: 'USTAWIENIA', language: 'Język', autoInfo: 'Auto = język telefonu',
+      sound: 'Dźwięk', volume: 'Głośność', vibration: 'Wibracje', largeText: 'Duży tekst',
+      unsupported: 'To urządzenie nie obsługuje wibracji', reset: 'Usuń postępy',
+      question: 'Usunąć wszystkie postępy?', keep: 'Twoje ustawienia zostaną bez zmian.',
+      cancel: 'Anuluj', confirm: 'Tak, usuń',
       title: 'JAK GRAĆ', close: 'Zamknij',
       steps: [
         'Doprowadź każdy laser do środka przez okienka w jego kolorze.',
@@ -538,6 +800,19 @@
       ]
     },
     de: {
+      intro: 'Lenke alle Laser zum Kern, bevor dir die Züge ausgehen.',
+      play: 'SPIELEN', restart: 'Neu starten', level: 'Level', moves: 'Züge',
+      score: 'Punkte', best: 'Rekord', soundOn: 'Ton: an', soundOff: 'Ton: aus',
+      first: 'Dreh die Ringe mit dem Finger, bis die Fensterfarben zu den Lasern passen.',
+      align: 'Lenke alle Laser zum Kern.',
+      linked: 'Gekoppelte Ringe!', partner: 'Drehst du den äußeren Ring, dreht sich der innere in die Gegenrichtung.',
+      win: 'KERN AKTIV!', points: 'Pkt.', lost: 'KEINE ZÜGE MEHR',
+      lostLevel: 'In Level', lostEnd: ' ging dem Kern die Energie aus.', retry: 'NOCH MAL SPIELEN',
+      settings: 'EINSTELLUNGEN', language: 'Sprache', autoInfo: 'Auto = Handysprache',
+      sound: 'Ton', volume: 'Lautstärke', vibration: 'Vibration', largeText: 'Große Schrift',
+      unsupported: 'Auf diesem Gerät nicht verfügbar', reset: 'Fortschritt löschen',
+      question: 'Gesamten Fortschritt löschen?', keep: 'Deine Einstellungen bleiben erhalten.',
+      cancel: 'Abbrechen', confirm: 'Ja, löschen',
       title: 'SO SPIELST DU', close: 'Schließen',
       steps: [
         'Leite jeden Laser durch gleichfarbige Fenster zum Kern.',
@@ -547,22 +822,73 @@
         'Ist nach deinem letzten Zug noch ein Laser blockiert, verlierst du.'
       ]
     }
-  }[helpLanguage];
-  howToOverlay.lang = startHelpBtn.lang = helpBtn.lang = helpLanguage;
-  document.getElementById('howToTitle').textContent = helpCopy.title;
-  startHelpBtn.textContent = '? ' + helpCopy.title;
-  helpBtn.setAttribute('aria-label', helpCopy.title);
-  closeHelpBtn.setAttribute('aria-label', helpCopy.close);
-  howToOverlay.querySelectorAll('.rules li > span').forEach((sentence, i) => {
-    sentence.textContent = helpCopy.steps[i];
-  });
+  };
+  let copy;
+
+  function translate() {
+    const phone = navigator.language.toLowerCase().split('-')[0];
+    const auto = ['pl', 'de'].includes(phone) ? phone : 'en';
+    const language = settings.language === 'auto' ? auto : settings.language;
+    document.documentElement.lang = language;
+    copy = translations[language];
+    document.querySelectorAll('[data-copy]').forEach(node => {
+      node.textContent = copy[node.dataset.copy];
+    });
+    document.querySelectorAll('[data-lang]').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.lang === settings.language);
+    });
+    document.querySelectorAll('.gear').forEach(button => {
+      button.setAttribute('aria-label', copy.settings);
+    });
+    const restart = document.getElementById('restartBtn');
+    restart.title = copy.restart;
+    restart.setAttribute('aria-label', copy.restart);
+    soundBtn.setAttribute('aria-label', copy.sound);
+    document.getElementById('howToTitle').textContent = copy.title;
+    settingsHelpBtn.textContent = startHelpBtn.textContent = '? ' + copy.title;
+    helpBtn.setAttribute('aria-label', copy.title);
+    closeHelpBtn.setAttribute('aria-label', copy.close);
+    closeSettingsBtn.setAttribute('aria-label', copy.close);
+    howToOverlay.querySelectorAll('.rules li > span').forEach((sentence, i) => {
+      sentence.textContent = copy.steps[i];
+    });
+    syncSound();
+    updateHint();
+  }
+
+  function updateHint() {
+    if (!isTransitioning && !links.length) {
+      hintBar.textContent = level === 1 ? copy.first : copy.align;
+      return;
+    }
+    const heading = document.createElement('strong');
+    heading.textContent = isTransitioning ? copy.win : copy.linked;
+    hintBar.replaceChildren(heading, isTransitioning
+      ? ` +${winBonus} ${copy.points}` : ' ' + copy.partner);
+  }
 
   let audioCtx = null;
-  let soundOn = true;
+  let masterGain = null;
+
+  function syncSound() {
+    soundToggle.checked = settings.sound;
+    soundBtn.setAttribute('aria-pressed', settings.sound);
+    soundBtn.textContent = settings.sound ? copy.soundOn : copy.soundOff;
+    volumeSlider.value = settings.volume;
+    volumeValue.textContent = settings.volume + '%';
+    if (masterGain) masterGain.gain.value = settings.sound ? settings.volume / 100 : 0;
+  }
+
+  function vibrate(ms) {
+    if (settings.vibration && canVibrate) navigator.vibrate(ms);
+  }
 
   function initAudio() {
     if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.connect(audioCtx.destination);
+      syncSound();
     }
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume();
@@ -570,7 +896,7 @@
   }
 
   function playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
-    if (!soundOn) return;
+    if (!settings.sound) return;
     initAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime + delay;
@@ -582,7 +908,7 @@
     gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(masterGain);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
@@ -611,7 +937,8 @@
 
   let level = 1;
   let score = 0;
-  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  let best = readStored(BEST_KEY);
+  if (!Number.isSafeInteger(best) || best < 0) best = 0;
   let movesLeft = 0;
   let numSlots = 6;
   let rings = [];
@@ -621,6 +948,10 @@
   let pulse = 0;
   let winAnim = 0;
   let isTransitioning = false;
+  let winBonus = 0;
+  let transitionTimer = null;
+  let transitionEnd = 0;
+  let transitionLeft = 0;
   let gameOver = false;
 
   // Touch / Pointer drag state
@@ -648,6 +979,7 @@
   }
 
   window.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(canvas.parentElement);
   resize();
 
   function mod(n, m) {
@@ -800,13 +1132,7 @@
     movesLeft = scrambleSteps + buffer;
     updateHUD();
 
-    if (links.length > 0) {
-      hintBar.innerHTML = '<strong>Linked rings active:</strong> turning an outer linked ring counter-rotates its partner.';
-    } else if (lvl === 1) {
-      hintBar.textContent = 'Drag any ring with your thumb to align the matching colored windows.';
-    } else {
-      hintBar.textContent = 'Align all laser beams into the core.';
-    }
+    updateHint();
   }
 
   function updateHUD() {
@@ -816,7 +1142,7 @@
     scoreVal.textContent = score;
     if (score > best) {
       best = score;
-      localStorage.setItem(BEST_KEY, String(best));
+      store(BEST_KEY, best);
     }
     bestVal.textContent = best;
   }
@@ -836,6 +1162,16 @@
     }
   }
 
+  function resumeTransition() {
+    if (!isTransitioning || transitionTimer !== null || document.querySelector('dialog[open]')) return;
+    transitionEnd = performance.now() + transitionLeft;
+    transitionTimer = setTimeout(() => {
+      transitionTimer = null;
+      level++;
+      generateLevel(level);
+    }, transitionLeft);
+  }
+
   function checkBoardState() {
     if (isTransitioning || gameOver) return;
     const solved = evaluateBeams();
@@ -847,19 +1183,20 @@
       score += bonus;
       updateHUD();
       sfxWin();
+      vibrate(22);
       for (const em of emitters) {
         const c = COLORS.find(col => col.id === em.color);
         spawnBurst(cx, cy, c.hex, 14);
       }
-      hintBar.innerHTML = `<strong>CORE LOCKED!</strong> +${bonus} pts`;
-      setTimeout(() => {
-        level++;
-        generateLevel(level);
-      }, 950);
+      winBonus = bonus;
+      updateHint();
+      transitionLeft = 950;
+      resumeTransition();
     } else if (movesLeft <= 0) {
       gameOver = true;
       drag.active = false;
       sfxFail();
+      vibrate(38);
       goLevel.textContent = level;
       goScore.textContent = score;
       goBest.textContent = best;
@@ -868,11 +1205,14 @@
   }
 
   function startNewGame() {
+    clearTimeout(transitionTimer);
+    transitionTimer = null;
     level = 1;
     score = 0;
     startOverlay.classList.add('hidden');
     gameOverOverlay.classList.add('hidden');
     generateLevel(1);
+    vibrate(12);
   }
 
   // Pointer / Touch Controls
@@ -945,25 +1285,83 @@
   });
   document.getElementById('retryBtn').addEventListener('click', startNewGame);
   document.getElementById('restartBtn').addEventListener('click', startNewGame);
-  function openHelp() {
-    // A second finger can open help while the canvas still holds a pointer.
+  function openPanel(panel) {
+    // A second finger can open a panel while the canvas still holds a pointer.
     drag.active = false;
-    howToOverlay.classList.remove('hidden');
-    howToOverlay.showModal();
-    howToOverlay.querySelector('.card').scrollTop = 0;
+    if (transitionTimer !== null) {
+      clearTimeout(transitionTimer);
+      transitionTimer = null;
+      transitionLeft = Math.max(0, transitionEnd - performance.now());
+    }
+    panel.classList.remove('hidden');
+    panel.showModal();
+    panel.querySelector('.card').scrollTop = 0;
+  }
+  function openHelp() {
+    openPanel(howToOverlay);
   }
   startHelpBtn.addEventListener('click', openHelp);
   helpBtn.addEventListener('click', openHelp);
+  settingsHelpBtn.addEventListener('click', openHelp);
   closeHelpBtn.addEventListener('click', () => howToOverlay.close());
-  howToOverlay.addEventListener('click', e => {
-    if (e.target === howToOverlay) howToOverlay.close();
+  document.querySelectorAll('.gear').forEach(button => {
+    button.addEventListener('click', () => openPanel(settingsOverlay));
   });
-  howToOverlay.addEventListener('close', () => {
-    if (!howToOverlay.open) howToOverlay.classList.add('hidden');
+  closeSettingsBtn.addEventListener('click', () => settingsOverlay.close());
+  document.querySelectorAll('dialog.overlay').forEach(panel => {
+    panel.addEventListener('click', e => {
+      if (e.target === panel) panel.close();
+    });
+    panel.addEventListener('close', () => {
+      if (!panel.open) panel.classList.add('hidden');
+      resumeTransition();
+    });
   });
-  soundBtn.addEventListener('click', () => {
-    soundOn = !soundOn;
-    soundBtn.textContent = soundOn ? 'SFX: ON' : 'SFX: OFF';
+  document.querySelectorAll('[data-lang]').forEach(button => {
+    button.addEventListener('click', () => {
+      settings.language = button.dataset.lang;
+      store(SETTINGS_KEY, settings);
+      translate();
+    });
+  });
+  window.addEventListener('languagechange', translate);
+
+  function setSound(enabled) {
+    settings.sound = enabled;
+    syncSound();
+    store(SETTINGS_KEY, settings);
+  }
+  soundBtn.addEventListener('click', () => setSound(!settings.sound));
+  soundToggle.addEventListener('change', () => setSound(soundToggle.checked));
+  volumeSlider.addEventListener('input', () => {
+    settings.volume = volumeSlider.valueAsNumber;
+    syncSound();
+    store(SETTINGS_KEY, settings);
+  });
+  vibrationToggle.addEventListener('change', () => {
+    settings.vibration = vibrationToggle.checked;
+    store(SETTINGS_KEY, settings);
+    vibrate(12);
+  });
+  largeTextToggle.addEventListener('change', () => {
+    settings.largeText = largeTextToggle.checked;
+    document.documentElement.classList.toggle('large-text', settings.largeText);
+    store(SETTINGS_KEY, settings);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => openPanel(resetOverlay));
+  document.getElementById('cancelResetBtn').addEventListener('click', () => resetOverlay.close());
+  document.getElementById('confirmResetBtn').addEventListener('click', () => {
+    // Discard the current run too, so its score cannot immediately restore the record.
+    best = score = 0;
+    store(BEST_KEY, null);
+    level = 1;
+    goScore.textContent = goBest.textContent = 0;
+    goLevel.textContent = 1;
+    particles = [];
+    generateLevel(1);
+    startOverlay.classList.remove('hidden');
+    resetOverlay.close();
+    settingsOverlay.close();
   });
 
   // Rendering Loop (60fps)
@@ -1128,7 +1526,7 @@
 
     // Core charge progress text
     ctx.fillStyle = ratio === 1 ? '#04121a' : '#eef2ff';
-    ctx.font = '800 13px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = `800 ${settings.largeText ? 16.25 : 13}px -apple-system, BlinkMacSystemFont, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`${connectedCount}/${emitters.length}`, cx, cy);
@@ -1168,6 +1566,10 @@
     requestAnimationFrame(draw);
   }
 
+  vibrationToggle.checked = canVibrate && settings.vibration;
+  largeTextToggle.checked = settings.largeText;
+  document.documentElement.classList.toggle('large-text', settings.largeText);
+  translate();
   generateLevel(1);
   requestAnimationFrame(draw);
 })();
