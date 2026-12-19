@@ -339,6 +339,43 @@ function blockedCell(lvl, x, y){
   if (lvl.holes.has(x + ',' + y)) return true;
   return false;
 }
+// Jarvis 2026-12-19: a swing is a quarter turn, so the arm must also have room for the cells it passes OVER on the
+// way, not only where it lands (before this the arm swung straight through grey blocks). Swept-cell rule: take the
+// arm's centre line (pivot -> first moving tile -> ... -> last tile), sample it every 1/8 cell, turn each sample
+// through the quarter turn in 24 equal steps (3.75 deg), and mark the grid cell each turned point lies in (a point
+// sitting on a cell border, within float noise, marks nothing). The swing is refused if any swept cell other than
+// the pivot and the moving tiles' own start/landing cells is off the board, a grey block, a hole, or covered by a
+// tile that does not swing (another strip, or this strip's fixed part). The swept set is the same sector both ways,
+// so every swing can still be swung back (the level builder relies on that). Cached per arm shape + direction.
+const SWEEP_LEN = 8, SWEEP_ANG = 24;
+const sweepCache = new Map();
+function sweptOffsets(offs, dir){
+  const key = dir + ':' + offs.map(o => o[0] + ',' + o[1]).join(';');
+  let out = sweepCache.get(key);
+  if (out) return out;
+  const pts = [];
+  let ax = 0, ay = 0;
+  for (const [bx, by] of offs){
+    for (let j = 1; j <= SWEEP_LEN; j++){
+      const t = j / SWEEP_LEN;
+      pts.push([ax + (bx - ax) * t, ay + (by - ay) * t]);
+    }
+    ax = bx; ay = by;
+  }
+  const cells = new Map();
+  const cellOf = v => { const u = v + 0.5, r = Math.round(u); return Math.abs(u - r) < 1e-9 ? null : Math.floor(u); };
+  for (let k = 0; k <= SWEEP_ANG; k++){
+    const a = dir * (Math.PI / 2) * k / SWEEP_ANG, c = Math.cos(a), sn = Math.sin(a);
+    for (const [x, y] of pts){
+      const cx = cellOf(x * c - y * sn), cy = cellOf(x * sn + y * c);
+      if (cx === null || cy === null || (cx === 0 && cy === 0)) continue;
+      cells.set(cx + ',' + cy, [cx, cy]);
+    }
+  }
+  out = [...cells.values()];
+  sweepCache.set(key, out);
+  return out;
+}
 function applyMove(lvl, strips, sIdx, hIdx, dir){
   const s = strips[sIdx];
   const pivot = s[hIdx];
@@ -360,10 +397,20 @@ function applyMove(lvl, strips, sIdx, hIdx, dir){
       occ.add(st[i][0] + ',' + st[i][1]);
     }
   }
+  const mine = new Set();  // the swinging tiles' own start + landing cells
+  for (let i = hIdx + 1; i < s.length; i++) mine.add(s[i][0] + ',' + s[i][1]);
   for (const [nx, ny] of moved){
     const k = nx + ',' + ny;
     if (occ.has(k)) return null;
-    occ.add(k);
+    mine.add(k);
+  }
+  // Sweep check: everything the arm passes over on the way must be free too
+  const offs = [];
+  for (let i = hIdx + 1; i < s.length; i++) offs.push([s[i][0] - px, s[i][1] - py]);
+  for (const [ox, oy] of sweptOffsets(offs, dir)){
+    const x = px + ox, y = py + oy, k = x + ',' + y;
+    if (mine.has(k)) continue;
+    if (blockedCell(lvl, x, y) || occ.has(k)) return null;
   }
   const next = cloneState(strips);
   for (let j = 0; j < moved.length; j++){
@@ -449,88 +496,91 @@ function makeLevel(cfg, idx = 0){
 
 const RAW_LEVELS = [
   // 1-4: single hinge basics (level 1 solvable in 2 moves)
+  // Jarvis 2026-12-19: walls/holes of levels 7, 8, 11, 12 moved when the sweep rule came in (their old spots left the
+  // arm no legal swing or a 1-move win); new spots force a detour (without them each start is 2 swings shorter). The
+  // builder picks every start, so there are no hand-made move lists any more.
   {name:'First Fold', hint:'Tap a gold hinge to swing 90°', w:5, h:5,
     strips:[{tiles:[[1,2],[2,2],[3,2]]}],
     pieces:[{s:0,i:2,c:0}],
-    backMoves:[[0,1,1],[0,0,1]], slack:4},
+    slack:4},
   {name:'Reverse Turn', hint:'Toggle CW / CCW or tap again', w:5, h:5,
     strips:[{tiles:[[2,1],[2,2],[2,3]]}],
     pieces:[{s:0,i:2,c:1}],
-    backMoves:[[0,0,-1],[0,1,1]], slack:4},
+    slack:4},
   {name:'Reach Out', hint:'Swing the middle hinge first', w:5, h:5,
     strips:[{tiles:[[1,1],[1,2],[2,2],[3,2]]}],
     pieces:[{s:0,i:3,c:2}],
-    backMoves:[[0,1,1],[0,2,-1]], slack:4},
+    slack:4},
   {name:'Corner Stop', hint:'Edges block a swing', w:5, h:5,
     strips:[{tiles:[[0,2],[1,2],[2,2],[2,1]]}],
     pieces:[{s:0,i:3,c:3}],
-    backMoves:[[0,1,-1],[0,0,1],[0,2,1]], slack:4},
+    slack:4},
 
   // 5-8: walls
   {name:'Wall Block', hint:'Gray blocks stop a swing', w:5, h:5,
     walls:[[2,1]],
     strips:[{tiles:[[1,2],[2,2],[3,2],[3,3]]}],
     pieces:[{s:0,i:3,c:0}],
-    backMoves:[[0,1,1],[0,2,1]], slack:4},
-  {name:'Swing Around', hint:'Clear the pillar from behind', w:5, h:5,
+    slack:4},
+  {name:'Swing Around', hint:'Swing the long way round', w:5, h:5,
     walls:[[2,2]],
     strips:[{tiles:[[1,1],[1,2],[1,3],[2,3]]}],
     pieces:[{s:0,i:3,c:1}],
-    backMoves:[[0,0,-1],[0,2,-1]], slack:4},
+    slack:4},
   {name:'Two Walls', hint:'Thread the narrow gap', w:6, h:5,
-    walls:[[2,1],[3,3]],
+    walls:[[2,3],[4,3]],
     strips:[{tiles:[[1,2],[2,2],[3,2],[4,2]]}],
     pieces:[{s:0,i:3,c:2}],
-    backMoves:[[0,0,1],[0,1,-1],[0,2,1]], slack:4},
+    slack:4},
   {name:'Tuck In', hint:'Fold the tail before turning', w:6, h:5,
-    walls:[[4,1],[4,3]],
+    walls:[[2,1],[4,1]],
     strips:[{tiles:[[1,2],[2,2],[3,2],[4,2],[5,2]]}],
     pieces:[{s:0,i:4,c:3}],
-    backMoves:[[0,2,1],[0,1,-1],[0,3,-1]], slack:4},
+    slack:4},
 
   // 9-12: holes
   {name:'Open Pit', hint:'Holes block swings just like walls', w:5, h:5,
     holes:[[2,3]],
     strips:[{tiles:[[1,1],[2,1],[3,1],[3,2]]}],
     pieces:[{s:0,i:3,c:0}],
-    backMoves:[[0,0,1],[0,2,1],[0,1,-1]], slack:4},
+    slack:4},
   {name:'Pit Step', hint:'Fold away from the gap', w:6, h:5,
     holes:[[2,2],[3,2]],
     strips:[{tiles:[[1,1],[2,1],[3,1],[4,1]]}],
     pieces:[{s:0,i:3,c:1}],
-    backMoves:[[0,2,1],[0,1,-1],[0,0,1]], slack:4},
+    slack:4},
   {name:'Bridge', hint:'Keep the arm over solid floor', w:6, h:6,
-    holes:[[1,3],[4,3]],
+    holes:[[1,1],[3,4]],
     walls:[[3,1]],
     strips:[{tiles:[[1,2],[2,2],[3,2],[4,2]]}],
     pieces:[{s:0,i:3,c:2}],
-    backMoves:[[0,1,-1],[0,2,-1],[0,0,1]], slack:4},
+    slack:4},
   {name:'Hook Turn', hint:'Watch the whole tail arc', w:6, h:6,
-    holes:[[2,4],[4,2]],
+    holes:[[4,2],[1,4]],
     strips:[{tiles:[[1,2],[2,2],[3,2],[3,3],[4,3]]}],
     pieces:[{s:0,i:4,c:3}],
-    backMoves:[[0,2,-1],[0,1,1],[0,3,1]], slack:4},
+    slack:4},
 
   // 13-16: two pieces on one strip
   {name:'Twin Pins', hint:'Match both shaped pieces', w:6, h:6,
     strips:[{tiles:[[1,2],[2,2],[3,2],[4,2]]}],
     pieces:[{s:0,i:1,c:0},{s:0,i:3,c:1}],
-    backMoves:[[0,0,1],[0,2,1],[0,1,-1]], slack:4},
+    slack:4},
   {name:'Elbow Pair', hint:'Anchor one, swing the other', w:6, h:6,
     walls:[[3,1]],
     strips:[{tiles:[[1,3],[2,3],[3,3],[3,4],[4,4]]}],
     pieces:[{s:0,i:2,c:2},{s:0,i:4,c:3}],
-    backMoves:[[0,1,-1],[0,3,-1],[0,0,-1]], slack:4},
+    slack:4},
   {name:'Tight Fold', hint:'A strip cannot fold onto itself', w:6, h:6,
     holes:[[4,1]],
     strips:[{tiles:[[2,1],[2,2],[2,3],[3,3],[4,3]]}],
     pieces:[{s:0,i:1,c:0},{s:0,i:4,c:2}],
-    backMoves:[[0,2,1],[0,0,-1],[0,3,-1]], slack:4},
+    slack:4},
   {name:'Three Piece', hint:'All three targets at once', w:6, h:6,
     walls:[[1,1],[4,4]],
     strips:[{tiles:[[1,3],[2,3],[3,3],[4,3],[4,2]]}],
     pieces:[{s:0,i:1,c:0},{s:0,i:3,c:1},{s:0,i:4,c:3}],
-    backMoves:[[0,2,-1],[0,0,1],[0,3,1]], slack:4},
+    slack:4},
 
   // 17-20: two strips!
   {name:'Two Strips', hint:'New twist: fold either strip', w:6, h:6,
@@ -539,14 +589,14 @@ const RAW_LEVELS = [
       {tiles:[[1,4],[2,4],[3,4]], color:'#c7d7ef'}
     ],
     pieces:[{s:0,i:2,c:0},{s:1,i:2,c:1}],
-    backMoves:[[0,0,1],[1,0,-1],[0,1,-1]], slack:4},
+    slack:4},
   {name:'Pass By', hint:'Move one strip out of the way', w:6, h:6,
     strips:[
       {tiles:[[1,2],[2,2],[3,2]], color:'#d7dee9'},
       {tiles:[[4,4],[4,3],[4,2]], color:'#c7d7ef'}
     ],
     pieces:[{s:0,i:2,c:2},{s:1,i:2,c:3}],
-    backMoves:[[1,0,1],[0,0,-1],[1,1,-1]], slack:4},
+    slack:4},
   {name:'Crossroads', hint:'Keep strips from colliding', w:6, h:6,
     walls:[[2,3]],
     strips:[
@@ -554,7 +604,7 @@ const RAW_LEVELS = [
       {tiles:[[5,4],[4,4],[3,4],[3,3]], color:'#c7d7ef'}
     ],
     pieces:[{s:0,i:3,c:0},{s:1,i:3,c:1}],
-    backMoves:[[0,1,1],[1,0,1],[0,2,-1]], slack:4},
+    slack:4},
   {name:'Gatekeepers', hint:'Order matters with two arms', w:6, h:6,
     holes:[[1,4],[4,1]],
     strips:[
@@ -562,14 +612,14 @@ const RAW_LEVELS = [
       {tiles:[[4,4],[3,4],[2,4],[2,3]], color:'#c7d7ef'}
     ],
     pieces:[{s:0,i:3,c:2},{s:1,i:3,c:3}],
-    backMoves:[[0,0,1],[1,0,1],[0,2,1],[1,2,1]], slack:5},
+    slack:5},
 
   // 21-24: longer strips, tighter puzzles
   {name:'Long Arm', hint:'Five tiles need careful room', w:6, h:6,
     walls:[[1,4],[4,1]],
     strips:[{tiles:[[1,2],[2,2],[3,2],[4,2],[4,3]]}],
     pieces:[{s:0,i:2,c:0},{s:0,i:4,c:2}],
-    backMoves:[[0,2,1],[0,0,-1],[0,3,-1],[0,1,1]], slack:5},
+    slack:5},
   {name:'Double Lock', hint:'Clear the corner, then unfold', w:6, h:6,
     holes:[[2,1],[3,4]],
     walls:[[5,2]],
@@ -578,7 +628,7 @@ const RAW_LEVELS = [
       {tiles:[[4,5],[4,4],[4,3]], color:'#c7d7ef'}
     ],
     pieces:[{s:0,i:3,c:1},{s:1,i:2,c:3}],
-    backMoves:[[1,0,-1],[0,1,1],[0,0,1],[1,1,1]], slack:5},
+    slack:5},
   {name:'Fold Dance', hint:'Use both CW and CCW', w:6, h:6,
     walls:[[2,2],[4,4]],
     holes:[[0,4]],
@@ -587,7 +637,7 @@ const RAW_LEVELS = [
       {tiles:[[1,5],[2,5],[3,5],[3,4]], color:'#c7d7ef'}
     ],
     pieces:[{s:0,i:3,c:0},{s:1,i:3,c:2}],
-    backMoves:[[0,1,-1],[1,0,-1],[0,2,1],[1,2,1]], slack:5},
+    slack:5},
   {name:'Elbow Room', hint:'Final fold: every piece home', w:6, h:6,
     walls:[[2,3],[3,2]],
     holes:[[5,0],[0,5]],
@@ -596,7 +646,7 @@ const RAW_LEVELS = [
       {tiles:[[5,4],[4,4],[3,4],[2,4]], color:'#c7d7ef'}
     ],
     pieces:[{s:0,i:4,c:0},{s:0,i:2,c:3},{s:1,i:3,c:1}],
-    backMoves:[[0,2,1],[1,0,1],[0,0,1],[1,2,-1]], slack:5}
+    slack:5}
 ];
 
 const LEVELS = RAW_LEVELS.map(makeLevel);
@@ -613,7 +663,7 @@ function setupHelp(){
         'Match each coloured piece to its outline.',
         'Tap a gold hinge to swing the strip 90°.',
         'Pick ↻ or ↺ for direction; tapping the same hinge again turns it back.',
-        'Tiles can\'t land off the board, on grey blocks, in holes or on other tiles.',
+        'Grey blocks, holes, other tiles and the board edge stop a strip, even mid-swing.',
         'Match all pieces within the move limit or you lose.'
       ]
     },
@@ -623,7 +673,7 @@ function setupHelp(){
         'Ustaw każdą kolorową figurkę na jej obrysie.',
         'Dotknij złotego zawiasu, żeby obrócić pasek o 90°.',
         'Przyciskami ↻ i ↺ wybierasz kierunek, a drugi dotyk tego samego zawiasu obraca z powrotem.',
-        'Płytki nie mogą wylądować poza planszą, na szarym bloku, w dziurze ani na innej płytce.',
+        'Szare bloki, dziury, inne płytki i krawędź planszy zatrzymują pasek, nawet w połowie obrotu.',
         'Ułóż wszystkie figurki, zanim skończą ci się ruchy – inaczej przegrywasz.'
       ]
     },
@@ -633,7 +683,7 @@ function setupHelp(){
         'Bring jede farbige Figur auf den passenden Umriss.',
         'Tipp auf ein goldenes Gelenk, um den Streifen um 90° zu drehen.',
         'Mit ↻ oder ↺ wählst du die Richtung, ein zweiter Tipp aufs Gelenk dreht zurück.',
-        'Plättchen können nicht neben dem Feld, auf grauen Blöcken, in Löchern oder auf anderen landen.',
+        'Graue Blöcke, Löcher, andere Plättchen und der Rand stoppen jede Drehung, auch auf halbem Weg.',
         'Bring alle Figuren in den erlaubten Zügen ins Ziel, sonst verlierst du.'
       ]
     }
