@@ -341,38 +341,43 @@ function blockedCell(lvl, x, y){
 }
 // Jarvis 2026-12-19: a swing is a quarter turn, so the arm must also have room for the cells it passes OVER on the
 // way, not only where it lands (before this the arm swung straight through grey blocks). Swept-cell rule: take the
-// arm's centre line (pivot -> first moving tile -> ... -> last tile), sample it every 1/8 cell, turn each sample
-// through the quarter turn in 24 equal steps (3.75 deg), and mark the grid cell each turned point lies in (a point
-// sitting on a cell border, within float noise, marks nothing). The swing is refused if any swept cell other than
-// the pivot and the moving tiles' own start/landing cells is off the board, a grey block, a hole, or covered by a
-// tile that does not swing (another strip, or this strip's fixed part). The swept set is the same sector both ways,
-// so every swing can still be swung back (the level builder relies on that). Cached per arm shape + direction.
-const SWEEP_LEN = 8, SWEEP_ANG = 24;
+// arm's centre line (pivot -> first moving tile -> ... -> last tile), sample it every 1/16 cell, turn each sample
+// through the quarter turn in small steps (at most 1/25 cell of travel at the arm's far end, so the line never skips
+// a cell corner it cuts), and mark the grid cell each turned point lies in (a point sitting on a cell border, within
+// float noise, marks nothing). The swing is refused if any swept cell other than the pivot and the moving tiles' own
+// start/landing cells is off the board, a grey block, a hole, or covered by a tile that does not swing (another
+// strip, or this strip's fixed part). The swept set is the same sector both ways, so every swing can still be swung
+// back (the level builder relies on that). Cached per arm shape + direction. Only the centre line counts: a tile's
+// rounded corner may still brush a block's corner mid-swing (up to about a quarter of a cell).
+const SWEEP_LEN = 16, SWEEP_ARC = 0.04;
 const sweepCache = new Map();
 function sweptOffsets(offs, dir){
-  const key = dir + ':' + offs.map(o => o[0] + ',' + o[1]).join(';');
+  const key = dir + ':' + offs.join(';');
   let out = sweepCache.get(key);
   if (out) return out;
   const pts = [];
-  let ax = 0, ay = 0;
+  let ax = 0, ay = 0, reach = 0;
   for (const [bx, by] of offs){
     for (let j = 1; j <= SWEEP_LEN; j++){
-      const t = j / SWEEP_LEN;
-      pts.push([ax + (bx - ax) * t, ay + (by - ay) * t]);
+      const t = j / SWEEP_LEN, x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+      pts.push(x, y);
+      reach = Math.max(reach, Math.hypot(x, y));
     }
     ax = bx; ay = by;
   }
-  const cells = new Map();
+  const steps = Math.max(24, Math.ceil(reach * (Math.PI / 2) / SWEEP_ARC));
+  const cells = new Set();  // cell (cx, cy) stored as (cx + 32) * 64 + (cy + 32)
   const cellOf = v => { const u = v + 0.5, r = Math.round(u); return Math.abs(u - r) < 1e-9 ? null : Math.floor(u); };
-  for (let k = 0; k <= SWEEP_ANG; k++){
-    const a = dir * (Math.PI / 2) * k / SWEEP_ANG, c = Math.cos(a), sn = Math.sin(a);
-    for (const [x, y] of pts){
+  for (let k = 0; k <= steps; k++){
+    const a = dir * (Math.PI / 2) * k / steps, c = Math.cos(a), sn = Math.sin(a);
+    for (let p = 0; p < pts.length; p += 2){
+      const x = pts[p], y = pts[p + 1];
       const cx = cellOf(x * c - y * sn), cy = cellOf(x * sn + y * c);
       if (cx === null || cy === null || (cx === 0 && cy === 0)) continue;
-      cells.set(cx + ',' + cy, [cx, cy]);
+      cells.add((cx + 32) * 64 + (cy + 32));
     }
   }
-  out = [...cells.values()];
+  out = [...cells].map(n => [Math.floor(n / 64) - 32, n % 64 - 32]);
   sweepCache.set(key, out);
   return out;
 }
