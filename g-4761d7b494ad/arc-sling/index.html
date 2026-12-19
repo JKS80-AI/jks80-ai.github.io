@@ -835,10 +835,13 @@
     .wallet-btn b { font-size: 17px; font-weight: 800; color: #ffc94d; }
     .wallet-btn .wk { font-size: 10px; letter-spacing: 0.14em; color: #c9a35a; font-weight: 700; }
     .wallet-btn .wl { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--amber); }
+    /* Paid revive looks unlike the free gold one above it (2026-12-19): dark with a gold outline, smaller text. */
     .btn-coin {
-      background: linear-gradient(135deg, #ff9d00 0%, #ffc933 100%);
-      color: #160c00;
-      box-shadow: 0 0 20px rgba(255, 170, 0, 0.3);
+      background: rgba(255, 170, 0, 0.08);
+      border: 2px solid #ffc22e;
+      color: #ffd27a;
+      font-size: 11px;
+      box-shadow: none;
       margin-bottom: 9px;
       flex-direction: column;
       gap: 2px;
@@ -846,9 +849,9 @@
     .btn-coin .rc-main { display: inline-flex; align-items: center; gap: 8px; }
     .btn-coin .rc-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: none; }
     .btn-coin:disabled {
-      background: rgba(255, 170, 0, 0.06);
-      border: 1px dashed rgba(255, 170, 0, 0.55);
-      color: #ffc94d;
+      background: rgba(255, 170, 0, 0.03);
+      border: 1px dashed rgba(255, 170, 0, 0.45);
+      color: #c9a35a;
       box-shadow: none;
       cursor: default;
     }
