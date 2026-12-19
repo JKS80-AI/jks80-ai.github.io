@@ -2479,7 +2479,7 @@
         updateRunLabel();
         refreshWallet();
 
-        const showCard = () => gameoverOverlay.classList.remove('hidden');
+        const showCard = () => { goPressOk = false; gameoverOverlay.classList.remove('hidden'); };
 
         // Interstitial every 3rd Game Over before retry screen (never in home test mode)
         if (ADS_ENABLED && stats.gameOvers % 3 === 0) {
@@ -3375,6 +3375,11 @@
       const modalOpen = () => ['adlab-overlay', 'rewarded-overlay', 'interstitial-overlay', 'stats-overlay', 'options-overlay', 'howto-overlay', 'shop-overlay', 'buy-overlay']
         .some(id => !document.getElementById(id).classList.contains('hidden'));
       window.addEventListener('contextmenu', (e) => e.preventDefault());
+      // A finger that went down on the canvas just before the game-over card faded in must not "click" the button that
+      // appeared under it when it lifts (it could spend 600 coins on the paid revive): only presses that START on the card count.
+      let goPressOk = false;
+      gameoverOverlay.addEventListener('pointerdown', () => { goPressOk = true; }, true);
+      gameoverOverlay.addEventListener('click', (e) => { if (!goPressOk && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); } }, true);
 
       // Desktop Spacebar Support
       window.addEventListener('keydown', (e) => {
