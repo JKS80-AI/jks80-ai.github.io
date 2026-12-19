@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Pebble Jar</title>
 <style>
+  :root.large-text { font-size: 125%; }
   :root {
     --bg-top: #eef5fb;
     --bg-bot: #dce9f5;
@@ -59,22 +60,18 @@
     position: relative;
   }
 
-  /* Top bar: Title + 44x44 icon buttons */
+  /* Stack title and balance so the five touch targets stay full size. */
   .top-bar {
     width: 100%;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    gap: 3px 6px;
     flex-shrink: 0;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding-left: 2px;
-  }
+  .brand { container-type: inline-size; text-align: center; }
+  .brand .brand-dot { display: none; }
 
   .brand-dot {
     width: 24px;
@@ -87,34 +84,32 @@
 
   .brand h1 {
     margin: 0;
-    font-size: 16px;
+    font-size: min(1rem, 18cqw);
     font-weight: 800;
-    letter-spacing: 0.4px;
-    color: var(--ink);
     line-height: 1;
+    text-wrap: balance;
   }
 
   .controls {
+    grid-area: 1 / 2 / 3 / 3;
     display: flex;
     align-items: center;
     gap: 4px;
   }
 
-  .brand { flex: 1; min-width: 0; container-type: inline-size; }
-  .brand h1 { max-width: 76px; font-size: min(16px, 25cqw); }
-  @container (max-width: 96px) {
-    .brand .brand-dot { display: none; }
-  }
   #wallet {
     display: flex;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     align-items: center;
     gap: 5px;
-    padding: 6px 8px;
+    justify-self: center;
+    padding: 2px 8px;
     border: 1px solid #e8cc8b;
     background: #fff8df;
     color: #68460f;
     border-radius: 16px;
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     flex-shrink: 0;
@@ -130,7 +125,7 @@
   }
   @media (max-width: 374px) {
     .controls { gap: 1px; }
-    #wallet { font-size: 14px; padding: 5px; gap: 3px; }
+    #wallet { font-size: 0.875rem; padding-inline: 5px; gap: 3px; }
   }
 
   .icon-btn {
@@ -192,7 +187,7 @@
   }
 
   .stat-label {
-    font-size: 10px;
+    font-size: 0.625rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.7px;
@@ -201,7 +196,7 @@
   }
 
   .stat-value {
-    font-size: 19px;
+    font-size: 1.1875rem;
     font-weight: 800;
     color: var(--ink);
     line-height: 1.15;
@@ -224,6 +219,15 @@
     display: block;
     flex-shrink: 0;
   }
+
+  /* Leave room for grouped scores even beside the longer preview labels. */
+  .large-text .stat-card { padding-inline: 6px; }
+  .large-text .next-card {
+    flex-direction: column;
+    gap: 1px;
+    padding-block: 2px;
+  }
+  .large-text #nextCanvas { width: 30px; height: 30px; }
 
   /* Playfield container */
   .stage-wrap {
@@ -263,7 +267,7 @@
     color: var(--ink);
     font-family: inherit;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 0.9375rem;
     cursor: pointer;
   }
   #helpers svg {
@@ -348,14 +352,14 @@
 
   .modal h2 {
     margin: 0 0 6px;
-    font-size: 24px;
+    font-size: 1.5rem;
     font-weight: 800;
     color: var(--ink);
   }
 
   .modal p {
     margin: 0 0 16px;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--muted);
     line-height: 1.4;
   }
@@ -374,14 +378,14 @@
   }
 
   .result-box .stat-value {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .new-best-badge {
     display: inline-block;
     background: linear-gradient(135deg, #ffb84d, #f97316);
     color: #ffffff;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 800;
     letter-spacing: 0.7px;
     padding: 4px 10px;
@@ -400,7 +404,7 @@
     min-height: 48px;
     border: none;
     border-radius: 14px;
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 800;
     cursor: pointer;
     padding: 10px 16px;
@@ -430,14 +434,14 @@
   /* The help card sits in the browser's modal layer above all game controls. */
   #howToBtn {
     font-family: inherit;
-    font-size: 24px;
+    font-size: 1.5rem;
     font-weight: 800;
     color: #fff;
     background: linear-gradient(#509fe9, var(--accent-dark));
     border-color: var(--accent-dark);
   }
 
-  #howTo {
+  #howTo, #settings {
     width: min(366px, 92vw);
     max-height: 94vh;
     max-height: calc(100dvh - max(28px, env(safe-area-inset-top), env(safe-area-inset-bottom)) * 2);
@@ -450,18 +454,18 @@
     overflow: hidden;
   }
 
-  #howTo[open] {
+  #howTo[open], #settings[open] {
     display: flex;
     flex-direction: column;
   }
 
-  #howTo::backdrop, #choice::backdrop {
+  #howTo::backdrop, #choice::backdrop, #settings::backdrop, #resetConfirm::backdrop {
     background: rgba(34, 49, 66, 0.48);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
   }
 
-  #howTo header {
+  #howTo header, #settings header {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -470,15 +474,93 @@
     border-bottom: 1px solid var(--card-border);
   }
 
-  #howToTitle {
+  #howToTitle, #settingsTitle {
     margin: 0 auto 0 0;
-    font-size: 20px;
+    font-size: 1.25rem;
     font-weight: 800;
     letter-spacing: 0.4px;
   }
 
-  #howToClose { flex: 0 0 44px; }
+  #howToClose, #settingsClose { flex: 0 0 44px; }
 
+  #settingsBody {
+    padding: 12px 16px 16px;
+    overflow-y: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    font-weight: 650;
+  }
+  #languageOptions {
+    display: grid;
+    grid-template-columns: 0.8fr 1.1fr 0.9fr 1.2fr;
+    margin: 7px 0;
+    background: #edf3f9;
+    border-radius: 14px;
+    padding: 3px;
+  }
+  #languageOptions label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 11px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  #languageOptions input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  #languageOptions label:has(:checked) {
+    background: #316fae;
+    color: white;
+    box-shadow: 0 2px 5px #316fae44;
+  }
+  #languageOptions label:has(:focus-visible) { outline: 2px solid var(--ink); }
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    border-bottom: 1px solid #e1ebf5;
+    cursor: pointer;
+  }
+  .setting-row input[role="switch"] {
+    appearance: none;
+    width: 48px;
+    height: 28px;
+    flex: none;
+    margin: 8px 0;
+    padding: 3px;
+    background: #8094aa;
+    border-radius: 16px;
+    cursor: pointer;
+  }
+  .setting-row input[role="switch"]::after {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    background: white;
+    box-shadow: 0 1px 3px #162c4766;
+    border-radius: 50%;
+  }
+  .setting-row input:checked { background: #316fae; }
+  .setting-row input:checked::after { transform: translateX(20px); }
+  .setting-row:has(:disabled) { color: #647689; cursor: default; }
+  .setting-row input:disabled { background: #c9d2dc; cursor: default; }
+  #vibrationNote { display: block; font-size: 0.8125rem; font-weight: 500; }
+  #volume { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #316fae; }
+  #volumeValue { font-size: 0.875rem; color: #316fae; font-variant-numeric: tabular-nums; }
+  #settings .btn-stack { margin-top: 12px; }
+  #settingsHelp { color: #235381; }
+  #resetConfirm { color: var(--ink); }
+  #resetConfirm h2 { font-size: 1.3125rem; }
+  #resetProgress { background: #fff3f4; color: #ac3445; }
   #howTo ol {
     margin: 0;
     padding: 3px 16px;
@@ -495,7 +577,7 @@
     align-items: center;
     gap: 13px;
     padding: 12px 0 12px 5px;
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.35;
     counter-increment: step;
   }
@@ -509,7 +591,7 @@
     left: -3px;
     width: 21px;
     line-height: 21px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 800;
     text-align: center;
     color: #fff;
@@ -538,7 +620,7 @@
     padding: 12px 18px;
     background: #fff8e4;
     color: #604516;
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.35;
   }
   @media (max-height: 680px) {
@@ -546,11 +628,11 @@
     #howTo li svg { flex-basis: 80px; height: 58px; }
   }
   #choice { max-width: min(320px, 92vw); color: var(--ink); }
-  #choice p { font-size: 16px; color: #465e75; }
+  #choice p { font-size: 1rem; color: #465e75; }
   #choiceTitle:focus { outline: none; } /* focus the title, not a paid button */
-  #choice .btn { font-size: 17px; }
+  #choice .btn { font-size: 1.0625rem; }
   #choice .dismiss { color: #385571; background: white; }
-  #shortfall { display: block; font-size: 15px; font-weight: 500; }
+  #shortfall { display: block; font-size: 0.9375rem; font-weight: 500; }
   #ad {
     inset: 0;
     width: 100%;
@@ -563,8 +645,8 @@
     text-align: center;
   }
   #ad[open] { display: grid; place-content: center; justify-items: center; }
-  #ad h2 { font-size: 26px; margin: 0; }
-  #countdown { font-size: 40px; line-height: 2; font-weight: 700; }
+  #ad h2 { font-size: 1.625rem; margin: 0; }
+  #countdown { font-size: 2.5rem; line-height: 2; font-weight: 700; }
   #adClose { width: 200px; background: #316fae; color: white; }
   #adClose:disabled { visibility: hidden; }
 
@@ -593,12 +675,12 @@
 
   .rotate-lock h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .rotate-lock p {
     margin: 0;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--muted);
   }
 
@@ -614,11 +696,17 @@
   <header class="top-bar">
     <div class="brand">
       <div class="brand-dot" aria-hidden="true"></div>
-      <h1>PEBBLE JAR</h1>
+      <h1 data-text="game">PEBBLE JAR</h1>
     </div>
     <div id="wallet" role="group"><span id="coinVal">0</span></div>
     <div class="controls">
       <button id="howToBtn" class="icon-btn" type="button" aria-haspopup="dialog" aria-controls="howTo">?</button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings">
+        <svg viewBox="-1 -0.5 26 26" aria-hidden="true">
+          <path d="M10 2h4l.6 2.5 1.7.7 2.2-1.3 2.6 2.6-1.3 2.2.7 1.7 2.5.6v3l-2.5.6-.7 1.7 1.3 2.2-2.6 2.6-2.2-1.3-1.7.7L14 23h-4l-.6-2.5-1.7-.7-2.2 1.3-2.6-2.6 1.3-2.2-.7-1.7L1 14v-3l2.5-.6.7-1.7-1.3-2.2 2.6-2.6 2.2 1.3 1.7-.7Z"/>
+          <circle cx="12" cy="12.5" r="3.6"/>
+        </svg>
+      </button>
       <button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound">
         <svg id="soundIcon" viewBox="0 0 24 24">
           <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
@@ -643,15 +731,15 @@
 
   <section class="stats-bar" aria-label="Game stats">
     <div class="stat-card">
-      <span class="stat-label">Score</span>
+      <span class="stat-label" data-text="score">Score</span>
       <span id="scoreVal" class="stat-value">0</span>
     </div>
     <div class="stat-card">
-      <span class="stat-label">Best</span>
+      <span class="stat-label" data-text="best">Best</span>
       <span id="bestVal" class="stat-value">0</span>
     </div>
     <div class="stat-card next-card">
-      <span class="stat-label">Next</span>
+      <span class="stat-label" data-text="next">Next</span>
       <canvas id="nextCanvas" width="68" height="68" aria-label="Next pebble preview"></canvas>
     </div>
   </section>
@@ -687,11 +775,11 @@
   <!-- Pause Overlay -->
   <div id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
     <div class="modal">
-      <h2 id="pauseTitle">Paused</h2>
-      <p>Take a breather. Your pebbles will wait right here.</p>
+      <h2 id="pauseTitle" data-text="paused">Paused</h2>
+      <p data-text="pauseInfo">Take a breather. Your pebbles will wait right here.</p>
       <div class="btn-stack">
-        <button id="resumeBtn" class="btn btn-primary" type="button">Resume</button>
-        <button id="pauseRestartBtn" class="btn btn-secondary" type="button">Restart Jar</button>
+        <button id="resumeBtn" class="btn btn-primary" type="button" data-text="resume">Resume</button>
+        <button id="pauseRestartBtn" class="btn btn-secondary" type="button" data-text="restartJar">Restart Jar</button>
       </div>
     </div>
   </div>
@@ -699,11 +787,11 @@
   <!-- Restart Confirm Overlay -->
   <div id="confirmOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal">
-      <h2 id="confirmTitle">Start Fresh?</h2>
-      <p>This will empty the jar and reset your current score.</p>
+      <h2 id="confirmTitle" data-text="fresh">Start Fresh?</h2>
+      <p data-text="restartInfo">This will empty the jar and reset your current score.</p>
       <div class="btn-stack">
-        <button id="confirmRestartBtn" class="btn btn-danger" type="button">Yes, Restart</button>
-        <button id="cancelRestartBtn" class="btn btn-secondary" type="button">Keep Playing</button>
+        <button id="confirmRestartBtn" class="btn btn-danger" type="button" data-text="yesRestart">Yes, Restart</button>
+        <button id="cancelRestartBtn" class="btn btn-secondary" type="button" data-text="keepPlaying">Keep Playing</button>
       </div>
     </div>
   </div>
@@ -711,21 +799,21 @@
   <!-- Game Over Overlay -->
   <div id="gameOverOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overTitle">
     <div class="modal">
-      <h2 id="overTitle">Jar Full!</h2>
-      <div id="newBestBadge" class="new-best-badge" style="display:none;">NEW BEST SCORE</div>
+      <h2 id="overTitle" data-text="full">Jar Full!</h2>
+      <div id="newBestBadge" class="new-best-badge" style="display:none;" data-text="record">NEW BEST SCORE</div>
       <div class="result-grid">
         <div class="result-box">
-          <div class="stat-label">Score</div>
+          <div class="stat-label" data-text="score">Score</div>
           <div id="finalScore" class="stat-value">0</div>
         </div>
         <div class="result-box">
-          <div class="stat-label">Best</div>
+          <div class="stat-label" data-text="best">Best</div>
           <div id="finalBest" class="stat-value">0</div>
         </div>
       </div>
       <p id="bestPebbleText">Biggest pebble: Pebble</p>
       <div class="btn-stack">
-        <button id="playAgainBtn" class="btn btn-primary" type="button">Play Again</button>
+        <button id="playAgainBtn" class="btn btn-primary" type="button" data-text="again">Play Again</button>
       </div>
     </div>
   </div>
@@ -744,6 +832,55 @@
   <h2 id="adTitle"></h2>
   <div id="countdown" role="timer"></div>
   <button id="adClose" class="btn" type="button" disabled></button>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <header>
+    <div class="brand-dot" aria-hidden="true"></div>
+    <h2 id="settingsTitle" data-text="settings"></h2>
+    <button id="settingsClose" class="icon-btn" type="button" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </header>
+  <div id="settingsBody">
+    <div id="languageLabel" data-text="language"></div>
+    <div id="languageOptions" role="radiogroup" aria-labelledby="languageLabel">
+      <label><input type="radio" name="language" value="auto">Auto</label>
+      <label lang="en"><input type="radio" name="language" value="en">English</label>
+      <label lang="pl"><input type="radio" name="language" value="pl">Polski</label>
+      <label lang="de"><input type="radio" name="language" value="de">Deutsch</label>
+    </div>
+    <label class="setting-row">
+      <span data-text="sound"></span>
+      <input id="soundToggle" type="checkbox" role="switch">
+    </label>
+    <div class="setting-row">
+      <label for="volume" data-text="volume"></label>
+      <input id="volume" type="range" min="0" max="100">
+      <output id="volumeValue" for="volume"></output>
+    </div>
+    <label class="setting-row">
+      <span><span data-text="vibration"></span><small id="vibrationNote"></small></span>
+      <input id="vibrationToggle" type="checkbox" role="switch">
+    </label>
+    <label class="setting-row">
+      <span data-text="largeText"></span>
+      <input id="largeTextToggle" type="checkbox" role="switch">
+    </label>
+    <div class="btn-stack">
+      <button id="settingsHelp" type="button" class="btn btn-secondary"></button>
+      <button id="resetProgress" type="button" class="btn" data-text="reset"></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="resetConfirm" class="modal" aria-labelledby="resetTitle" aria-describedby="resetInfo">
+  <h2 id="resetTitle" data-text="deleteAll"></h2>
+  <p id="resetInfo" data-text="keepSettings"></p>
+  <div class="btn-stack">
+    <button id="resetCancel" type="button" class="btn btn-secondary" data-text="cancel" autofocus></button>
+    <button id="resetYes" type="button" class="btn btn-danger" data-text="resetYes"></button>
+  </div>
 </dialog>
 
 <dialog id="howTo" aria-labelledby="howToTitle">
@@ -878,8 +1015,8 @@
     <rect x="6" y="3" width="12" height="18" rx="2.5"></rect>
     <line x1="11" y1="18" x2="13" y2="18"></line>
   </svg>
-  <h2>Portrait Mode Only</h2>
-  <p>Rotate your phone upright to play Pebble Jar.</p>
+  <h2 data-text="portrait">Portrait Mode Only</h2>
+  <p data-text="rotate">Rotate your phone upright to play Pebble Jar.</p>
 </div>
 
 <script>
@@ -989,22 +1126,51 @@
     } catch (_) {}
   }
 
+  const KEY_SETTINGS = 'pebblejar_settings';
+  const canVibrate = typeof navigator.vibrate === 'function';
+
+  function loadSettings() {
+    let saved;
+    try { saved = JSON.parse(loadStorage(KEY_SETTINGS, 'null')); } catch (_) {}
+    return {
+      language: ['en', 'pl', 'de'].includes(saved?.language) ? saved.language : 'auto',
+      sound: typeof saved?.sound === 'boolean' ? saved.sound : loadStorage(KEY_SOUND, '1') !== '0',
+      volume: Number.isInteger(saved?.volume) && saved.volume >= 0 && saved.volume <= 100 ? saved.volume : 100,
+      vibration: saved?.vibration === true,
+      largeText: saved?.largeText === true
+    };
+  }
+
+  const preferences = loadSettings();
+
+  function saveSettings() {
+    saveStorage(KEY_SETTINGS, JSON.stringify(preferences));
+  }
+
+  function vibrate(ms) {
+    if (!canVibrate || !preferences.vibration) return;
+    try { navigator.vibrate(ms); } catch (_) {}
+  }
+
   // Web Audio Synthesizer (zero external assets)
   const Sound = (() => {
     let ac = null;
-    let enabled = loadStorage(KEY_SOUND, '1') !== '0';
+    let master = null;
     let lastClink = 0;
 
     // Pleasant ascending pentatonic scale for merges
     const NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
 
     function ensure() {
-      if (!enabled) return null;
+      if (!preferences.sound) return null;
       try {
         if (!ac) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return null;
           ac = new AudioCtx();
+          master = ac.createGain();
+          master.connect(ac.destination);
+          updateVolume();
         }
         if (ac.state === 'suspended') ac.resume();
         return ac;
@@ -1017,14 +1183,19 @@
       ensure();
     }
 
+    function updateVolume() {
+      if (master) master.gain.value = preferences.sound ? preferences.volume / 100 : 0;
+    }
+
     function setEnabled(val) {
-      enabled = !!val;
-      saveStorage(KEY_SOUND, enabled ? '1' : '0');
-      if (enabled) ensure();
+      preferences.sound = !!val;
+      saveSettings();
+      if (preferences.sound) ensure();
+      updateVolume();
     }
 
     function isEnabled() {
-      return enabled;
+      return preferences.sound;
     }
 
     function playDrop() {
@@ -1041,7 +1212,7 @@
         gain.gain.linearRampToValueAtTime(0.11, t + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
         osc.connect(gain);
-        gain.connect(c.destination);
+        gain.connect(master);
         osc.start(t);
         osc.stop(t + 0.095);
       } catch (_) {}
@@ -1065,7 +1236,7 @@
         gain.gain.setValueAtTime(vol, t);
         gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.04);
         osc.connect(gain);
-        gain.connect(c.destination);
+        gain.connect(master);
         osc.start(t);
         osc.stop(t + 0.045);
       } catch (_) {}
@@ -1089,7 +1260,7 @@
         popGain.gain.linearRampToValueAtTime(0.16, t + 0.01);
         popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
         popOsc.connect(popGain);
-        popGain.connect(c.destination);
+        popGain.connect(master);
         popOsc.start(t);
         popOsc.stop(t + 0.08);
 
@@ -1102,7 +1273,7 @@
         bellGain.gain.linearRampToValueAtTime(0.12, t + 0.03);
         bellGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.28 + tier * 0.02);
         bellOsc.connect(bellGain);
-        bellGain.connect(c.destination);
+        bellGain.connect(master);
         bellOsc.start(t + 0.015);
         bellOsc.stop(t + 0.32 + tier * 0.02);
 
@@ -1116,7 +1287,7 @@
           fGain.gain.linearRampToValueAtTime(0.08, t + 0.065);
           fGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
           fifth.connect(fGain);
-          fGain.connect(c.destination);
+          fGain.connect(master);
           fifth.start(t + 0.045);
           fifth.stop(t + 0.38);
         }
@@ -1138,7 +1309,7 @@
           gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
           osc.connect(gain);
-          gain.connect(c.destination);
+          gain.connect(master);
           osc.start(t);
           osc.stop(t + 0.58);
         });
@@ -1158,7 +1329,7 @@
         gain.gain.linearRampToValueAtTime(0.055, t + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
         osc.connect(gain);
-        gain.connect(c.destination);
+        gain.connect(master);
         osc.start(t);
         osc.stop(t + 0.12);
       } catch (_) {}
@@ -1179,14 +1350,14 @@
           gain.gain.linearRampToValueAtTime(0.10, t + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
           osc.connect(gain);
-          gain.connect(c.destination);
+          gain.connect(master);
           osc.start(t);
           osc.stop(t + 0.32);
         });
       } catch (_) {}
     }
 
-    return { unlock, setEnabled, isEnabled, playDrop, playClink, playMerge, playCrystalNova, playWarn, playGameOver };
+    return { unlock, updateVolume, setEnabled, isEnabled, playDrop, playClink, playMerge, playCrystalNova, playWarn, playGameOver };
   })();
 
   // Game state
@@ -1280,14 +1451,16 @@
   }
 
   function updateHud() {
-    scoreEl.textContent = score.toLocaleString();
-    bestEl.textContent = bestScore.toLocaleString();
+    scoreEl.textContent = score.toLocaleString(lang);
+    bestEl.textContent = bestScore.toLocaleString(lang);
   }
 
   function updateSoundButton() {
     const on = Sound.isEnabled();
     soundBtn.classList.toggle('muted', !on);
-    soundBtn.setAttribute('aria-label', on ? 'Mute sound' : 'Unmute sound');
+    soundToggle.checked = on;
+    soundBtn.title = on ? words.mute : words.unmute;
+    soundBtn.setAttribute('aria-label', soundBtn.title);
     if (on) {
       soundIcon.innerHTML =
         '<path d="M11 5L6 9H3v6h3l5 4V5z"></path>' +
@@ -1338,10 +1511,11 @@
     confirmOverlay.classList.toggle('show', state === 'confirm');
     gameOverOverlay.classList.toggle('show', state === 'gameover');
     if (state === 'gameover') {
-      finalScoreEl.textContent = score.toLocaleString();
-      finalBestEl.textContent = bestScore.toLocaleString();
+      finalScoreEl.textContent = score.toLocaleString(lang);
+      finalBestEl.textContent = bestScore.toLocaleString(lang);
       newBestBadge.style.display = beatBestThisRun && score > 0 ? 'inline-block' : 'none';
-      bestPebbleText.textContent = 'Biggest pebble: ' + TIERS[maxTierReached].name;
+      const name = words.pebbles ? words.pebbles[maxTierReached] : TIERS[maxTierReached].name;
+      bestPebbleText.textContent = words.biggest + ' ' + name;
     }
   }
 
@@ -1384,6 +1558,7 @@
   }
 
   function endGame() {
+    vibrate(35);
     Sound.playGameOver();
     setState('gameover');
     playAgainBtn.focus();
@@ -1399,12 +1574,17 @@
     activePointerId = null;
     selected = key;
     setState('choice');
+    updateChoice();
+    choice.showModal();
+  }
+
+  function updateChoice() {
+    const key = selected;
     document.getElementById('choiceTitle').textContent = words[key][0];
     document.getElementById('choiceInfo').textContent = words[key][1];
     dismissChoice.textContent = key === 'revive' ? words.end : words.cancel;
     watchAd.hidden = key === 'revive' && used.ad >= USE_LIMIT;
     updatePrice();
-    choice.showModal();
   }
 
   function price() {
@@ -1484,6 +1664,7 @@
     choice.close();
     setState('playing');
     if (key === 'revive') {
+      vibrate(25);
       used[payment]++;
       popWhere(p => p.y < REVIVE_Y);
       dangerTimer = warnTickStage = 0;
@@ -1568,14 +1749,12 @@
       maxLife: isNova ? 0.52 : 0.30
     });
 
-    const label = isNova
-      ? 'CRYSTAL POP! +' + points
-      : (comboCount >= 2 ? '+' + points + '  x' + comboCount : '+' + points);
+    const label = '+' + points + (!isNova && comboCount >= 2 ? '  x' + comboCount : '');
 
     popups.push({
       x: Math.max(JAR_LEFT + 46, Math.min(JAR_RIGHT - 46, x)),
       y: Math.max(JAR_TOP + 22, y - t.r * 0.4),
-      text: label,
+      text: label, isNova,
       color: isNova ? '#6c49e0' : (comboCount >= 2 ? '#e06614' : '#2c3e50'),
       life: 0,
       maxLife: isNova ? 1.15 : 0.78,
@@ -1749,6 +1928,7 @@
           const pts = 5000 + comboBonus;
           addScore(pts);
           spawnMergeEffect(mx, my, a.tier, pts, true);
+          vibrate(40);
           Sound.playCrystalNova();
         } else {
           const newTier = a.tier + 1;
@@ -1788,6 +1968,7 @@
           const pts = TIERS[newTier].score + comboBonus;
           addScore(pts);
           spawnMergeEffect(clampedX, clampedY, newTier, pts, false);
+          vibrate(newTier >= 6 ? 25 : 12);
           Sound.playMerge(newTier, comboCount);
         }
       }
@@ -2194,6 +2375,7 @@
   function render() {
     ctx.setTransform(canvasScale * dpr, 0, 0, canvasScale * dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    const textScale = preferences.largeText ? 1.25 : 1;
     if (shakeTime > 0) ctx.translate(5 * shakeTime * Math.sin(shakeTime * 10 * Math.PI), 0);
 
     // Subtle shadow underneath the jar
@@ -2356,7 +2538,7 @@
         const slide = Math.sin(elapsedTime * 4) * 3;
         ctx.save();
         ctx.fillStyle = 'rgba(108, 127, 147, 0.65)';
-        ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.font = '700 ' + 13 * textScale + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('‹', hx - hr - 15 - slide, DROP_Y);
@@ -2372,10 +2554,13 @@
       const rem = Math.max(0, DANGER_LIMIT - dangerTimer);
       const pct = Math.min(1, dangerTimer / DANGER_LIMIT);
       ctx.save();
-      const pillW = 104;
-      const pillH = 24;
+      const time = rem.toFixed(1).replace('.', lang === 'en' ? '.' : ',');
+      const warning = words.overflow + ' ' + time + ' s';
+      ctx.font = '800 ' + 12 * textScale + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      const pillW = Math.max(104, ctx.measureText(warning).width + 20);
+      const pillH = 24 * textScale;
       const px = W * 0.5 - pillW * 0.5;
-      const py = DANGER_Y - 30;
+      const py = DANGER_Y - pillH - 6;
       roundedRectPath(ctx, px, py, pillW, pillH, 12, 12, 12, 12);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.fill();
@@ -2392,10 +2577,9 @@
       ctx.restore();
 
       ctx.fillStyle = '#c9374a';
-      ctx.font = '800 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('OVERFLOW ' + rem.toFixed(1) + 's', W * 0.5, py + pillH * 0.5 + 0.5);
+      ctx.fillText(warning, W * 0.5, py + pillH * 0.5 + 0.5);
       ctx.restore();
     }
 
@@ -2406,14 +2590,17 @@
       const alpha = prog < 0.7 ? 1 : 1 - (prog - 0.7) / 0.3;
       ctx.save();
       ctx.globalAlpha = Math.max(0, alpha);
-      ctx.font = (pp.big ? '800 17px' : '800 14px') + ' -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.font = '800 ' + (pp.big ? 17 : 14) * textScale + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = 3.5;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.strokeText(pp.text, pp.x, pp.y);
+      const label = pp.isNova ? words.nova + ' ' + pp.text : pp.text;
+      const margin = ctx.measureText(label).width / 2 + 5;
+      const x = Math.max(margin, Math.min(W - margin, pp.x));
+      ctx.strokeText(label, x, pp.y);
       ctx.fillStyle = pp.color;
-      ctx.fillText(pp.text, pp.x, pp.y);
+      ctx.fillText(label, x, pp.y);
       ctx.restore();
     }
   }
@@ -2515,7 +2702,16 @@
   const howTo = document.getElementById('howTo');
   const howToBtn = document.getElementById('howToBtn');
   const howToClose = document.getElementById('howToClose');
-  const helpLanguage = navigator.language.toLowerCase().slice(0, 2);
+  const settings = document.getElementById('settings');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsClose = document.getElementById('settingsClose');
+  const settingsHelp = document.getElementById('settingsHelp');
+  const resetConfirm = document.getElementById('resetConfirm');
+  const volume = document.getElementById('volume');
+  const soundToggle = document.getElementById('soundToggle');
+  const largeTextToggle = document.getElementById('largeTextToggle');
+  const vibrationToggle = document.getElementById('vibrationToggle');
+  const wallet = document.getElementById('wallet');
   const helpCopy = {
     en: {
       title: 'HOW TO PLAY', close: 'Close',
@@ -2548,10 +2744,22 @@
       ]
     }
   };
-  const lang = helpLanguage === 'pl' || helpLanguage === 'de' ? helpLanguage : 'en';
-  const copy = helpCopy[lang];
-  const words = {
+  const translations = {
     en: {
+      game: 'PEBBLE JAR', stats: 'Game stats', score: 'Score', best: 'Best', next: 'Next',
+      preview: 'Next pebble preview', jar: 'Glass jar', order: 'Pebble size order',
+      mute: 'Mute sound', unmute: 'Unmute sound', pause: 'Pause game', restart: 'Restart game',
+      paused: 'Paused', pauseInfo: 'Take a breather. Your pebbles will wait right here.',
+      resume: 'Resume', restartJar: 'Restart Jar', fresh: 'Start Fresh?',
+      restartInfo: 'This will empty the jar and reset your current score.',
+      yesRestart: 'Yes, Restart', keepPlaying: 'Keep Playing',
+      full: 'Jar Full!', record: 'NEW BEST SCORE', biggest: 'Biggest pebble:', again: 'Play Again',
+      overflow: 'OVERFLOW', nova: 'CRYSTAL POP!',
+      portrait: 'Portrait Mode Only', rotate: 'Rotate your phone upright to play Pebble Jar.',
+      settings: 'Settings', language: 'Language', sound: 'Sound', volume: 'Volume',
+      vibration: 'Vibration', unsupported: 'Not supported on this device', largeText: 'Large text',
+      reset: 'Reset progress', deleteAll: 'Delete all progress?', keepSettings: 'Your settings stay.',
+      resetYes: 'Yes, reset',
       tip: 'Earn coins by merging pebbles. Spend them on revives or helpers.',
       wallet: 'Coins', left: n => 'Uses left: ' + n,
       revive: ['Save the jar?', 'Clear the upper part of the jar and keep playing.'],
@@ -2563,6 +2771,23 @@
       end: 'End game', cancel: 'Cancel'
     },
     pl: {
+      game: 'PEBBLE JAR', stats: 'Wyniki', score: 'Wynik', best: 'Rekord', next: 'Następny',
+      preview: 'Następny kamyk', jar: 'Słoik na kamyki', order: 'Rozmiary kamyków',
+      mute: 'Wyłącz dźwięk', unmute: 'Włącz dźwięk', pause: 'Wstrzymaj grę', restart: 'Zacznij od nowa',
+      paused: 'Pauza', pauseInfo: 'Odpocznij chwilę. Kamyki poczekają.',
+      resume: 'Graj dalej', restartJar: 'Zacznij od nowa', fresh: 'Zagrać od nowa?',
+      restartInfo: 'Słoik będzie pusty, a wynik wróci do zera.',
+      yesRestart: 'Tak, od nowa', keepPlaying: 'Graj dalej',
+      full: 'Słoik pełny!', record: 'NOWY REKORD', biggest: 'Największy kamyk:', again: 'Zagraj jeszcze raz',
+      pebbles: ['Szary kamyk', 'Rzeczny błękit', 'Miętowy kamyk', 'Słoneczny cytryn',
+        'Brzoskwiniowy koral', 'Kwarc różowy', 'Ametyst', 'Morski jadeit',
+        'Bursztynowe słońce', 'Rubinowy granat', 'Gwiezdny kryształ'],
+      overflow: 'ZA WYSOKO!', nova: 'BŁYSK!',
+      portrait: 'Graj w pionie', rotate: 'Obróć telefon do pionu, żeby zagrać.',
+      settings: 'Ustawienia', language: 'Język', sound: 'Dźwięk', volume: 'Głośność',
+      vibration: 'Wibracje', unsupported: 'To urządzenie nie obsługuje wibracji', largeText: 'Duży tekst',
+      reset: 'Usuń postępy', deleteAll: 'Usunąć wszystkie postępy?', keepSettings: 'Ustawienia zostaną bez zmian.',
+      resetYes: 'Tak, usuń',
       tip: 'Łącz kamyki, a dostaniesz monety. Za monety uratujesz słoik albo kupisz ułatwienia.',
       wallet: 'Monety', left: n => n ? 'jeszcze ' + n + (n === 1 ? ' raz' : ' razy') : 'wykorzystane',
       revive: ['Chcesz uratować słoik?', 'Kamyki z\u00a0górnej części słoika znikną i\u00a0grasz dalej.'],
@@ -2575,6 +2800,22 @@
       end: 'Zakończ grę', cancel: 'Anuluj'
     },
     de: {
+      game: 'PEBBLE JAR', stats: 'Spielstand', score: 'Punkte', best: 'Rekord', next: 'Nächster',
+      preview: 'Nächster Stein', jar: 'Glas für die Steine', order: 'Steine nach Größe',
+      mute: 'Ton aus', unmute: 'Ton an', pause: 'Spiel pausieren', restart: 'Neu starten',
+      paused: 'Pause', pauseInfo: 'Atme kurz durch. Deine Steine warten auf dich.',
+      resume: 'Weiterspielen', restartJar: 'Neu starten', fresh: 'Neu anfangen?',
+      restartInfo: 'Dein Glas wird geleert und du fängst wieder bei null Punkten an.',
+      yesRestart: 'Ja, neu starten', keepPlaying: 'Weiterspielen',
+      full: 'Glas voll!', record: 'NEUER REKORD', biggest: 'Größter Stein:', again: 'Nochmal spielen',
+      pebbles: ['Grauer Kiesel', 'Flussblau', 'Minzstein', 'Sonnencitrin', 'Pfirsichkoralle',
+        'Rosenquarz', 'Amethyst', 'Meeresjade', 'Bernsteinsonne', 'Rubingranat', 'Sternkristall'],
+      overflow: 'ZU HOCH!', nova: 'KRISTALLBLITZ!',
+      portrait: 'Nur im Hochformat', rotate: 'Dreh dein Handy zum Spielen ins Hochformat.',
+      settings: 'Einstellungen', language: 'Sprache', sound: 'Ton', volume: 'Lautstärke',
+      vibration: 'Vibration', unsupported: 'Auf diesem Gerät nicht verfügbar', largeText: 'Große Schrift',
+      reset: 'Fortschritt löschen', deleteAll: 'Gesamten Fortschritt löschen?',
+      keepSettings: 'Deine Einstellungen bleiben erhalten.', resetYes: 'Ja, löschen',
       tip: 'Verbinde Steine und sammle Münzen. Damit kannst du weiterspielen oder Helfer nutzen.',
       wallet: 'Münzen', left: n => n ? 'noch ' + n + '-mal' : 'aufgebraucht',
       revive: ['Glas retten?', 'Die Steine oben im Glas verschwinden und du spielst weiter.'],
@@ -2586,56 +2827,157 @@
       watch: 'Werbung ansehen', ad: 'Werbung',
       end: 'Spiel beenden', cancel: 'Abbrechen'
     }
-  }[lang];
-  const wallet = document.getElementById('wallet');
-  wallet.lang = choice.lang = ad.lang = helpers.lang = lang;
-  wallet.setAttribute('aria-label', words.wallet);
-  coinVal.textContent = coins;
-  document.getElementById('howToTip').textContent = words.tip;
-  document.getElementById('adTitle').textContent = words.ad;
-  adClose.textContent = copy.close;
-  watchAd.textContent = words.watch;
+  };
+  let lang, words;
+
+  function applyLanguage() {
+    const phone = navigator.language.toLowerCase().slice(0, 2);
+    const auto = phone === 'pl' || phone === 'de' ? phone : 'en';
+    lang = preferences.language === 'auto' ? auto : preferences.language;
+    words = translations[lang];
+    const copy = helpCopy[lang];
+    document.documentElement.lang = lang;
+    document.title = 'Pebble Jar';
+    document.querySelectorAll('[data-text]').forEach(el => {
+      el.textContent = words[el.dataset.text];
+    });
+    for (const [button, title] of [
+      [howToBtn, copy.title], [settingsBtn, words.settings],
+      [pauseBtn, words.pause], [restartBtn, words.restart]
+    ]) {
+      button.title = title;
+      button.setAttribute('aria-label', title);
+    }
+    document.querySelector('.stats-bar').setAttribute('aria-label', words.stats);
+    document.querySelector('.legend-bar').setAttribute('aria-label', words.order);
+    nextCanvas.setAttribute('aria-label', words.preview);
+    canvas.setAttribute('aria-label', words.jar);
+    wallet.lang = choice.lang = ad.lang = helpers.lang = lang;
+    wallet.setAttribute('aria-label', words.wallet);
+    coinVal.textContent = coins;
+    document.getElementById('adTitle').textContent = words.ad;
+    adClose.textContent = copy.close;
+    watchAd.textContent = words.watch;
+    for (const button of helperButtons) {
+      button.querySelector('span').textContent = words[button.dataset.helper][0];
+    }
+    howTo.lang = howToBtn.lang = lang;
+    howToClose.setAttribute('aria-label', copy.close);
+    settingsClose.setAttribute('aria-label', copy.close);
+    document.getElementById('vibrationNote').textContent = canVibrate ? '' : words.unsupported;
+    document.getElementById('howToTip').textContent = words.tip;
+    document.getElementById('howToTitle').textContent = settingsHelp.textContent = copy.title;
+    howTo.querySelectorAll('li span').forEach((caption, i) => {
+      caption.innerHTML = copy.steps[i];
+    });
+    updateSoundButton();
+    updateHud();
+    if (used) updateHelpers();
+    if (selected) updateChoice();
+    if (state === 'gameover') setState(state);
+    resize();
+  }
+
   for (const button of helperButtons) {
-    const key = button.dataset.helper;
-    button.querySelector('span').textContent = words[key][0];
     button.addEventListener('click', () => {
-      if (state === 'playing' && !button.disabled) openChoice(key);
+      if (state === 'playing' && !button.disabled) openChoice(button.dataset.helper);
     });
   }
-  howTo.lang = howToBtn.lang = lang;
-  howToBtn.title = copy.title;
-  howToBtn.setAttribute('aria-label', copy.title);
-  howToClose.setAttribute('aria-label', copy.close);
-  document.getElementById('howToTitle').textContent = copy.title;
-  howTo.querySelectorAll('li span').forEach((caption, i) => {
-    caption.innerHTML = copy.steps[i];
-  });
 
-  howToBtn.addEventListener('click', () => {
-    // Opens in every state; the loop below only runs physics while playing and help is closed.
-    // Cancel an aim held by a second finger so releasing it cannot drop a pebble.
+  // Native modal dialogs keep the jar inert, including while help or reset
+  // is stacked above settings. Discard any aim held by a second finger.
+  function openPanel(panel) {
     isDragging = false;
     activePointerId = null;
-    howTo.showModal();
+    panel.showModal();
+  }
+
+  function showHelp() {
+    openPanel(howTo);
     howTo.querySelector('ol').scrollTop = 0;
+  }
+
+  howToBtn.addEventListener('click', showHelp);
+  settingsHelp.addEventListener('click', showHelp);
+  settingsBtn.addEventListener('click', () => {
+    openPanel(settings);
+    document.getElementById('settingsBody').scrollTop = 0;
   });
   howToClose.addEventListener('click', () => howTo.close());
-  howTo.addEventListener('click', (e) => {
-    // A native dialog receives clicks on its backdrop as well as its own padding.
-    if (e.target !== howTo) return;
-    const r = howTo.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-      howTo.close();
-    }
+  settingsClose.addEventListener('click', () => settings.close());
+  for (const panel of [howTo, settings, resetConfirm]) {
+    panel.addEventListener('click', e => {
+      if (e.target !== panel) return;
+      const r = panel.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        panel.close();
+      }
+    });
+  }
+
+  document.querySelectorAll('input[name="language"]').forEach(option => {
+    option.checked = option.value === preferences.language;
+    option.addEventListener('change', () => {
+      preferences.language = option.value;
+      saveSettings();
+      applyLanguage();
+    });
+  });
+  window.addEventListener('languagechange', () => {
+    if (preferences.language === 'auto') applyLanguage();
   });
 
-  // UI buttons
-  soundBtn.addEventListener('click', () => {
+  function toggleSound() {
     Sound.setEnabled(!Sound.isEnabled());
     updateSoundButton();
     if (Sound.isEnabled()) Sound.playDrop();
+  }
+  soundBtn.addEventListener('click', toggleSound);
+  soundToggle.addEventListener('change', toggleSound);
+
+  function showVolume() {
+    document.getElementById('volumeValue').value = volume.value + '%';
+  }
+  volume.value = preferences.volume;
+  showVolume();
+  volume.addEventListener('input', () => {
+    preferences.volume = volume.valueAsNumber;
+    showVolume();
+    Sound.updateVolume();
+    saveSettings();
   });
 
+  vibrationToggle.disabled = !canVibrate;
+  vibrationToggle.checked = canVibrate && preferences.vibration;
+  vibrationToggle.addEventListener('change', () => {
+    preferences.vibration = vibrationToggle.checked;
+    saveSettings();
+    vibrate(12);
+  });
+
+  largeTextToggle.checked = preferences.largeText;
+  document.documentElement.classList.toggle('large-text', preferences.largeText);
+  largeTextToggle.addEventListener('change', () => {
+    preferences.largeText = largeTextToggle.checked;
+    document.documentElement.classList.toggle('large-text', preferences.largeText);
+    saveSettings();
+    resize();
+  });
+
+  document.getElementById('resetProgress').addEventListener('click', () => openPanel(resetConfirm));
+  document.getElementById('resetCancel').addEventListener('click', () => resetConfirm.close());
+  document.getElementById('resetYes').addEventListener('click', () => {
+    for (const key of [KEY_BEST, KEY_COINS]) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+    bestScore = coins = 0;
+    coinVal.textContent = coins;
+    resetGame();
+    resetConfirm.close();
+    settings.close();
+  });
+
+  // UI buttons
   pauseBtn.addEventListener('click', () => {
     Sound.unlock();
     if (state === 'playing') setState('paused');
@@ -2697,7 +3039,7 @@
     lastFrameTime = now;
     if (dt > 0.05) dt = 0.05;
 
-    if (state === 'playing' && !howTo.open) {
+    if (state === 'playing' && !howTo.open && !settings.open) {
       accumulator += dt;
       while (accumulator >= FIXED_DT) {
         stepPhysics(FIXED_DT);
@@ -2718,7 +3060,7 @@
   // Read-only snapshots use the player's one-based tier numbers.
   window.__pj = {
     forceLose() {
-      if (state === 'playing' && !howTo.open) offerRevive();
+      if (state === 'playing' && !howTo.open && !settings.open) offerRevive();
     },
     addCoins(n) {
       if (Number.isSafeInteger(n) && n > 0 && Number.isSafeInteger(coins + n)) changeCoins(n);
@@ -2733,9 +3075,8 @@
   };
 
   // Boot
-  updateSoundButton();
+  applyLanguage();
   resetGame();
-  resize();
   requestAnimationFrame(loop);
 })();
 </script>
