@@ -16,20 +16,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #app{max-width:430px;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 14px;gap:8px}
 .screen{display:none;flex:1;flex-direction:column;min-height:0}
 .screen.on{display:flex}
-.btn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:700;font-size:0.9375rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .btn:active{transform:translateY(1px)}
 .btn.pri{background:var(--accent);color:#1a1400}
 .btn.on{outline:2px solid var(--accent);color:var(--accent)}
 .btn:disabled{opacity:.38;pointer-events:none}
 #title{align-items:center;justify-content:center;text-align:center;gap:18px;padding:12px}
-#logo{font-size:64px;font-weight:900;letter-spacing:4px;line-height:1;color:var(--ink);text-shadow:0 6px 0 #0c0e14}
+#logo{font-size:64px;font-weight:900;letter-spacing:4px;line-height:1;color:var(--ink);text-shadow:0 6px 0 #0c0e14;padding-block:12px;margin-block:-12px}
 #logo span{color:var(--accent)}
-.sub{color:var(--muted);font-size:15px;max-width:290px;line-height:1.4}
+.sub{color:var(--muted);font-size:0.9375rem;max-width:290px;line-height:1.4}
 .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .mid{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
-.lvl{font-weight:800;font-size:16px;white-space:nowrap}
-.hint{color:var(--muted);font-size:12px;text-align:center;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.stats{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;padding:6px 12px;font-size:14px;font-weight:700}
+.lvl{font-weight:800;font-size:1rem;text-align:center}
+.hint{color:var(--muted);font-size:0.75rem;text-align:center;min-height:16px;max-width:100%}
+.stats{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;background:var(--panel);border-radius:12px;padding:6px 9px;font-size:0.875rem;font-weight:700}
 .stats span b{color:var(--accent)}
 #boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none}
 canvas{display:block;border-radius:14px;touch-action:none}
@@ -37,37 +37,69 @@ canvas{display:block;border-radius:14px;touch-action:none}
 @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
 .bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .dir{display:flex;gap:6px;flex:1}
-.dir .btn{flex:1;font-size:14px}
+.dir .btn{flex:1;font-size:0.875rem;padding:0 4px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:auto;padding:4px 0;flex:1;align-content:start}
-.lv{min-height:60px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative}
+.lv{min-height:60px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:800;font-size:1.125rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative}
 .lv.done{background:#22303c;outline:1px solid #06d6a055}
-.lv .st{font-size:11px;color:var(--accent);letter-spacing:1px}
+.lv .st{font-size:0.6875rem;color:var(--accent);letter-spacing:1px}
 .lv.lock{opacity:.4}
 .overlay{position:fixed;inset:0;background:rgba(10,12,18,.76);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
 .overlay.on{display:flex}
 .card{width:100%;max-width:340px;background:var(--panel);border-radius:18px;padding:20px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
-.bigStars{font-size:34px;color:var(--accent);letter-spacing:6px}
-.msg{color:var(--muted);font-size:14px;line-height:1.35}
+.bigStars{font-size:2.125rem;color:var(--accent);letter-spacing:6px}
+.msg{color:var(--muted);font-size:0.875rem;line-height:1.35}
 .row{display:flex;gap:8px;justify-content:center}
 .row .btn{flex:1}
-#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#0d1018;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;z-index:30;border:1px solid #30384e}
+#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#0d1018;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:0.8125rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;z-index:30;border:1px solid #30384e}
 #toast.on{opacity:1}
-.miniIcon{font-size:18px;line-height:1}
-#titleHelp{width:100%;max-width:290px;color:var(--accent);border:1px solid #ffb70380;letter-spacing:.6px}
-#gameHelp{color:var(--accent);font-size:20px}
-#titleHelp span:first-child{border:2px solid;border-radius:50%;width:23px;line-height:19px;font-size:16px}
-#gHint{white-space:normal}
-#howto{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:14px;border:0;background:transparent;color:var(--ink);overflow:hidden}
-#howto[open]{display:flex;align-items:center;justify-content:center}
-#howto::backdrop{background:rgba(10,12,18,.84)}
-.helpCard{width:100%;max-width:368px;max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid #384158;border-radius:18px;box-shadow:0 16px 40px #0008;overflow:hidden}
-.helpCard header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid #384158}
-#helpTitle{font-size:20px;letter-spacing:.7px;font-weight:900;margin:0;color:var(--accent)}
-#closeHelp{background:#30384e;font-size:26px}
+.miniIcon{font-size:1.125rem;line-height:1}
+#titleHelp{padding:0 4px;color:var(--accent);border:1px solid #ffb70380}
+#gameHelp{color:var(--accent);font-size:1.25rem}
+#titleHelp span:first-child{border:2px solid;border-radius:50%;width:23px;line-height:19px;font-size:1rem;flex-shrink:0}
+html.large{font-size:125%}
+.titleTools{width:100%;max-width:290px}
+.row .gear,.gear{flex:0 0 48px;min-height:46px;color:var(--accent);border:1px solid #ffb70380;padding:0}
+.gear svg{width:26px;height:26px}
+#game .top{display:grid;grid-template-columns:44px 44px 1fr 44px 44px;gap:6px 4px;margin-bottom:8px}
+#game .mid{display:contents}
+#game .top button{height:44px;padding:0;min-height:44px}
+#gameHelp{grid-column:2;grid-row:1}
+#gTitle{line-height:1.35;overflow-wrap:anywhere}
+#gHint{grid-row:2;grid-column:1/-1;color:#afb9ce;line-height:1.35}
+.stats>span{white-space:nowrap}
+.row .btn:not(.gear){padding-inline:6px}
+.card .btn,.settingsBody .btn{background:#30384e}
+.card .pri{background:var(--accent)}
+#yesReset,#resetProgress{color:#ffabbc}
+.settingsBody{overflow:auto;overscroll-behavior:contain;padding:12px 14px 14px;font-weight:650;font-size:.9375rem}
+.segments{display:grid;grid-template-columns:auto auto auto auto;background:var(--bg);border-radius:12px;padding:3px;margin:6px 0}
+.segments button{background:transparent;color:var(--ink);font:inherit;font-size:.8125rem;border:0;border-radius:9px;min-height:44px;cursor:pointer;padding:0 3px}
+.segments [aria-pressed=true]{color:#1a1400;background:var(--accent)}
+.setting{display:flex;align-items:center;text-align:left;justify-content:space-between;width:100%;min-height:50px;gap:10px;font:inherit;color:inherit;border:0;border-bottom:1px solid #384158;padding:3px 0;background:none;cursor:pointer}
+.setting[role=switch]::after{content:"";flex:none;width:44px;height:26px;border-radius:20px;background:radial-gradient(circle at 13px center,var(--ink) 9px,transparent 10px),#505b74}
+.setting[aria-checked=true]::after{background:radial-gradient(circle at 31px center,#241b00 9px,transparent 10px),var(--accent)}
+.setting:disabled{color:#a0abc1;cursor:default}
+.setting:disabled::after{opacity:.42}
+#unsupported:not([hidden]){display:block;font-weight:400;font-size:.8125rem;line-height:1.3}
+#volume{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+#volumeValue{min-width:3em;font-variant-numeric:tabular-nums;color:var(--accent);text-align:right}
+.settingsBody .btn{width:100%;margin-top:10px}
+#settingsHelp{color:var(--accent)}
+#resetProgress{background:var(--bg)}
+#helpSteps li>span{overflow-wrap:anywhere}
+.large #helpSteps li{grid-template-columns:72px 16px 1fr;gap:6px}
+.large #helpSteps svg{width:72px}
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:14px;border:0;background:transparent;color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;align-items:center;justify-content:center}
+dialog::backdrop{background:rgba(10,12,18,.84)}
+:is(.helpCard,.settingsCard){width:100%;max-width:368px;max-height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid #384158;border-radius:18px;box-shadow:0 16px 40px #0008;overflow:hidden}
+:is(.helpCard,.settingsCard) header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid #384158}
+dialog h2{font-size:1.25rem;letter-spacing:.7px;font-weight:900;margin:0;color:var(--accent)}
+#closeHelp,#closeSettings{background:#30384e;font-size:1.625rem}
 #helpSteps{margin:0;padding:0 12px;list-style:none;overflow:auto;overscroll-behavior:contain;counter-reset:step}
-#helpSteps li{display:grid;grid-template-columns:88px 20px 1fr;align-items:center;gap:8px;padding:12px 0;font-size:14px;line-height:1.35;font-weight:500;counter-increment:step}
+#helpSteps li{display:grid;grid-template-columns:88px 20px 1fr;align-items:center;gap:8px;padding:12px 0;font-size:0.875rem;line-height:1.35;font-weight:500;counter-increment:step}
 #helpSteps li+li{border-top:1px solid #30384e}
-#helpSteps li::before{content:counter(step);grid-column:2;grid-row:1;color:var(--accent);font-size:17px;font-weight:900;text-align:center}
+#helpSteps li::before{content:counter(step);grid-column:2;grid-row:1;color:var(--accent);font-size:1.0625rem;font-weight:900;text-align:center}
 #helpSteps svg{grid-column:1;grid-row:1;width:88px;height:64px;background:#151a26;border-radius:10px;fill:var(--tile);stroke-linecap:round;stroke-linejoin:round}
 #helpSteps .arrow{fill:none;stroke:var(--accent);stroke-width:2.6}
 @media(max-height:680px){
@@ -84,7 +116,18 @@ canvas{display:block;border-radius:14px;touch-action:none}
       <button class="btn pri" id="playBtn">Play</button>
       <button class="btn" id="levelsBtn">Levels</button>
     </div>
-    <button class="btn" id="titleHelp" aria-haspopup="dialog" aria-controls="howto"><span>?</span> <span id="helpLabel"></span></button>
+    <div class="row titleTools">
+      <button class="btn" id="titleHelp" aria-haspopup="dialog" aria-controls="howto"><span>?</span> <span id="helpLabel"></span></button>
+      <button class="btn gear" id="titleSettings" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g id="cog" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8" stroke-width="2.6"/>
+            <circle cx="12" cy="12" r="9.5" pathLength="48" stroke-dasharray="3 3" stroke-dashoffset="1.5" stroke-width="4"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </g>
+        </svg>
+      </button>
+    </div>
     <div class="row" style="width:100%;max-width:290px">
       <button class="btn" id="titleMute">Sound: On</button>
     </div>
@@ -96,7 +139,7 @@ canvas{display:block;border-radius:14px;touch-action:none}
       <div class="lvl">Select Level</div>
       <button class="btn" id="selMute" aria-label="Mute">🔊</button>
     </div>
-    <div class="stats"><span>Cleared: <b id="clearedCount">0/24</b></span><span>Stars: <b id="totalStars">0/72</b></span></div>
+    <div class="stats"><span><span id="clearedLabel">Cleared</span>: <b id="clearedCount">0/24</b></span><span><span id="starsLabel">Stars</span>: <b id="totalStars">0/72</b></span></div>
     <div class="grid" id="lvlGrid"></div>
   </section>
 
@@ -109,10 +152,13 @@ canvas{display:block;border-radius:14px;touch-action:none}
       </div>
       <button class="btn" id="gameHelp" aria-haspopup="dialog" aria-controls="howto">?</button>
       <button class="btn" id="gMute" aria-label="Mute">🔊</button>
+      <button class="btn gear" id="gameSettings" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cog"/></svg>
+      </button>
     </div>
     <div class="stats">
-      <span>Moves: <b id="gMoves">0</b>/<span id="gBudget">6</span></span>
-      <span>Par: <b id="gPar">2</b></span>
+      <span><span id="movesLabel">Moves</span>: <b id="gMoves">0</b>/<span id="gBudget">6</span></span>
+      <span><span id="parLabel">Par</span>: <b id="gPar">2</b></span>
       <span id="gStars">★★★</span>
     </div>
     <div id="boardWrap"><canvas id="cv"></canvas></div>
@@ -151,6 +197,46 @@ canvas{display:block;border-radius:14px;touch-action:none}
 </div>
 
 <div id="toast"></div>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="settingsCard">
+    <header>
+      <h2 id="settingsTitle"></h2>
+      <button class="btn" id="closeSettings" autofocus>×</button>
+    </header>
+    <div class="settingsBody">
+      <div id="languageLabel"></div>
+      <div class="segments" role="group" aria-labelledby="languageLabel">
+        <button data-lang="auto" id="autoLabel">Auto</button>
+        <button data-lang="en" lang="en">English</button>
+        <button data-lang="pl" lang="pl">Polski</button>
+        <button data-lang="de" lang="de">Deutsch</button>
+      </div>
+      <button class="setting" role="switch" id="soundSwitch"><span id="soundLabel"></span></button>
+      <div class="setting volume">
+        <label for="volume" id="volumeLabel"></label>
+        <input type="range" min="0" max="100" id="volume">
+        <output for="volume" id="volumeValue"></output>
+      </div>
+      <button class="setting" role="switch" id="vibrationSwitch">
+        <span><span id="vibrationLabel"></span><small id="unsupported" hidden></small></span>
+      </button>
+      <button class="setting" role="switch" id="largeSwitch"><span id="largeLabel"></span></button>
+      <button class="btn" id="settingsHelp" aria-haspopup="dialog" aria-controls="howto"></button>
+      <button class="btn" id="resetProgress" aria-haspopup="dialog" aria-controls="confirmReset"></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="confirmReset" aria-labelledby="resetQuestion" aria-describedby="resetNote">
+  <div class="card">
+    <div class="lvl" id="resetQuestion"></div>
+    <div class="msg" id="resetNote"></div>
+    <div class="row">
+      <button class="btn" id="cancelReset" autofocus></button>
+      <button class="btn" id="yesReset"></button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="howto" aria-labelledby="helpTitle">
   <div class="helpCard">
@@ -270,11 +356,20 @@ const PIECES = [
 
 // Audio (Web Audio only)
 let actx = null;
+let master = null;
 let muted = false;
+function syncGain(){
+  if (master) master.gain.value = muted ? 0 : save.volume / 100;
+}
 function initAudio(){
   if (!actx) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) actx = new AC();
+    if (AC) {
+      actx = new AC();
+      master = actx.createGain();
+      master.connect(actx.destination);
+      syncGain();
+    }
   }
   if (actx && actx.state === 'suspended') actx.resume().catch(()=>{});
 }
@@ -288,7 +383,7 @@ function tone(freq, dur, type='triangle', vol=0.09, slide=0){
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(actx.destination);
+  o.connect(g); g.connect(master);
   o.start(t); o.stop(t + dur + 0.01);
 }
 const sfx = {
@@ -300,15 +395,30 @@ const sfx = {
 };
 
 // Save / load
-let save = {stars:{}, best:{}, muted:false};
+const save = {stars:{}, best:{}, muted:false, language:'auto', volume:100, vibration:false, largeText:false};
 try {
-  const raw = localStorage.getItem(STORE_KEY);
-  if (raw) save = Object.assign(save, JSON.parse(raw));
-  muted = !!save.muted;
+  const raw = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+  for (const key of ['muted','vibration','largeText']) save[key] = raw[key] === true;
+  muted = save.muted;
+  if (['auto','en','pl','de'].includes(raw.language)) save.language = raw.language;
+  if (Number.isInteger(raw.volume) && raw.volume >= 0 && raw.volume <= 100) save.volume = raw.volume;
+  for (const key of ['stars','best']){
+    for (const [level, value] of Object.entries(raw[key] || {})){
+      if (/^\d+$/.test(level) && Number.isSafeInteger(value) && value > 0 && (key !== 'stars' || value <= 3)){
+        save[key][level] = value;
+      }
+    }
+  }
 } catch(_){}
 function persist(){
   save.muted = muted;
   try { localStorage.setItem(STORE_KEY, JSON.stringify(save)); } catch(_){}
+}
+const canVibrate = typeof navigator.vibrate === 'function';
+function pulse(ms){
+  if (canVibrate && save.vibration){
+    try { navigator.vibrate(ms); } catch(_){}
+  }
 }
 
 // Geometry helpers for hinged strips
@@ -656,11 +766,119 @@ const RAW_LEVELS = [
 
 const LEVELS = RAW_LEVELS.map(makeLevel);
 
+// Keep translated copy separate from the level generator and its inputs.
+const levelText = {
+  pl: [
+    ['Pierwszy ruch','Dotknij złotego zawiasu, żeby obrócić pasek o 90°.'],
+    ['W drugą stronę','Zmień kierunek albo dotknij zawiasu znowu.'],
+    ['Długi zasięg','Zacznij od środkowego zawiasu.'],
+    ['W rogu','Pasek nie może wyjść poza planszę.'],
+    ['Pod murem','Szare bloki zatrzymują pasek.'],
+    ['Naokoło','Obróć pasek naokoło, dłuższą drogą.'],
+    ['Dwa mury','Przełóż pasek przez wąską lukę.'],
+    ['Podwiń ogon','Najpierw obróć końcówkę, potem resztę.'],
+    ['Dziura','Dziury zatrzymują pasek jak szare bloki.'],
+    ['Nad przepaścią','Obróć pasek tak, żeby ominąć dziurę.'],
+    ['Most','Prowadź pasek tylko nad pełnymi polami.'],
+    ['Haczyk','Uważaj na cały łuk, jaki zatacza końcówka.'],
+    ['W duecie','Ustaw obie figurki na ich obrysach.'],
+    ['Dwa łokcie','Zostaw jedną figurkę na miejscu, obróć drugą.'],
+    ['Na styk','Pasek nie może nachodzić sam na siebie.'],
+    ['Trójka','Ustaw wszystkie trzy figurki jednocześnie.'],
+    ['Dwa paski','Nowość: możesz obracać oba paski.'],
+    ['Mijanka','Odsuń jeden pasek, żeby przepuścić drugi.'],
+    ['Na krzyż','Uważaj, żeby paski się nie zderzyły.'],
+    ['Strażnicy','Przy dwóch paskach liczy się kolejność.'],
+    ['Długie ramię','Zostaw dość miejsca na pięć płytek.'],
+    ['Dwie blokady','Najpierw wyjdź z rogu, potem rozłóż pasek.'],
+    ['Taniec','Obracaj paski w obie strony.'],
+    ['Pole manewru','Finał! Ustaw wszystkie figurki na miejscu.']
+  ],
+  de: [
+    ['Erster Dreh','Tipp aufs goldene Gelenk und dreh um 90°.'],
+    ['Kehrtwende','Wechsle die Richtung oder tipp noch mal.'],
+    ['Weit hinaus','Dreh zuerst das mittlere Gelenk.'],
+    ['In der Ecke','Am Rand ist Schluss.'],
+    ['Die Mauer','Graue Blöcke stoppen die Drehung.'],
+    ['Außenrum','Nimm den längeren Weg.'],
+    ['Zwei Mauern','Fädle den Streifen durch die schmale Lücke.'],
+    ['Eingeklappt','Klapp vor dem Drehen das Ende ein.'],
+    ['Die Grube','Löcher stoppen dich wie graue Blöcke.'],
+    ['Am Abgrund','Klapp den Streifen von der Lücke weg.'],
+    ['Die Brücke','Bleib mit dem Arm über festem Boden.'],
+    ['Der Haken','Achte auf den ganzen Bogen, den das Ende zieht.'],
+    ['Doppelpack','Bring beide Figuren auf ihre Umrisse.'],
+    ['Zwei Knicke','Lass eine Figur stehen und dreh die andere.'],
+    ['Engpass','Der Streifen darf sich selbst nicht überlappen.'],
+    ['Trio','Bring alle drei Figuren zugleich ins Ziel.'],
+    ['Zwei Streifen','Jetzt kannst du beide Streifen drehen.'],
+    ['Ausweichen','Dreh einen Streifen aus dem Weg.'],
+    ['Kreuzung','Lass die Streifen nicht zusammenstoßen.'],
+    ['Torwächter','Bei zwei Armen zählt die Reihenfolge.'],
+    ['Langer Arm','Lass genug Platz für fünf Plättchen.'],
+    ['Doppelsperre','Erst raus aus der Ecke, dann aufklappen.'],
+    ['Gelenktanz','Dreh in beide Richtungen.'],
+    ['Spielraum','Letzte Runde! Bring alle Figuren ins Ziel.']
+  ]
+};
+
+const words = {
+  en: {
+    title:'Elbow Room', logo:'ELB<span>O</span>W<br>R<span>O</span>OM',
+    intro:'Fold hinged strips 90° around the gold pins. Put every shaped piece on its matching target.',
+    play:'Play', levels:'Levels', select:'Select Level', cleared:'Cleared', stars:'Stars',
+    back:'Back', undo:'Undo', restart:'Restart', mute:'Mute', unmute:'Unmute',
+    moves:'Moves', par:'Par', cw:'CW', ccw:'CCW', blocked:'Blocked',
+    won:'Level Clear!', lost:'Out of Moves', retry:'Retry', next:'Next',
+    win:(m,p) => `Solved in ${m} move${m===1?'':'s'} (Par ${p}).`,
+    lose:(b,p) => `You reached the ${b}-move budget. Par is ${p}.`,
+    settings:'Settings', language:'Language', auto:'Auto', phone:'Phone language',
+    sound:'Sound', on:'On', off:'Off', volume:'Volume', vibration:'Vibration',
+    unsupported:'Not supported on this device', large:'Large text',
+    reset:'Reset progress', question:'Delete all progress?', note:'Your settings stay.',
+    cancel:'Cancel', yes:'Yes, reset'
+  },
+  pl: {
+    title:'Elbow Room', logo:'ELB<span>O</span>W<br>R<span>O</span>OM',
+    intro:'Obracaj paski o 90° wokół złotych zawiasów. Ustaw każdą figurkę na jej obrysie.',
+    play:'Graj', levels:'Poziomy', select:'Wybierz poziom', cleared:'Ukończone', stars:'Gwiazdki',
+    back:'Wróć', undo:'Cofnij ruch', restart:'Od początku', mute:'Wycisz', unmute:'Włącz dźwięk',
+    moves:'Ruchy', par:'Minimum', cw:'W prawo', ccw:'W lewo', blocked:'Brak miejsca',
+    won:'Poziom ukończony!', lost:'Koniec ruchów', retry:'Jeszcze raz', next:'Dalej',
+    win:(m,p) => `Udało się w ${m} ${m===1?'ruchu':'ruchach'}. Minimum: ${p}.`,
+    lose:(b,p) => `Limit ruchów: ${b}. Da się to zrobić w ${p}.`,
+    settings:'Ustawienia', language:'Język', auto:'Auto', phone:'Język telefonu',
+    sound:'Dźwięk', on:'włączony', off:'wyłączony', volume:'Głośność', vibration:'Wibracje',
+    unsupported:'To urządzenie nie obsługuje wibracji', large:'Duży tekst',
+    reset:'Usuń postępy', question:'Usunąć wszystkie postępy?', note:'Ustawienia zostaną bez zmian.',
+    cancel:'Anuluj', yes:'Tak, usuń'
+  },
+  de: {
+    title:'Elbow Room', logo:'ELB<span>O</span>W<br>R<span>O</span>OM',
+    intro:'Dreh die Streifen an den goldenen Gelenken um 90°. Bring jede Figur auf den passenden Umriss.',
+    play:'Spielen', levels:'Level', select:'Level wählen', cleared:'Geschafft', stars:'Sterne',
+    back:'Zurück', undo:'Rückgängig', restart:'Neu starten', mute:'Ton aus', unmute:'Ton an',
+    moves:'Züge', par:'Minimum', cw:'Rechts', ccw:'Links', blocked:'Kein Platz',
+    won:'Level geschafft!', lost:'Keine Züge mehr', retry:'Nochmal', next:'Weiter',
+    win:(m,p) => `Geschafft in ${m} ${m===1?'Zug':'Zügen'}. Minimum: ${p}.`,
+    lose:(b,p) => `Alle ${b} Züge verbraucht. Minimum: ${p}.`,
+    settings:'Einstellungen', language:'Sprache', auto:'Auto', phone:'Gerätesprache',
+    sound:'Ton', on:'An', off:'Aus', volume:'Lautstärke', vibration:'Vibration',
+    unsupported:'Auf diesem Gerät nicht verfügbar', large:'Große Schrift',
+    reset:'Fortschritt löschen', question:'Gesamten Fortschritt löschen?', note:'Deine Einstellungen bleiben erhalten.',
+    cancel:'Abbrechen', yes:'Ja, löschen'
+  }
+};
+
 // UI elements
 const $ = id => document.getElementById(id);
+function language(){
+  if (save.language !== 'auto') return save.language;
+  const locale = (navigator.language || '').toLowerCase();
+  return locale.startsWith('pl') ? 'pl' : locale.startsWith('de') ? 'de' : 'en';
+}
+let lang, ui;
 function setupHelp(){
-  const locale = navigator.language.toLowerCase();
-  const lang = locale.startsWith('pl') ? 'pl' : locale.startsWith('de') ? 'de' : 'en';
   const copy = {
     en: {
       title:'HOW TO PLAY', close:'Close',
@@ -698,18 +916,22 @@ function setupHelp(){
   $('helpTitle').textContent = $('helpLabel').textContent = copy.title;
   $('gameHelp').setAttribute('aria-label', copy.title);
   $('closeHelp').setAttribute('aria-label', copy.close);
+  $('settingsHelp').textContent = copy.title;
+  $('closeSettings').setAttribute('aria-label', copy.close);
+  $('helpSteps').querySelectorAll('li:nth-child(3) text').forEach((el,i) => {
+    el.textContent = [ui.cw,ui.ccw][i];
+    el.setAttribute('font-size',lang === 'en' ? 11 : 9);
+  });
   $('helpSteps').querySelectorAll('li > span').forEach((el, i) => el.textContent = copy.steps[i]);
-  for (const button of [$('titleHelp'), $('gameHelp')]){
+  for (const button of [$('titleHelp'), $('gameHelp'), $('settingsHelp')]){
     button.lang = lang;
     button.onclick = () => {
-      dialog.showModal();
+      openPanel(dialog);
       $('helpSteps').scrollTop = 0;
     };
   }
   $('closeHelp').onclick = () => dialog.close();
-  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
 }
-setupHelp();
 const screens = {title:$('title'), select:$('select'), game:$('game')};
 const cv = $('cv');
 const ctx = cv.getContext('2d');
@@ -721,6 +943,124 @@ let swingDir = 1; // +1 CW, -1 CCW
 let anim = null; // {sIdx, hIdx, dir, t0, from, to}
 let lastHinge = null;
 let cellSize = 56, pad = 10, dpr = 1;
+
+function levelCopy(idx){
+  const lv = LEVELS[idx];
+  return levelText[lang]?.[idx] || [lv.name, lv.hint];
+}
+function updateLevelCopy(){
+  const [name, hint] = levelCopy(current);
+  $('gTitle').textContent = `${current+1}. ${name}`;
+  $('gHint').textContent = hint;
+}
+function translate(){
+  lang = language();
+  ui = words[lang];
+  document.documentElement.lang = lang;
+  document.title = ui.title;
+  $('logo').innerHTML = ui.logo;
+  const text = {
+    '#title .sub':ui.intro, '#playBtn':ui.play, '#levelsBtn':ui.levels, '#select .lvl':ui.select,
+    '#clearedLabel':ui.cleared, '#starsLabel':ui.stars, '#movesLabel':ui.moves, '#parLabel':ui.par,
+    '#dirCW':'↻ ' + ui.cw, '#dirCCW':'↺ ' + ui.ccw, '#toast':ui.blocked,
+    '#winTitle':ui.won, '#lose .lvl':ui.lost, '#winRetry':ui.retry, '#winNext':ui.next,
+    '#loseLevels':ui.levels, '#loseRetry':ui.retry,
+    '#settingsTitle':ui.settings, '#languageLabel':ui.language, '#autoLabel':ui.auto,
+    '#soundLabel':ui.sound, '#volumeLabel':ui.volume, '#vibrationLabel':ui.vibration,
+    '#unsupported':ui.unsupported, '#largeLabel':ui.large, '#resetProgress':ui.reset,
+    '#resetQuestion':ui.question, '#resetNote':ui.note, '#cancelReset':ui.cancel, '#yesReset':ui.yes
+  };
+  for (const [selector, value] of Object.entries(text)) document.querySelector(selector).textContent = value;
+  for (const [id,label] of Object.entries({
+    titleSettings:ui.settings, gameSettings:ui.settings, selBack:ui.back, gBack:ui.levels,
+    undoBtn:ui.undo, resetBtn:ui.restart, autoLabel:ui.auto + ' · ' + ui.phone
+  })) $(id).setAttribute('aria-label', label);
+  for (const button of document.querySelectorAll('[data-lang]')){
+    button.setAttribute('aria-pressed', button.dataset.lang === save.language);
+  }
+  updateLevelCopy();
+  const lv = LEVELS[current];
+  if ($('win').classList.contains('on')) $('winMsg').textContent = ui.win(moves,lv.par);
+  if ($('lose').classList.contains('on')) $('loseMsg').textContent = ui.lose(lv.budget,lv.par);
+  if (screens.select.classList.contains('on')) renderSelect();
+  setupHelp();
+  syncMuteUI();
+  if (screens.game.classList.contains('on')) layoutAndDraw();
+}
+
+// Native modal dialogs keep the board inert, including when help is stacked on settings.
+function openPanel(dialog){
+  if (anim && anim.pausedAt == null) anim.pausedAt = performance.now();
+  dialog.showModal();
+}
+for (const dialog of document.querySelectorAll('dialog')){
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+  dialog.onclose = () => {
+    if (anim?.pausedAt != null && !document.querySelector('dialog[open]')){
+      anim.t0 += performance.now() - anim.pausedAt;
+      delete anim.pausedAt;
+      requestAnimationFrame(draw);
+    }
+  };
+}
+function syncSettings(){
+  document.documentElement.classList.toggle('large',save.largeText);
+  $('largeSwitch').setAttribute('aria-checked',save.largeText);
+  $('vibrationSwitch').disabled = !canVibrate;
+  $('vibrationSwitch').setAttribute('aria-checked',canVibrate && save.vibration);
+  $('unsupported').hidden = canVibrate;
+  $('volume').value = save.volume;
+  $('volumeValue').value = save.volume + '%';
+  syncGain();
+}
+for (const gear of [$('titleSettings'), $('gameSettings')]){
+  gear.onclick = () => {
+    openPanel($('settings'));
+    document.querySelector('.settingsBody').scrollTop = 0;
+  };
+}
+$('closeSettings').onclick = () => $('settings').close();
+for (const button of document.querySelectorAll('[data-lang]')){
+  button.onclick = () => {
+    save.language = button.dataset.lang;
+    persist();
+    translate();
+  };
+}
+window.addEventListener('languagechange', () => { if (save.language === 'auto') translate(); });
+$('soundSwitch').onclick = toggleMute;
+$('volume').oninput = e => {
+  save.volume = e.target.valueAsNumber;
+  $('volumeValue').value = save.volume + '%';
+  syncGain();
+  persist();
+};
+$('vibrationSwitch').onclick = () => {
+  save.vibration = !save.vibration;
+  syncSettings();
+  persist();
+  pulse(15);
+};
+$('largeSwitch').onclick = () => {
+  save.largeText = !save.largeText;
+  syncSettings();
+  persist();
+  if (screens.game.classList.contains('on')) layoutAndDraw();
+};
+$('resetProgress').onclick = () => openPanel($('confirmReset'));
+$('cancelReset').onclick = () => $('confirmReset').close();
+$('yesReset').onclick = () => {
+  save.stars = {};
+  save.best = {};
+  persist();
+  anim = null;
+  state = null;
+  history = [];
+  renderSelect();
+  showScreen('title');
+  $('confirmReset').close();
+  $('settings').close();
+};
 
 function showScreen(name){
   Object.values(screens).forEach(s => s.classList.remove('on'));
@@ -738,7 +1078,10 @@ function toast(msg){
 }
 
 function syncMuteUI(){
-  $('titleMute').textContent = muted ? 'Sound: Off' : 'Sound: On';
+  syncGain();
+  $('soundSwitch').setAttribute('aria-checked',!muted);
+  $('titleMute').textContent = ui.sound + ': ' + (muted ? ui.off : ui.on);
+  for (const id of ['selMute','gMute']) $(id).setAttribute('aria-label', muted ? ui.unmute : ui.mute);
   $('selMute').textContent = muted ? '🔇' : '🔊';
   $('gMute').textContent = muted ? '🔇' : '🔊';
 }
@@ -765,6 +1108,7 @@ function renderSelect(){
     total += st;
     const b = document.createElement('button');
     b.className = 'lv' + (st > 0 ? ' done' : '');
+    b.setAttribute('aria-label', `${idx+1}. ${levelCopy(idx)[0]} · ${ui.stars}: ${st}/3`);
     b.innerHTML = `<span>${idx+1}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span>`;
     b.onclick = () => { initAudio(); sfx.click(); startLevel(idx); };
     grid.appendChild(b);
@@ -783,8 +1127,7 @@ function startLevel(idx){
   lastHinge = null;
   $('win').classList.remove('on');
   $('lose').classList.remove('on');
-  $('gTitle').textContent = `${idx+1}. ${lv.name}`;
-  $('gHint').textContent = lv.hint || 'Tap a gold hinge';
+  updateLevelCopy();
   $('gPar').textContent = lv.par;
   $('gBudget').textContent = lv.budget;
   updateHud();
@@ -905,10 +1248,10 @@ function draw(now){
   // Compute animation angle
   let ang = 0;
   if (anim){
-    const p = Math.min(1, (now - anim.t0) / ANIM_MS);
+    const p = Math.min(1, ((anim.pausedAt ?? now) - anim.t0) / ANIM_MS);
     const ease = 1 - Math.pow(1 - p, 3);
     ang = ease * (Math.PI / 2) * anim.dir;
-    if (p >= 1){
+    if (p >= 1 && anim.pausedAt == null){
       state = anim.to;
       anim = null;
       updateHud();
@@ -983,27 +1326,29 @@ function draw(now){
     }
   }
 
-  if (anim) requestAnimationFrame(draw);
+  if (anim && anim.pausedAt == null) requestAnimationFrame(draw);
 }
 
 function checkEnd(){
   const lv = LEVELS[current];
   if (isSolved(lv, state)){
     sfx.win();
+    pulse(30);
     const sc = starCount(moves, lv.par);
     const prev = save.stars[current] || 0;
     if (sc > prev) save.stars[current] = sc;
     if (!save.best[current] || moves < save.best[current]) save.best[current] = moves;
     persist();
     $('winStars').textContent = '★'.repeat(sc) + '☆'.repeat(3-sc);
-    $('winMsg').textContent = `Solved in ${moves} move${moves===1?'':'s'} (Par ${lv.par}).`;
+    $('winMsg').textContent = ui.win(moves,lv.par);
     $('winNext').style.display = current < LEVELS.length - 1 ? '' : 'none';
     $('win').classList.add('on');
     return;
   }
   if (moves >= lv.budget){
     sfx.fail();
-    $('loseMsg').textContent = `You reached the ${lv.budget}-move budget. Par is ${lv.par}.`;
+    pulse(40);
+    $('loseMsg').textContent = ui.lose(lv.budget,lv.par);
     $('lose').classList.add('on');
   }
 }
@@ -1022,11 +1367,12 @@ function trySwing(sIdx, hIdx){
   const ns = applyMove(lv, state, sIdx, hIdx, dir);
   if (!ns){
     sfx.block();
+    pulse(12);
     const w = $('boardWrap');
     w.classList.remove('shake');
     void w.offsetWidth;
     w.classList.add('shake');
-    toast('Blocked');
+    toast(ui.blocked);
     return;
   }
   sfx.click();
@@ -1091,7 +1437,8 @@ $('loseRetry').onclick = () => { sfx.click(); startLevel(current); };
 $('loseLevels').onclick = () => { sfx.click(); showScreen('select'); };
 window.addEventListener('resize', () => { if (screens.game.classList.contains('on')) layoutAndDraw(); });
 
-syncMuteUI();
+syncSettings();
+translate();
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});}</script>
