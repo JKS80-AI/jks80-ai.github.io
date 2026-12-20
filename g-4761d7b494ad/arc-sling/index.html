@@ -1885,6 +1885,8 @@
       // Calibration (Monte Carlo on the real world generator + the bank rules; casual player ~120 m, good ~390 m):
       //   a casual run banks ~500 on average (only ~1 in 3 reach the first beacon at ~116 m), a good run ~13,000.
       //   Revive = ~1.2 casual runs. Looks are priced in casual evenings (10 runs ~ 3,500 median coins).
+      //   (1.0.3, 2026-12-20: every level was made easier, so runs last longer and bank more than this
+      //   calibration assumed. Prices deliberately left as they were.)
       const COIN_KEY = 'arcsling_coins';
       const COIN_REVIVE_PRICES = [600, 1200]; // price of the 1st and 2nd coin revive in a run
       const MAX_AD_REVIVES = 2;               // ad revives per run
@@ -2091,7 +2093,7 @@
           vx: 0,
           vy: -560,
           r: 9,
-          shield: false,
+          shield: !!DIFFS[runDiff].startShield,
           invulnTimer: 0,
           trail: []
         };
@@ -2115,7 +2117,7 @@
         runTime = 0;
         runTimeCommitted = 0;
         holdPointerId = null;
-        beaconIn = 5;
+        beaconIn = DIFFS[runDiff].firstBeacon;
 
         // First centered node so opening launch is always clean & readable
         spawnedNodeCount = 1;
@@ -2129,7 +2131,7 @@
           dead: false
         });
         nextSpawnY = -395;
-        // Easy: the walls around the start are fully safe (the generator covers everything above -395)
+        // The walls around the start are fully safe (the generator covers everything above -395)
         if (DIFFS[runDiff].safeWalls) {
           reflectors.push({ side: 'left', y: 1500, h: 2000 }, { side: 'right', y: 1500, h: 2000 });
         }
@@ -2139,34 +2141,41 @@
       }
 
       // ---- Difficulty ramp by altitude --------------------------------------
-      // Altitude in metres = -worldY / 10. Nothing changes below 30 m (identical to the
-      // original game); then a smoothstep eases d from 0 to 1 between 30 m and the level's
-      // end altitude, and everything holds at its cap above that, so it stays possible.
-      // Options > Difficulty only moves two knobs of this same ramp:
-      //   end       altitude (m) where the ramp is complete   (Normal = 250, the original)
-      //   gateFloor narrowest phase-gate gap in px            (Normal = 40, the original)
+      // Altitude in metres = -worldY / 10. The ramp value d stays at the level's `base` up to 30 m, then a
+      // smoothstep eases it to 1 between 30 m and the level's `end` altitude, and everything holds at its
+      // cap above that, so it stays possible. Each level (Options > Difficulty) has its own numbers:
+      //   end       altitude (m) where the ramp is complete
+      //   gateFloor narrowest phase-gate gap in px (reached at the top of the ramp)
       const RAMP_START_M = 30;
-      // 2026-12-06: the first version only moved `end` and `gateFloor`, and the ramp is flat for the first 30 m,
-      // so the first minute was identical on all three levels. Now each level also has:
-      //   base      the ramp's starting point (0 = the original easy opening, 0.2 Normal, 0.4 Hard: tighter
-      //             node spacing, more overclock nodes, narrower gates, wider zig-zag from the first node)
-      //   reflMul   multiplier on how many safe (cyan) wall strips appear
-      //   safeWalls Easy only: the whole wall starts safe (cyan); red wall stretches appear from ~15 m up and
-      //             get more frequent with altitude (redChance below)
+      //   base      the ramp's starting point (0 = the gentlest opening; higher = wider node spacing, more
+      //             overclock nodes, narrower gates, wider zig-zag from the first node)
+      //   reflMul   multiplier on how many safe (cyan) wall strips appear (only used where safeWalls is off)
+      //   safeWalls the whole wall starts safe (cyan); red wall stretches appear from `redStart` m up and get
+      //             more frequent with altitude, up to the share `redMax` another `redSpan` m higher (redChance below)
+      // 2026-12-19 (1.0.3, "too hard, playable on every level"): measured with a simulated first-time player; new knobs:
+      //   gateGap0 / cap0 / capSpan  gate slice gap at the start, red cap width at the start and how much it grows by the top
+      //   reel        a far grab pulls the tether in to this radius (px) so a wide swing does not sweep into a wall or gate cap
+      //   startShield the run starts with a shield; firstBeacon = nodes until the first shield beacon
+      //   safeWalls is now on every level: walls start safe and turn red with altitude (redStart, redSpan, redMax)
+      //   gateMid     the gate hangs midway between its node and the node below (false = 95 px under its node, as before),
+      //   gateStep    and the hop that carries a gate is at least this long (px), so the gate fits between the two swings
+      //   xLo0, xSpan nodes keep xLo0 of the width off each wall at the start and move xSpan closer by the top of the ramp
+      //   spinR       a swing never turns faster than it would at this radius (px), however short the tether is (0 = off);
+      //               the launch keeps its full speed. Without it a reeled-in swing spins faster and reaches a wall sooner.
       const DIFFS = {
-        // veryeasy (2026-12-06): walls mostly safe all the way up (no red in the first 40 m, then at most ~13% red),
-        //   plus softer levers (`soft`): slower ramp, bigger gates, fewer and slower overclock nodes, gentle zig-zag
-        veryeasy: { end: 500, gateFloor: 56, base: 0, reflMul: 1, safeWalls: true, redMax: 0.13, redStart: 40, redSpan: 260, soft: true },
-        easy:   { end: 350, gateFloor: 46, base: 0,   reflMul: 1,   safeWalls: true, redMax: 0.65, redStart: 15, redSpan: 300 },
-        normal: { end: 250, gateFloor: 40, base: 0.2, reflMul: 1,   safeWalls: false },
-        hard:   { end: 170, gateFloor: 36, base: 0.4, reflMul: 0.6, safeWalls: false }
+        // veryeasy (2026-12-06): walls mostly safe all the way up, plus softer levers (`soft`): fewer and slower
+        //   overclock nodes, gentle zig-zag, more shield beacons
+        veryeasy: { end: 900, gateFloor: 70, base: 0, reflMul: 1, safeWalls: true, redMax: 0.13, redStart: 80, redSpan: 400, soft: true, gateGap0: 90, cap0: 10, capSpan: 4, reel: 85, startShield: true, firstBeacon: 3, gateMid: true, gateStep: 200, xLo0: 0.2, xSpan: 0.06, spinR: 155 },
+        easy:     { end: 700, gateFloor: 54, base: 0, reflMul: 1, safeWalls: true, redMax: 0.5, redStart: 80, redSpan: 400, soft: false, gateGap0: 80, cap0: 12, capSpan: 12, reel: 95, startShield: true, firstBeacon: 3, gateMid: true, gateStep: 220, xLo0: 0.27, xSpan: 0.13, spinR: 155 },
+        normal:   { end: 500, gateFloor: 44, base: 0.1, reflMul: 1, safeWalls: true, redMax: 0.7, redStart: 60, redSpan: 400, soft: false, gateGap0: 72, cap0: 14, capSpan: 16, reel: 105, startShield: true, firstBeacon: 3, gateMid: true, gateStep: 240, xLo0: 0.2, xSpan: 0.06, spinR: 155 },
+        hard:     { end: 340, gateFloor: 38, base: 0.3, reflMul: 0.6, safeWalls: true, redMax: 0.95, redStart: 20, redSpan: 200, soft: false, gateGap0: 66, cap0: 18, capSpan: 14, reel: 155, startShield: false, firstBeacon: 3, gateMid: true, gateStep: 250, xLo0: 0.2, xSpan: 0.06, spinR: 0 }
       };
       function difficultyAt(altM) {
         const D = DIFFS[runDiff];
         const k = Math.min(1, Math.max(0, (altM - RAMP_START_M) / (D.end - RAMP_START_M)));
         return D.base + (1 - D.base) * (k * k * (3 - 2 * k));
       }
-      // Easy: share of wall stretches that are red (deadly): 0 up to 15 m, then climbing to 65% by 315 m.
+      // Share of wall stretches that are red (deadly): 0 up to redStart, then climbing to redMax over redSpan metres.
       function redChance(altM) {
         const D = DIFFS[runDiff];
         return D.redMax * Math.min(1, Math.max(0, (altM - D.redStart) / D.redSpan));
@@ -2179,8 +2188,6 @@
           rp.gapRange = 50;
           rp.overclockChance = 0.12 + 0.1 * d;                    // few timed nodes
           rp.overclockTime = 3.4 - 0.6 * d;                       // long countdown
-          rp.gateGap = 78 - 16 * d;                               // big gates
-          rp.gateCap = 18;
           rp.minSep = 0.14; rp.xLo = 0.26; rp.xHi = 0.74;         // gentle zig-zag
           rp.beaconEvery = 5;                                     // more shield beacons
         }
@@ -2191,15 +2198,15 @@
           d,
           gapMin: 175 + 45 * d,            // node spacing 175-225  ->  220-290 px
           gapRange: 50 + 20 * d,
-          gateGap: 64 - (64 - DIFFS[runDiff].gateFloor) * d, // phase-gate slice gap 64 -> 40 px (Normal)
-          gateCap: 22 + 10 * d,            // red caps 22 -> 32 px (bigger kill zone)
+          gateGap: DIFFS[runDiff].gateGap0 - (DIFFS[runDiff].gateGap0 - DIFFS[runDiff].gateFloor) * d, // phase-gate slice gap (start -> floor)
+          gateCap: DIFFS[runDiff].cap0 + DIFFS[runDiff].capSpan * d, // red caps grow with height (bigger kill zone)
           overclockChance: 0.34 + 0.26 * d,// share of overclock nodes 34% -> 60%
           overclockTime: 2.2 - 0.7 * d,    // thermal countdown 2.2 s -> 1.5 s
           reflectorChance: (0.55 - 0.25 * d) * DIFFS[runDiff].reflMul, // safe wall strips 55% -> 30% of nodes (Hard x0.6)
           reflectorLen: 1 - 0.3 * d,       // and 30% shorter
           minSep: 0.18 + 0.14 * d,         // min sideways jump between nodes (of width)
-          xLo: 0.2 - 0.06 * d,             // wider zig-zag: 20-80% -> 14-86% of width
-          xHi: 0.8 + 0.06 * d,
+          xLo: DIFFS[runDiff].xLo0 - DIFFS[runDiff].xSpan * d,     // zig-zag gets wider with height (Normal 1.0.2: 20-80% -> 14-86% of width)
+          xHi: 1 - DIFFS[runDiff].xLo0 + DIFFS[runDiff].xSpan * d,
           beaconEvery: Math.round(6 + 2 * d) // shield beacons every 6 -> 8 nodes
         };
       }
@@ -2237,7 +2244,7 @@
           // Occasional Phase Gate between nodes
           if (spawnedNodeCount >= 3 && spawnedNodeCount % 2 === 1) {
             const gx = W * (0.26 + Math.random() * 0.48);
-            const gy = nextSpawnY + 95;
+            const gy = DIFFS[runDiff].gateMid ? (nextSpawnY + prev.y) / 2 : nextSpawnY + 95;
             gates.push({
               x: gx,
               y: gy,
@@ -2261,8 +2268,10 @@
             });
           }
 
-          // Easy: the wall is safe (cyan) everywhere except the red stretches that start to appear with altitude
-          const stepLen = rp.gapMin + Math.random() * rp.gapRange;
+          // safeWalls: the wall is safe (cyan) everywhere except the red stretches that start to appear with altitude
+          let stepLen = rp.gapMin + Math.random() * rp.gapRange;
+          // the next node (every odd one from the 3rd) carries a gate: keep this hop long enough for it
+          if (spawnedNodeCount % 2 === 0) stepLen = Math.max(stepLen, DIFFS[runDiff].gateStep);
           if (DIFFS[runDiff].safeWalls) {
             const rc = redChance(-nextSpawnY / 10);
             for (const side of ['left', 'right']) {
@@ -2603,7 +2612,10 @@
           }
 
           if (activeNode) {
-            const omega = (orbitDir * orbitSpeed) / orbitRadius;
+            // a far grab reels in to the level's comfortable radius (keeps the speed, so the launch is as strong)
+            const reel = DIFFS[runDiff].reel;
+            if (orbitRadius > reel) orbitRadius = Math.max(reel, orbitRadius - 240 * dt);
+            const omega = (orbitDir * orbitSpeed) / Math.max(orbitRadius, DIFFS[runDiff].spinR);
             orbitAngle += omega * dt;
             core.x = activeNode.x + Math.cos(orbitAngle) * orbitRadius;
             core.y = activeNode.y + Math.sin(orbitAngle) * orbitRadius;
