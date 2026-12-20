@@ -1572,7 +1572,7 @@ function cellAt(e){
 let touchTarget=null;
 body.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&e.isPrimary){
-    const target=e.target.closest('button,#scene,#story')||(e.target===$('shade')?e.target:null);
+    const target=e.target.closest('section button,#shade button,#scene,#story')||(e.target===$('shade')?e.target:null);
     touchTarget=target&&!anim?{target,id:e.pointerId,x:e.clientX,y:e.clientY}:null;
   }
   if(!e.isPrimary) return;
@@ -1587,7 +1587,7 @@ body.addEventListener('pointerup',e=>{
     p.target.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:e.clientX,clientY:e.clientY}));
 },true);
 body.addEventListener('touchend',e=>{
-  if(e.cancelable&&(e.target.closest('button,#scene,#story')||e.target===$('shade'))) e.preventDefault();
+  if(e.cancelable&&(e.target.closest('section button,#shade button,#scene,#story')||e.target===$('shade'))) e.preventDefault();
 },{passive:false});
 body.addEventListener('click',e=>{
   if(anim){e.preventDefault();e.stopImmediatePropagation();}
