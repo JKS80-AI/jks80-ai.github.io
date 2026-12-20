@@ -48,6 +48,19 @@ header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
 #wallet{display:flex;gap:6px;align-items:center;padding:6px 15px;position:relative;border-radius:18px;background:#edd4a1}
 #wallet:after{border-color:#b48850;inset:3px}
 #room{width:100%;position:relative;flex:1;min-height:0}
+#tabs{display:flex;justify-content:center;gap:8px;padding:3px 0 7px;flex:none}
+#tabs button{min-width:106px;padding:6px 21px}
+#tabs [aria-pressed=true]{color:var(--milk);background:var(--green);box-shadow:inset 0 3px #153d33}
+#tabs canvas{position:absolute;right:2px;top:3px;border-radius:50%;background:#ffcf74}
+#album{max-height:100%;padding:18px 13px 15px}
+#photos{width:100%;grid-auto-rows:max-content;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 6px;scrollbar-width:thin}
+#photos,#photos *{touch-action:pan-y}
+.photo{min-width:120px;min-height:120px;border:2px solid var(--ink);border-radius:8px;
+ background:#fff1d2;flex-direction:column;justify-content:start;padding:5px;gap:4px;font-weight:550}
+.photo canvas{width:100%;height:clamp(78px,11vh,106px);object-fit:contain}
+.caption{flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+ line-height:1.13;overflow-wrap:anywhere;width:100%;letter-spacing:-.02em}
 #scene{width:100%;height:100%;position:absolute}
 [data-card=looks] #room{overflow:hidden}
 [data-card=looks] #scene{min-height:116vw;top:0}
@@ -55,7 +68,7 @@ header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
 footer{width:100%;display:flex;flex-direction:column;align-items:end;gap:9px;min-height:104px;
  padding:10px 12px 13px;border-top:2px dashed #c3ad89}
 #next-task{font-weight:600;line-height:1.13;width:100%;text-align:right;letter-spacing:-.025em;text-wrap:balance}
-#btn-level{min-height:64px;min-width:210px;max-width:calc(100% - 102px)}
+#btn-level{padding-inline:11px;letter-spacing:-.02em;min-height:64px;min-width:210px;max-width:calc(100% - 102px)}
 #strip{height:64px;display:flex;gap:4px;align-items:center;width:100%;padding:0 8px}
 #hud-goals{display:flex;gap:4px;flex:1;min-width:0}
 .goal{display:flex;align-items:center;justify-content:center;flex:1;max-width:106px;min-width:0;gap:1px;
@@ -109,7 +122,7 @@ footer{width:100%;display:flex;flex-direction:column;align-items:end;gap:9px;min
 #result-art,#tip-art{width:118px;height:118px}
 #result-title{font-size:1.55rem;color:var(--green)}
 #result-info{font-weight:700}
-#levels{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
+#levels{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;width:100%}
 #levels button{padding:6px}
 #settings{gap:4px}
 #settings h2{margin-bottom:5px}
@@ -149,7 +162,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
 }
 </style>
 </head>
-<body data-screen="title" data-card="none" class="motion">
+<body data-view="room" data-screen="title" data-card="none" class="motion">
 <canvas id="paper"></canvas>
 <section id="title">
  <button class="icon" id="btn-gear-title"></button>
@@ -159,7 +172,12 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
 </section>
 <section id="home">
  <header><b data-t="home"></b><div id="wallet"></div>
+ <button class="icon" id="btn-album"></button>
  <button class="icon" id="btn-help-home"></button><button class="icon" id="btn-gear-home"></button></header>
+ <div id="tabs" hidden>
+  <button id="tab-room" data-t="tabRoom" hidden></button>
+  <button id="tab-garden" data-t="tabGarden" hidden></button>
+ </div>
  <div id="room"><canvas id="scene"></canvas></div>
  <footer><div id="next-task"></div><button id="btn-level" class="primary"></button></footer>
 </section>
@@ -187,6 +205,10 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
   <canvas id="result-art"></canvas><h2 id="result-title"></h2><p id="result-line"></p><div id="result-paw"></div>
   <p id="result-info"></p><button id="btn-result-home" data-t="toHome"></button>
   <button id="btn-next" data-t="nextLevel"></button><button id="btn-again" data-t="again"></button>
+ </div>
+ <div id="album" class="panel">
+  <button id="album-close" class="icon close"></button><h2 id="album-title" data-t="album"></h2>
+  <p id="album-empty" data-t="albumEmpty"></p><div id="photos"></div>
  </div>
  <div id="replay" class="panel">
   <button id="replay-close" class="icon close"></button><h2 data-t="moreSoon"></h2><div id="levels"></div>
@@ -237,6 +259,17 @@ level(16,[mud],{2:'...m...',3:'mmmmmmm',4:'mmmmmmm',5:'...m...'},[{x:3,y:6,sp:'W
 level(20,[box,mud],{1:'.b...b.',2:'.b...b.',3:'..mmm..',4:'..m.m..',5:'..mmm..',6:'.B...B.'});
 level(18,[collect(5,12),collect(0,12)],{},[],6);
 level(26,[box,mud,collect(4,10)],{1:'..BBB..',3:'mmmmmmm',4:'mmmmmmm',6:'..BBB..'});
+const burr={type:'burr'}, cone={type:'cone'};
+level(17,[burr,collect(1,12)],{1:'.r...r.',3:'.r...r.',5:'.r...r.'},[],6);
+level(22,[mud],{2:'..M.M..',3:'.M...M.',4:'.M...M.',5:'..M.M..'},[],6);
+level(26,[collect(2,16),collect(3,16)],{0:'##...##',1:'#.....#',6:'#.....#',7:'##...##'},[],6);
+level(16,[cone,mud],{0:'..c.c..',3:'.mmmmm.',4:'.mmmmm.',6:'..c.c..'},[],6);
+level(22,[box,burr],{1:'..BBB..',2:'.B.r.B.',3:'.Br.rB.',4:'.B.r.B.',5:'...B...'},[],6);
+level(24,[mud,cone],{0:'..c.c..',2:'.MM.MM.',3:'..m.m..',4:'..m.m..',5:'.MM.MM.',6:'..c.c..'},[],6);
+level(26,[collect(0,14),collect(1,14),collect(5,14)],{0:'#.....#',3:'...#...',4:'...#...',7:'#.....#'},[],6);
+level(18,[box,collect(5,12)],{2:'.b.b.b.',3:'..B.B..',4:'..B.B..',5:'.b.b.b.'},[],6);
+level(18,[burr,mud],{2:'.RmmmR.',3:'.r.m.r.',4:'.r.m.r.',5:'.RmmmR.'},[],6);
+level(20,[box,mud,cone],{0:'..c.c..',2:'.BMMMB.',3:'.bMMMb.',4:'.bMMMb.',5:'.BMMMB.',6:'..c.c..'},[],6);
 
 function rngNext(rs){
   rs=(rs+0x6D2B79F5)>>>0;
@@ -415,7 +448,7 @@ function damage(s,i,hit){
 // Resolve through placement only. The bot uses this exact same first wave.
 function wave(s,u,n,list,observe){
   const hit=new Set(), side=new Set(), fire=new Set(), make=[];
-  let a=-1,b=-1,all=false;
+  let a=-1,b=-1,all=false,spent=-1;
   const add=i=>{hit.add(i);if(special(s,i)) fire.add(i);};
   if(n===1){
     a=at(u.x,u.y);
@@ -433,7 +466,7 @@ function wave(s,u,n,list,observe){
       } else if(wa||wb){
         const w=wa?a:b,k=s.t[wa?b:a];
         s.ev.push(event('fire',6,w));
-        hit.add(w);
+        hit.add(w);spent=w;  // R6 b: the swapped whistle counts as fired; a chain never fires it again
         cells.forEach(i=>{if(s.t[i]===k) add(i);});
       } else {
         if(s.sp[a]) fire.add(a);
@@ -465,7 +498,7 @@ function wave(s,u,n,list,observe){
         if(code===1?row(j)===row(i):code===2?col(j)===col(i):
           code===3?Math.abs(col(j)-col(i))+Math.abs(row(j)-row(i))<=2:j===i||s.t[j]===k){
           hit.add(j);
-          if(special(s,j)) pending.add(j);
+          if(special(s,j)&&j!==spent) pending.add(j);
         }
       }
     }
@@ -513,17 +546,20 @@ function step(input,u,observe,placed){
 }
 const mass=s=>s.t.reduce((sum,k,i)=>sum+(k>=0?1:0)+s.box[i],0);
 const progress=s=>s.goals.reduce((sum,g)=>sum+g.have,0);
-function stirred(s){
+function obstacles(s,u){
   const open=s.goals.filter(g=>g.have<g.need&&g.type!=='collect');
-  if(!open.length) return 0;
+  if(!open.length) return [0,0];
   const empty=i=>s.t[i]<0&&!s.box[i]&&!s.hole[i];
-  let total=0;
+  const a=at(u.x,u.y), b=a+(u.dir==='E'?1:7);
+  const distance=(i,j)=>Math.abs(col(i)-col(j))+Math.abs(row(i)-row(j));
+  let total=0, closest=Infinity;
   for(const i of cells){
     if(!open.some(g=>g.type==='cone'?s.t[i]===7:s[g.type][i])) continue;
+    closest=Math.min(closest,distance(i,a),distance(i,b));
     if(near[i].some(empty)){total++;continue;}
     for(let j=i+14;j<N;j+=7) if(empty(j)){total++;break;}
   }
-  return total;
+  return [total,closest===Infinity?0:-closest];
 }
 function bot(s){
   let best=null,high=-Infinity;
@@ -531,7 +567,9 @@ function bot(s){
     const test=copy(s);
     wave(test,u,1,[]);
     // Initial progress and mass are constant across all candidate moves.
-    const score=(progress(test)*64+stirred(test))*256-mass(test);
+    const [stirred,proximity]=obstacles(test,u);
+    // Each radix exceeds the full range of the following key (56, 168, 13).
+    const score=((progress(test)*64+stirred)*256-mass(test))*16+proximity;
     if(score>high){high=score;best=u;}
   }
   return best;
@@ -659,6 +697,14 @@ function traces(api){
       [[0,3,1,3,2,0,2,1],[4,1,0,2,4,1,3,4],[4,2,1,0,2,2,1,0],[1,0,2,3,2,1,4,2],[4,3,0,3,0,3,4,1],[2,3,2,2,3,0,2,4],[2,1,3,3,1,0,3]]);
     play(swap(4,4,'E'),'swap fire:6@4,4 fire:6@5,4 wave:1','1/2');
     eq(sparse('box'),[[13,1]]);cols({0:'12023130'});
+  });
+  test('T19',()=>{
+    start('01234#1 2340123 40123#0 1234012 3401204 0123401 2340023 4412340');
+    const t=s.t.slice();
+    play(S,'swap wave:1','3/6');
+    t[46]=2;
+    [-1,3,-1,4,3,2,1,4].forEach((v,y)=>t[y*7+5]=v);
+    eq(s.t,t);eq(sparse('hole'),[[5,1],[19,1]]);eq(sparse('sp'),[]);
   });
   test('boards',()=>{
     s=api.newState(api.levels.L01,1001);
@@ -788,7 +834,60 @@ const text={
   "T06look0":["metalowe","steel","Edelstahl"],
   "T06look1":["niebieskie","blue","blau"],
   "T06look2":["czerwone w groszki","red with dots","rot mit Punkten"],
-  "end":["Na dziś plan wykonany. Reszta domu czeka na następną dostawę desek.","That's the plan done for today. The rest of the house is waiting for the next delivery of boards.","Für heute ist der Plan erfüllt. Der Rest vom Haus wartet auf die nächste Bretterlieferung."],
+  "resume":["Dokończ poziom {n}","Finish level {n}","Level {n} weiterspielen"],
+  "tabRoom":["Izba","Room","Stube"],
+  "tabGarden":["Ogród","Garden","Garten"],
+  "album":["Album Rany","Rana's album","Ranas Album"],
+  "albumEmpty":["Tu będą zdjęcia z remontu.","Photos of the fix-up will go here.","Hier kommen die Fotos vom Umbau hin."],
+  "tipL11":["Rzep przyczepił się do tej rzeczy i nie da się jej przesunąć. Ułóż trójkę z nią albo tuż obok, a rzep odpadnie.","A burr is stuck on this piece, so it can't be moved. Make a match with it or right next to it and the burr comes off.","An diesem Stück hängt eine Klette, es lässt sich nicht bewegen. Bilde eine Dreierreihe mit ihm oder direkt daneben, dann fällt die Klette ab."],
+  "tipL12":["Ciemne błoto jest podwójne. Trzeba je wyczyścić dwa razy.","Dark mud is double. It has to be cleared twice.","Dunkler Matsch ist doppelt. Er muss zweimal weggeräumt werden."],
+  "tipL14":["Szyszki nie da się przesunąć. Ułóż trójkę tuż obok, a szyszka zniknie.","A pine cone can't be moved. Make a match right next to it and it's gone.","Ein Tannenzapfen lässt sich nicht bewegen. Bilde direkt daneben eine Dreierreihe, dann ist er weg."],
+  "T07":["Pomaluj ściany","Paint the walls","Wände streichen"],
+  "T07look0":["kremowe","cream","creme"],
+  "T07look1":["miętowe","mint","mint"],
+  "T07look2":["słoneczne","sunny yellow","sonnengelb"],
+  "T070":["Pomalowane! Ściany, sufit i troszkę Rana.","Painted! The walls, the ceiling and a little bit of Rana.","Gestrichen! Die Wände, die Decke und ein bisschen Rana."],
+  "T071":["Czarny owczarek w kropki. Tego w planie nie było.","A black shepherd with spots. That wasn't in the plan.","Ein schwarzer Schäferhund mit Punkten. Das stand nicht im Plan."],
+  "T08":["Napraw piec kaflowy","Fix the tiled stove","Kachelofen reparieren"],
+  "T08look0":["zielone kafle","green tiles","grüne Kacheln"],
+  "T08look1":["białe","white","weiß"],
+  "T08look2":["miodowe","honey","honiggelb"],
+  "T080":["Piec grzeje. Zima może sobie przychodzić.","The stove is warm. Winter can come whenever it likes.","Der Ofen heizt. Der Winter kann ruhig kommen."],
+  "T081":["Rana mówi, że miejsce przy piecu jest już zajęte. Na zawsze.","Rana says the spot by the stove is taken. For good.","Rana sagt, der Platz am Ofen ist schon besetzt. Für immer."],
+  "T09":["Fotel dla gości","An armchair for guests","Ein Sessel für Gäste"],
+  "T09look0":["zielony","green","grün"],
+  "T09look1":["musztardowy","mustard","senfgelb"],
+  "T09look2":["w kratę","check","kariert"],
+  "T090":["Fotel dla gości! Chief, usiądź, sprawdzimy, czy wytrzyma niedźwiedzia.","A guest armchair! Chief, sit down, let's see if it can take a bear.","Ein Sessel für Gäste! Chief, setz dich, mal sehen, ob er einen Bären aushält."],
+  "T091":["Wytrzymał. Solidna robota. Sam go skręcałem.","It held. Solid work. I put it together myself.","Hat gehalten. Solide Arbeit. Den hab ich selbst zusammengeschraubt."],
+  "T10":["Skoś chwasty","Mow the weeds","Unkraut mähen"],
+  "T100":["Skoszone! W pokrzywach leżały trzy piłki i jeden but.","Mowed! There were three balls and one boot in the nettles.","Gemäht! In den Brennnesseln lagen drei Bälle und ein Stiefel."],
+  "T101":["Piłki dla Rany. But też, do pary z kapciem.","The balls go to Rana. The boot too, to go with the slipper.","Die Bälle kriegt Rana. Den Stiefel auch, passend zum Pantoffel."],
+  "T11":["Nowy płot","A new fence","Ein neuer Zaun"],
+  "T11look0":["białe sztachety","white pickets","weiße Latten"],
+  "T11look1":["drewniany","wooden","Holz"],
+  "T11look2":["zielony","green","grün"],
+  "T110":["Płot stoi prosto. Furtka też.","The fence stands straight. So does the gate.","Der Zaun steht gerade. Das Tor auch."],
+  "T111":["Rana obwąchała każdą sztachetę. Odbiór techniczny zaliczony!","Rana has sniffed every picket. Inspection passed!","Rana hat jede Latte beschnuppert. Abnahme bestanden!"],
+  "T12":["Posadź kwiaty","Plant flowers","Blumen pflanzen"],
+  "T12look0":["malwy","hollyhocks","Stockrosen"],
+  "T12look1":["słoneczniki","sunflowers","Sonnenblumen"],
+  "T12look2":["nagietki","marigolds","Ringelblumen"],
+  "T120":["Kwiaty posadzone. Rana, tu nie kopiemy, dobrze?","Flowers planted. Rana, no digging here, all right?","Blumen gepflanzt. Rana, hier wird nicht gebuddelt, ja?"],
+  "T121":["Zamerdała ogonem. To znaczy: „zobaczymy”.","She wagged her tail. That means: \"We'll see.\"","Sie hat mit dem Schwanz gewedelt. Das heißt: „Mal sehen.“"],
+  "T13":["Letnia buda","A summer kennel","Eine Hundehütte für den Sommer"],
+  "T13look0":["czerwony dach","red roof","rotes Dach"],
+  "T13look1":["zielony dach","green roof","grünes Dach"],
+  "T13look2":["niebieski dach","blue roof","blaues Dach"],
+  "T130":["Po co Ranie buda, skoro ma cały dom?","Why does Rana need a kennel when she has a whole house?","Wozu braucht Rana eine Hütte, wenn sie ein ganzes Haus hat?"],
+  "T131":["Każdy potrzebuje letniej rezydencji. Ty masz hamak.","Everybody needs a summer residence. You have your hammock.","Jeder braucht einen Sommersitz. Du hast deine Hängematte."],
+  "T14":["Ławka pod jabłonią","A bench under the apple tree","Eine Bank unterm Apfelbaum"],
+  "T14look0":["biała","white","weiß"],
+  "T14look1":["drewniana z poduszkami","wooden with cushions","Holz mit Kissen"],
+  "T140":["Ławka gotowa. Siadajcie, zasłużyliśmy.","The bench is ready. Sit down, we've earned it.","Die Bank ist fertig. Setzt euch, das haben wir uns verdient."],
+  "T141":["Dom jak nowy, ogród jak z obrazka. Rana, i co ty na to?","The house like new, the garden like a picture book. Rana, what do you say?","Das Haus wie neu, der Garten wie aus dem Bilderbuch. Rana, was sagst du dazu?"],
+  "End0":["Hau!","Woof!","Wuff!"],
+  "End1":["Tym razem nikt nie musiał tłumaczyć.","This time nobody had to translate.","Diesmal musste niemand übersetzen."],
   "names":["Polski","English","Deutsch"],
   "chief":["Chief Paw","Chief Paw","Chief Paw"],
   "teddy":["Teddy","Teddy","Teddy"],
@@ -822,7 +921,7 @@ function short(n){
   return a.split(' / ')[n-1]+' '+b;
 }
 // CONTENT
-const tasks={},stories={intro:[['narrator','I1'],['rana','I2'],['teddy','I3'],['chief','I4']],endStep:[['chief','end']]};
+const tasks={},stories={intro:[['narrator','I1'],['rana','I2'],['teddy','I3'],['chief','I4']],endChapter:[['rana','End0'],['narrator','End1']]};
 function task(id,cost,needs,looks,a,b,reward=1){
   tasks[id]={cost,needs,looks,reward};
   stories['beat'+id]=[[a,id+'0'],[b,id+'1']];
@@ -833,6 +932,14 @@ task('T03',2,['T02'],['light','dark','check'],'chief','teddy');
 task('T04',2,['T02'],['gingham','flowers','lace'],'teddy','chief');
 task('T05',2,['T03','T04'],['plaid','wicker','bones'],'teddy','chief');
 task('T06',2,['T05'],['steel','blue','dots'],'rana','teddy',2);
+task('T07',2,['T06'],['cream','mint','sun'],'teddy','chief');
+task('T08',1,['T07'],['green','white','honey'],'chief','teddy');
+task('T09',1,['T08'],['green','mustard','plaid'],'teddy','chief');
+task('T10',1,['T09'],[],'teddy','chief');
+task('T11',2,['T10'],['white','wood','green'],'chief','teddy');
+task('T12',1,['T11'],['hollyhock','sunflower','marigold'],'teddy','chief');
+task('T13',1,['T11'],['red','green','blue'],'teddy','chief');
+task('T14',1,['T12','T13'],['white','cushions'],'chief','teddy',2);
 const jobs=Object.keys(tasks);
 const done=id=>!!save.tasks[id]?.done;
 function taskState(id){
@@ -849,6 +956,19 @@ function fresh(){
     paws:0,brooms:3,levels:{},tasks:{},seen:{}};
 }
 const record=()=>({won:false,best:0,tries:0,lossStreak:0});
+function usableAttempt(a){
+  if(!a||!ids.includes(a.level)||!Number.isFinite(a.seed)) return false;
+  const s=a.state,def=SIM.levels[a.level];
+  if(!s||s.lv!==a.level||s.seed!==a.seed||s.over!==null||s.kinds!==def.kinds||
+     !Number.isInteger(s.moves)||s.moves<=0||!Number.isInteger(s.rs)||s.rs<0||s.rs>4294967295) return false;
+  const array=(xs,n,ok)=>Array.isArray(xs)&&xs.length===n&&xs.every(ok);
+  for(const [key,max] of Object.entries({t:7,sp:3,burr:1,mud:2,box:3,hole:1}))
+    if(!array(s[key],56,v=>Number.isInteger(v)&&v>=(key==='t'?-1:0)&&v<=max)) return false;
+  if(!array(s.queue,7,q=>Array.isArray(q)&&q.every(Number.isInteger))||!Array.isArray(s.ev)) return false;
+  if(!array(s.goals,def.goals.length,(g,i)=>g&&g.type===def.goals[i].type&&g.kind===def.goals[i].kind&&
+     Number.isInteger(g.have)&&Number.isInteger(g.need)&&g.have>=0&&g.have<=g.need)) return false;
+  return s.t.every((v,i)=>!!s.hole[i]===(def.map[i/7|0][i%7]==='#')&&(v===-1)===!!(s.box[i]||s.hole[i]));
+}
 function read(){
   const base=fresh(),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
   const count=x=>Number.isSafeInteger(x)&&x>=0;
@@ -871,13 +991,24 @@ function read(){
       const t=s.tasks[id]={done:false,look:tasks[id].looks[0]??null,...s.tasks[id]};
       if(typeof t.done!=='boolean'||(t.look!==null&&typeof t.look!=='string')) return fresh();
     }
-    for(const k of [...Object.keys(stories),...ids.map(id=>'tip'+id)])
+    for(const k of ['garden',...Object.keys(stories),...ids.map(id=>'tip'+id)])
       if(k in s.seen&&typeof s.seen[k]!=='boolean') return fresh();
+    if(usableAttempt(s.attempt)&&s.levels[s.attempt.level]) s.attempt.state.brooms=s.brooms;
+    else delete s.attempt;
     return s;
   }catch(e){return fresh();}
 }
 let save=read();
-function write(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+function write(){
+  if(save.attempt) save.attempt.state.brooms=save.brooms;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}
+}
+function saveLevel(){
+  if(state.over) delete save.attempt;
+  else save.attempt={level:state.lv,seed:state.seed,state};
+  write();
+  if(state.over||!state.ev.length) updateHome();
+}
 function pay(id,look,skip){
   const t=taskState(id);
   if(!t||t.status==='locked') return {ok:false,reason:'locked'};
@@ -890,7 +1021,8 @@ function pay(id,look,skip){
   save.brooms+=reward;
   if(skip){
     save.seen['beat'+id]=true;
-    if(id==='T06') save.seen.endStep=true;
+    if(id==='T09') save.seen.garden=true;
+    if(id==='T14') save.seen.endChapter=true;
     if(state&&real) state.brooms=save.brooms;
   }
   write();
@@ -1258,22 +1390,284 @@ function dog(lying){
     }
     place(0,-1,.78,()=>face('rana',true),-.08);
   }
+  paintSpots(lying);
 }
-// Positions relative to the base of the wall, back to front.
-const zones=[
+const wallColors={cream:'#EFE3C8',mint:'#BFDCCB',sun:'#F2CF6B'};
+function wallpaper(look,w,h){
+  rect(0,0,w,h,0,wallColors[look]||'#cbc0a9');
+  for(let x=3;x<w;x+=22) rect(x,0,5,h,0,look?'#78543012':'#a0907120');
+}
+function pinePicture(){
+  rect(0,0,47,32,2,'#975634',INK);
+  rect(3,3,41,26,1,'#CFE3EA',GOLD);
+  paint('M4 23Q12 17 26 23L43 19V28H4Z',MILK);
+  dot(35,10,3,GOLD);
+  rect(20,19,3,8,1,INK);
+  paint('M21 5L14 15H17L10 23H32L26 15H28Z',GREEN);
+}
+function tiledStove(top,look){
+  const tile={green:'#5E8F6A',white:'#ECE8DF',honey:'#D9A44A'}[look];
+  rect(29,-top,22,top+6,3,'#544f49');
+  rect(32,-top,6,top,1,'#84807a');
+  for(let y=-15;y>-top;y-=63) rect(26,y,28,5,2,'#363538');
+  rect(0,0,78,180,11,'#fff5d8','#725038',2);
+  for(let y=2;y<177;y+=25) for(let x=2;x<77;x+=25){
+    rect(x,y,24,24,5,tile);
+    rect(x+3,y+3,18,18,4,null,'#5443263a');
+    if(look==='white') dot(x+12,y+12,3,BLUE);
+    else sew(rect(x+5,y+5,14,14,4));
+  }
+  for(const y of [-3,95,172]){
+    rect(-4,y,86,9,4,tile,'#544326');
+    stroke(new Path2D('M0 '+(y+3)+'h78'),MILK,1);
+  }
+  rect(12,111,54,55,7,'#3d3630','#806d53',3);
+  sew(rect(16,115,46,47,5),'#d0b894');
+  rect(21,123,36,23,6,'#F29B38');
+  paint('M25 146Q20 137 32 131Q29 141 36 137L43 124Q43 135 50 135L54 146Z','#ffde76');
+  stroke('M29 123V146M39 123V146M49 123V146M21 135H57','#493429',4);
+  rect(31,152,16,5,2,'#b99563');dot(64,139,4,GOLD,INK);
+}
+function armchair(look){
+  const hue={green:'#4F7F55',mustard:'#C9A23A',plaid:'#F1E6D0'}[look];
+  function pad(x,y,w,h,r){
+    const p=rect(x,y,w,h,r,hue,'#694127',1.8);
+    if(look==='plaid'){
+      c.save();c.clip(p);
+      for(let j=3;j<Math.max(w,h);j+=12){
+        rect(x+j,y,3,h,0,RED);rect(x,y+j,w,3,0,RED);
+      }
+      c.restore();
+    }
+    sew(rect(x+4,y+4,w-8,h-8,r-3));
+  }
+  for(let x of [10,23,74,87]) rect(x,x===10||x===87?89:85,10,19,3,'#51321f');
+  pad(7,0,93,85,24);
+  for(let x of [35,71]){
+    stroke('M'+(x-5)+' 21l10 10m0 -10l-10 10','#58391860');
+    dot(x,26,3,'#744230');dot(x,25,2,GOLD);
+  }
+  rect(9,73,90,22,7,hue,'#623b23',2);sew('M16 88H90');
+  pad(12,53,85,29,12);
+  for(let x of [0,83]) pad(x,43,24,46,12);
+}
+function framedSlipper(){
+  rect(-25,-25,50,50,3,'#D9B37A','#794522',2);
+  rect(-20,-20,40,40,1,MILK,'#a56c3b',2);
+  sew(rect(-17,-17,34,34,1),'#cca373');
+  place(-18,-5,.92,slipper,-.2);
+}
+function paintSpots(lying){
+  const paint=wallColors[lookFor('T07')];
+  if(!paint) return;
+  for(const [x,y] of lying?[[70,9],[79,16],[88,10]]:[[64,54],[70,62],[62,69]]) dot(x,y,2,paint);
+}
+
+// The gate and all five garden jobs share a baseline at the top of the lawn.
+function pine(){
+  paint('M-29 0Q-38 -2 -15 -33Q-28 -29 -11 -56Q-16 -57 -5 -80Q0 -92 5 -80Q16 -57 11 -56Q28 -29 15 -33Q38 -2 29 0Z','#295844');
+  sew('M-23 -8L-5 -34L-13 -33L-3 -57L0 -71','#68937a');
+}
+function cottage(){
+  rect(4,-98,166,101,6,'#efdfb9','#79462c',2);
+  for(let y=-85;y<0;y+=13) rect(4,y,166,2,1,'#c59e663d');
+  rect(0,-7,174,10,3,'#a77951');
+  rect(130,-147,19,51,2,'#aa5541');rect(127,-149,25,7,2,'#7f4831');
+  const roof=paint('M-9 -93L29 -146H143L183 -93Z','#885032','#5c3726',3);
+  c.save();c.clip(roof);
+  for(let j=0;j<3;j++) for(let i=0;i<10;i++)
+    place(i*23-12*j,-135+j*16,1,()=>stroke('M0 0Q10 10 23 0','#b57145',3));
+  c.restore();
+  sew('M0 -98L31 -141H141L174 -98Z');
+  rect(-9,-96,193,7,3,'#60351f');
+  place(95,-84,.41,()=>door(lookFor('T02')));
+  place(20,-73,.46,()=>windowArt(lookFor('T04')));
+}
+function appleTree(){
+  paint('M-25 43Q-6 7 -14 -54L-42 -86L-35 -91L-7 -67L-1 -108H10L7 -72L39 -100L43 -92L12 -52Q8 15 27 43Z','#875333','#603824',2);
+  stroke('M-6 28Q2 3 -6 -37M5 -1L4 -39','#ae7750',3);
+  const canopy='M-74 -106C-89 -133 -65 -159 -43 -158C-32 -191 16 -195 33 -171C61 -173 84 -145 73 -122C99 -85 66 -55 46 -60C38 -31 2 -31 -15 -48C-52 -33 -91 -60 -74 -106Z';
+  paint(canopy,'#468354','#326b42',2);
+  place(0,-7,.93,()=>sew(canopy,'#b3cf85',1.5));
+  for(const [x,y,a] of [[-60,-110,-.5],[-10,-166,.3],[39,-137,1],[9,-88,-.5],[-34,-68,.7],[52,-77,-1],[-32,-124,-1],[63,-105,.1]]){
+    place(x,y,1,()=>{
+      paint('M0 0Q-17 1 -16 -12Q-2 -13 0 0M3 -1Q2 -17 13 -15Q16 -1 3 -1','#7dad5a');
+    },a);
+  }
+  for(const [x,y] of [[-44,-136],[13,-149],[50,-113],[-8,-108],[-48,-83],[18,-66]]){
+    place(x,y,1,()=>{
+      stroke('M0 0L3 -15',INK,2.4);
+      oval(-4,-12,6,3,'#c9d66b');
+      paint('M0 -8C-16 -15 -13 11 -3 10L0 9C10 16 19 -14 0 -8','#d74b39','#83372d',1.4);
+      stroke('M-6 -4L-7 0','#ffe2ab',2);
+    });
+  }
+}
+function lawn(h,mown){
+  rect(0,0,360,h,0,mown?'#7FB069':'#939a72');
+  if(mown) for(let y=0;y<h;y+=46) rect(0,y,360,23,0,'#73A35E');
+  for(let i=0;i<48;i++) place((i*137)%360,(i*53)%h,.7,()=>stroke('M0 0L-3 -5M1 0L5 -4',i%2?'#456e3e':'#c6cf82',2));
+}
+function balls(){
+  for(const [x,y] of [[0,18],[26,18],[13,0]]) place(x,y,.32,()=>piece(1));
+}
+function weeds(){
+  for(const [x,y,k] of [[21,67,1],[102,88,1.3],[218,67,.94],[320,91,1.2],[172,137,1.35],
+    [53,161,1.45],[118,202,1.15],[236,185,1.6],[331,189,1.15],[18,211,1]]){
+    place(x,y,k,()=>{
+      oval(0,0,28,5,'#51573966');
+      for(const a of [-.9,-.47,.05,.6,.97]) place(0,0,1,()=>{
+        paint('M0 0L-9 -15L-4 -14L-11 -29L-5 -26L-8 -41L-3 -38L0 -57L8 -34L5 -36L10 -22L4 -26L8 -12L4 -14Z',a<0?'#68754e':'#58694a','#46543a');
+        stroke('M0 -2V-39','#acaf7a',1);
+      },a,1-Math.abs(a)*.35);
+      if(x===172) place(-15,-11,1,()=>{
+        paint('M0 0L1 -40H23L22 -17Q42 -16 39 -2Z','#975834','#522f1b',2);
+        rect(-2,-43,28,7,2,'#6d4223');
+        stroke('M1 -1H39','#432e1f',5);sew('M6 -33V-10H29');
+      },-.35);
+    });
+  }
+}
+function pickets(look,count,missing=[]){
+  const tone={white:'#F3F0E8',wood:'#A9774A',green:'#4F8A5B'}[look]||'#998d7d';
+  for(let y of [14,39]) rect(0,y,count*18,9,1,look?'#815333':'#756a60');
+  for(let i=0;i<count;i++) if(look||!missing.includes(i)) place(9+i*18,54,1,()=>{
+    if(look==='wood') rect(-8,-54,16,54,2,tone,'#704531');
+    else paint('M-7 0V-46L0 -55L7 -46V0Z',tone,'#725845',1.2);
+    stroke('M-4 -6V-39','#fff8dc55');
+    if(look==='wood') stroke('M2 -9Q6 -29 1 -47','#715032');
+    for(let y of [-35,-11]) dot(0,y,1.45,'#64452a');
+  },look?0:[-.14,.13,.04,-.2][i%4]);
+}
+function fence(look){
+  for(const x of [0,216]) place(x,0,1,()=>pickets(look,8,x?[3]:[1,5]));
+  place(144,0,1,()=>{
+    pickets(look,4);
+    stroke('M7 43L63 18',look?'#996337':'#736454',7);
+    rect(-4,14,18,6,2,INK);
+    if(look) rect(-4,40,18,6,2,INK);
+    dot(63,19,4,GOLD,INK);
+  },look?0:.32);
+}
+function flowerBed(look){
+  oval(66,67,66,15,'#895638','#5c3924',1.5);
+  for(let i=0;i<13;i++) oval(i*9+12,65+(i%3)*4,4,2,'#633c27');
+  if(!look){
+    stroke('M22 65L26 39L19 19L10 25M25 42L38 32M96 68L90 41L95 27M90 41L83 31','#7d7366',4);
+    return;
+  }
+  const low=look==='marigold',rose=look==='hollyhock';
+  for(let i=0;i<(low?6:3);i++) place(low?14+i*21:23+43*i,66,1,()=>{
+    const h=low?20+i%2*8:i===1?58:45;
+    stroke('M0 0V-'+h,GREEN,4);
+    for(const d of [-1,1]) place(0,d*4-7,d,()=>{
+      paint('M0 1Q0 -17 22 -15Q17 2 0 1',GREEN);
+      stroke('M2 -1L15 -10','#86ae57',1);
+    },0,1);
+    if(rose){
+      for(let j=0;j<3;j++) flower((j%2?7:-6),-h+j*13,.93,'#E58FA8');
+    } else if(low){
+      flower(0,-h,1.04,'#F08A24');flower(0,-h,.68,'#ffb42c');
+      dot(0,-h,4,'#e7691c');
+    } else {
+      for(let j=0;j<13;j++) place(0,-h,1,()=>oval(0,-12,4,8,'#F2C230'),j*Math.PI*2/13);
+      dot(0,-h,10,'#724126');
+      sew(dot(0,-h,7),'#d39549',2);
+    }
+  });
+}
+function kennel(look){
+  if(!look){
+    for(let i=0;i<4;i++) place(4,42+i*12,1,()=>{
+      rect(0,0,96,12,2,'#988d7e','#645448');stroke('M7 6H68','#786958');dot(87,6,2,INK);
+    },i%2?.13:-.15);
+    place(81,48,1,()=>{
+      paint('M0 1H43L38 18L41 24L35 40H5L7 29L3 22Z','#97968e','#50493f',2);
+      oval(21,1,22,6,'#56554b','#c0bdb0',3);
+      stroke('M2 9Q22 45 42 10M6 22L20 26L6 29','#555047',2);
+    },.15);
+    return;
+  }
+  const hue={green:'#4F8A5B',red:RED,blue:BLUE}[look];
+  paint('M11 92V38L62 6L113 38V92Z','#e7b467','#805333',2);
+  for(let y=42;y<92;y+=12) rect(12,y,100,2,1,'#b67e46');
+  paint('M36 93V66A26 26 0 0 1 88 66V93','#36251d','#ffe0a2',5);
+  paint('M0 36L62 -5L124 36L117 48L62 12L7 48Z',hue,'#5e3b2a',2);
+  sew('M7 37L62 1L117 37');
+  place(53,18,.18,()=>paw(hue));
+}
+function bench(look){
+  const tone=look==='white'?'#F1EEE6':look?'#A9774A':'#938473';
+  for(const x of [13,111]) place(x,0,1,()=>{
+    rect(0,0,11,82,3,tone,'#603e29');
+  },!look&&x===111?-.23:0);
+  for(let i=0;i<2;i++) place(3,5+i*18,1,()=>{
+    rect(0,0,131,15,3,tone,'#70513b');sew('M6 4H125');
+    for(let x of [15,113]) dot(x,8,2,'#5c432e');
+  },look?0:.06);
+  if(!look){
+    paint('M0 44L68 62L60 66L67 77L0 61ZM138 44L68 63L75 68L69 77L138 61Z',tone,'#544737',2);
+    return;
+  }
+  rect(0,48,137,15,4,tone,'#684730',2);
+  stroke('M5 53H131','#fff9de99',2);
+  if(look==='cushions') for(const x of [19,72]) place(x,24,1,()=>{
+    rect(0,0,46,29,9,x===19?RED:'#F1E6D0','#703a28');
+    sew(rect(4,4,38,21,6),x===19?THREAD:'#b7784a');
+    dot(23,14,2,'#a55939');
+  },x===19?-.07:.06);
+}
+function garden(top,bottom){
+  const mown=done('T10')&&!(anim?.job==='T10'&&anim.progress<.52);
+  rect(0,-top,360,top,0,'#CFE3EA');
+  place(45,-top+8,.9,()=>layer(()=>{
+    const cloud='M0 32Q-8 9 19 14C28 -6 52 -4 57 13Q84 7 87 32Z';
+    paint(cloud,MILK);place(6,5,.85,()=>sew(cloud,'#c7c1af'));
+  }));
+  for(let j=0;j<13;j++) place(j*31-6,1,1+(j%3)*.22,pine);
+  place(0,-9,1,()=>lawn(bottom+10,mown));
+  place(19,-23,1,()=>layer(cottage));
+  place(276,-2,1,()=>layer(appleTree));
+  const house=lookFor('T13');
+  if(!house) place(151,-72,.66,()=>layer(()=>dog(false)));
+  place(0,0,1,()=>layer(()=>fence(lookFor('T11'))));
+  place(9,14,1,()=>layer(()=>flowerBed(lookFor('T12'))));
+  place(14,101,.97,()=>layer(()=>kennel(house)));
+  place(211,61,1,()=>layer(()=>bench(lookFor('T14'))));
+  if(house) place(89,163,.86,()=>layer(()=>dog(true)));
+  if(mown) place(140,90,1,()=>layer(balls));
+  else layer(weeds);
+}
+
+// Back to front, in the coordinates used to draw each picture.
+const roomZones=[
+ ['T07',0,-500,360,500,204,-36],
  ['T03',0,0,360,235,192,132],
  ['T02',11,-207,103,214,65,-105],
  ['T04',123,-203,131,150,185,-134],
- ['stove',267,-174,87,185],['crate',240,4,81,69],
+ ['T08',260,-179,96,189,310,-94],
  ['T05',13,86,142,69,81,128],
  ['T06',243,85,110,72,296,119],
  ['T01',105,-35,129,120,170,28]
 ];
-const zone=id=>zones.find(z=>z[0]===id);
+const gardenZones=[
+ ['T11',0,-5,360,68,181,29],
+ ['T12',6,10,140,87,73,58],
+ ['T13',11,96,127,101,70,148],
+ ['T14',206,58,150,90,278,98],
+ ['T10',0,-9,360,400,202,157]
+];
+function zones(){
+  if(view()==='garden') return gardenZones;
+  const seat=lookFor('T09')?['T09',208,-31,109,110,261,23]:['T09',240,4,81,69,279,36];
+  return [...roomZones.slice(0,5),seat,...roomZones.slice(5)];
+}
+const baseline=()=>view()==='garden' ? .5 : .61;
+const zone=id=>zones().find(z=>z[0]===id);
 function taskCenter(id){
   const z=zone(id),r=$('scene').getBoundingClientRect();
-  if(!z) return null;
-  return {x:r.x+z[5]*r.width/360,y:r.y+r.height*.61+z[6]*roomScale};
+  if(!z||id>'T10'&&!done('T10')) return null;
+  return {x:r.x+z[5]*r.width/360,y:r.y+r.height*baseline()+z[6]*roomScale};
 }
 function lookFor(id){
   if(anim?.job===id&&anim.progress<.52) return null;
@@ -1284,6 +1678,7 @@ function lookFor(id){
 }
 function swatch(cv,id,look){
   art(cv,144,112,()=>{
+    if(id==='T01') place(11,40,2.95,()=>layer(slipper),-.22);
     if(id==='T02') place(43,5,.51,()=>layer(()=>door(look)));
     if(id==='T03'){
       c.save();c.clip(rect(6,12,132,88,10));
@@ -1291,6 +1686,21 @@ function swatch(cv,id,look){
     }
     if(id==='T04') place(31,12,.73,()=>layer(()=>windowArt(look)));
     if(id==='T05') place(5,22,1,()=>layer(()=>bed(look)));
+    if(id==='T07'){
+      c.save();c.clip(rect(6,7,132,97,9));
+      place(6,7,1,()=>wallpaper(look,132,97));
+      place(37,34,1.48,()=>layer(pinePicture));c.restore();
+    }
+    if(id==='T08') place(50,9,.54,()=>layer(()=>tiledStove(13,look)));
+    if(id==='T09') place(22,5,.93,()=>layer(()=>armchair(look)));
+    if(id==='T10'){
+      c.save();c.clip(rect(6,8,132,96,10));lawn(112,true);
+      place(24,16,1.58,()=>layer(balls));c.restore();
+    }
+    if(id==='T11') place(7,23,1.2,()=>layer(()=>pickets(look,6)));
+    if(id==='T12') place(7,17,.98,()=>layer(()=>flowerBed(look)));
+    if(id==='T13') place(11,13,.97,()=>layer(()=>kennel(look)));
+    if(id==='T14') place(8,15,.93,()=>layer(()=>bench(look)));
     if(id==='T06') place(6,21,1.3,()=>layer(()=>bowls(look)));
   },144);
 }
@@ -1301,23 +1711,37 @@ function buildRoom(){
   setup(el,w,h);setup(roomBase,w,h,360);
   const k=w/360;
   roomScale=Math.min(h/418,k*1.22);
-  const ry=roomScale/k,top=h*.61/roomScale,bottom=h*.39/roomScale;
+  const ry=roomScale/k,top=h*baseline()/roomScale,bottom=h/roomScale-top;
   c.scale(1,ry);c.translate(0,top);
-  rect(0,-top,360,top,0,'#cbc0a9');
-  for(let x=3;x<360;x+=22) rect(x,-top,5,top,0,'#a0907120');
+  if(view()==='garden') garden(top,bottom);
+  else interior(top,bottom);
+  // Tiny cut fibres break up the large flat paper pieces.
+  for(let i=0;i<1800;i++) rect((i*71.37)%360,((i*i*.0763)% (top+bottom))-top,1.6,.65,0,i%2?'#fffffd33':'#4525051b');
+  drawRoom(0);
+}
+function interior(top,bottom){
+  const wall=lookFor('T07'),stoveLook=lookFor('T08'),seat=lookFor('T09');
+  place(0,-top,1,()=>wallpaper(wall,360,top));
   rect(0,-top,360,19,0,'#775638');sew(rect(3,-top+3,354,12,2));
   for(let x=0;x<360;x+=113) rect(x,-top,12,top,1,'#876849');
   rect(0,-18,360,20,1,'#70513b');
-  stroke('M95 -248L83 -226L92 -212L82 -172L106 -143 M262 -250L258 -189L266 -170L259 -148L268 -96','#6e5947',1.8);
-  rect(131,-51,47,30,1,'#e1d7c4');dot(153,-48,2,INK);
-  paint('M191 -50 L219 -57 L251 -46 L246 -16 L205 -16 L186 -28Z','#9a8877');
-  for(let i=0;i<4;i++) rect(193+(i%2)*24+Math.floor(i/2)*6,-44+Math.floor(i/2)*13,22,11,2,'#b07159');
+  if(wall) place(131,-53,1,()=>layer(pinePicture));
+  else {
+    stroke('M95 -248L83 -226L92 -212L82 -172L106 -143 M262 -250L258 -189L266 -170L259 -148L268 -96','#6e5947',1.8);
+    rect(131,-51,47,30,1,'#e1d7c4');dot(153,-48,2,INK);
+    paint('M191 -50 L219 -57 L251 -46 L246 -16 L205 -16 L186 -28Z','#9a8877');
+    for(let i=0;i<4;i++) rect(193+(i%2)*24+Math.floor(i/2)*6,-44+Math.floor(i/2)*13,22,11,2,'#b07159');
+  }
   floor(lookFor('T03'),360,bottom);
   const crooked=!lookFor('T02');
-  place(crooked?13:15,-202,1,()=>layer(()=>door(lookFor('T02'))),crooked?-.10472:0);
+  const doorHeight=done('T14')?Math.min(202,top-83):202;
+  place(crooked?13:15,-doorHeight,1,()=>layer(()=>door(lookFor('T02'))),crooked?-.10472:0,doorHeight/202);
+  if(done('T14')) place(63,-doorHeight-35,1,()=>layer(framedSlipper),Math.PI/60);
   place(134,-191,.94,()=>layer(()=>windowArt(lookFor('T04'))));
-  place(272,-173,1,()=>layer(()=>stove(Math.ceil(top-164))));
-  place(241,22,1,()=>layer(crate));
+  const pipe=Math.ceil(top-164);
+  place(272,-173,1,()=>layer(()=>stoveLook?tiledStove(pipe,stoveLook):stove(pipe)));
+  if(seat) place(208,-31,1,()=>layer(()=>armchair(seat)));
+  else place(241,22,1,()=>layer(crate));
   place(16,91,1,()=>layer(()=>bed(lookFor('T05'))));
   place(248,95,1,()=>layer(()=>bowls(lookFor('T06'))));
   const lying=!!lookFor('T05');
@@ -1327,19 +1751,17 @@ function buildRoom(){
     place(0,-top,1,()=>{
       stroke('M0 0L52 50 M0 81L78 0 M0 41L41 0 M0 19L19 0 M0 0L22 62 M0 0L61 19','#eeeada',1.2);
     });
-  } else place(111,63,1,slipper,.25);
-  // Tiny cut fibres break up the large flat paper pieces.
-  for(let i=0;i<1800;i++) rect((i*71.37)%360,((i*i*.0763)% (top+bottom))-top,1.6,.65,0,i%2?'#fffffd33':'#4525051b');
-  drawRoom(0);
+  } else if(!done('T14')) place(111,63,1,slipper,.25);
 }
 function drawRoom(time){
   const el=$('scene');
   if(!el.width) return;
   c=el.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(roomBase,0,0);
   c.scale(el.width/360,el.width/360);
-  const y=k=>(el.height*.61+k*roomScale*SCALE)*360/el.width;
+  const y=k=>(el.height*baseline()+k*roomScale*SCALE)*360/el.width;
   if(!anim&&card()!=='looks') for(const id of openJobs()){
     const z=zone(id);
+    if(!z) continue;
     place(z[5],y(z[6])+(motion?Math.sin(time/460)*3:0),1,()=>{
       layer(()=>dot(0,0,26,MILK,'#a16a38',2));sew(dot(0,0,22),'#c18a4d');
       place(-19,-13,.25,()=>paw('#784621'));
@@ -1426,7 +1848,11 @@ function piece(k,sp=0,burr=0){
   if(sp===3) for(let j=0;j<3;j++) place(52,50,1+j*.53,()=>{
     stroke('M0 -19 Q21 0 0 19',INK,9);stroke('M0 -19 Q21 0 0 19',MILK,5);
   });
-  if(burr) for(const [x,y] of [[21,24],[38,54],[70,72]]) place(x,y,1,()=>{
+  if(burr) burrs(false);
+}
+function burrs(chip){
+  const centers=chip?[[27,31],[72,31],[50,70]]:[[21,24],[38,54],[70,72]];
+  for(const [x,y] of centers) place(x,y,chip?1.38:1,()=>{
     for(let i=0;i<6;i++) place(0,0,1,()=>stroke('M-18 0H18','#444b1b',4),i*.52);
     dot(0,0,12,'#8a9638');dot(-2,-3,5,'#666022');
   });
@@ -1447,6 +1873,9 @@ function tipPicture(id){
   } else if(id==='L04'){puddle(1);place(16,16,.68,()=>piece(0));}
   else if(id==='L06'||id==='L08') boxArt(id==='L06'?1:2);
   else if(id==='L03') piece(1,1);
+  else if(id==='L11') piece(1,0,1);
+  else if(id==='L12'){puddle(2);place(16,16,.68,()=>piece(0));}
+  else if(id==='L14') piece(7);
   else if(id==='L05') piece(2,3);
   else piece(6);
 }
@@ -1458,6 +1887,14 @@ function howPicture(i){
   if(i===5){place(25,3,.46,()=>door('green'));place(48,38,.51,paw);}
 }
 function glyph(type){
+  if(type==='album'){
+    rect(11,7,78,87,9,'#744326');
+    rect(15,13,70,76,6,MILK);
+    rect(11,5,77,76,7,GREEN);
+    sew(rect(16,10,67,65,4),THREAD,2);
+    stroke('M27 8V78','#94b992',4);
+    place(32,19,.49,()=>paw('#ffda88'));
+  }
   if(type==='gear'){
     for(let n=0;n<8;n++) place(50,50,1,()=>rect(-7,-42,14,18,4,GREEN),n*Math.PI/4);
     dot(50,50,33,GREEN);dot(50,50,14,MILK);
@@ -1631,9 +2068,9 @@ board.onpointerup=e=>{
 };
 $('scene').onclick=e=>{
   if(card()!=='none'||anim) return;
-  const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.x)*360/r.width,y=(e.clientY-r.y-r.height*.61)/roomScale;
-  for(const [id,a,b,w,h] of [...zones].reverse()){
-    if(id==='T01'&&done(id)) continue;
+  const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.x)*360/r.width,y=(e.clientY-r.y-r.height*baseline())/roomScale;
+  for(const [id,a,b,w,h] of [...zones()].reverse()){
+    if((id==='T01'||id==='T10')&&done(id)) continue;
     if(x<a||x>a+w||y<b||y>b+h) continue;
     const t=taskState(id);
     if(t?.status==='open') showTask(id);
@@ -1683,7 +2120,7 @@ function act(u,drag){
         if(firstWin) save.paws++;
         l.won=true;l.best=Math.max(l.best,state.moves);l.lossStreak=0;
       } else if(state.over==='lost') l.lossStreak++;
-      if(state.over||u.type==='broom') write();
+      saveLevel();
     }
     hud();
   } else note(180,88,.19);
@@ -1775,23 +2212,40 @@ function go(where){
   state=null;body.dataset.screen=where;
   $('mix').hidden=true;show();
 }
+const view=()=>body.dataset.view;
+function setView(name){
+  if(name==='room'||name==='garden'&&done('T09')){
+    body.dataset.view=name;
+    updateHome();
+  }
+}
 function updateHome(){
   const wallet=$('wallet');
   wallet.dataset.paws=save.paws;wallet.replaceChildren();icon(wallet,24,paw);wallet.append(String(save.paws));
   label(wallet,tr('wallet')+' '+save.paws);
-  const job=openJobs()[0],next=nextLevel();
+  const open=openJobs(),job=open[0],resume=save.attempt?.level,next=resume||nextLevel();
+  $('tabs').hidden=!done('T09');
+  for(const name of ['room','garden']){
+    const b=$('tab-'+name);
+    b.hidden=$('tabs').hidden;
+    b.setAttribute('aria-pressed',view()===name);
+    b.querySelector('canvas')?.remove();
+    if(open.some(id=>(id>='T10')===(name==='garden'))) icon(b,18,paw);
+  }
   $('next-task').hidden=!job;
   $('next-task').textContent=job?tr('nextTask',{task:tr(job),cost:paws(tasks[job].cost)}):'';
   $('btn-level').dataset.level=next||'replay';
-  named($('btn-level'),next?tr('playLevel',{n:+next.slice(1)}):tr('playAgain'));
+  if(resume) $('btn-level').dataset.resume='1';
+  else delete $('btn-level').dataset.resume;
+  named($('btn-level'),next?tr(resume?'resume':'playLevel',{n:+next.slice(1)}):tr('playAgain'));
   if(screen()==='home') buildRoom();
 }
 function pending(){
   for(const id of jobs) if(done(id)&&!save.seen['beat'+id]){story('beat'+id);return;}
-  if(done('T06')&&!save.seen.endStep) story('endStep');
+  if(done('T14')&&!save.seen.endChapter) story('endChapter');
 }
 function home(){
-  go('home');updateHome();pending();
+  go('home');setView('room');pending();
 }
 function hud(){
   $('level').textContent=tr('level',{n:+state.lv.slice(1)||state.lv});
@@ -1810,7 +2264,7 @@ function hud(){
       if(g.type==='box') boxArt(1);
       if(g.type==='mud') puddle(1);
       if(g.type==='cone') piece(7);
-      if(g.type==='burr') piece(1,0,1);
+      if(g.type==='burr') burrs(true);
     });
     if(met) icon(chip,22,()=>stroke('M12 52L40 82L90 15',GREEN,14));
     else chip.append(count);
@@ -1827,12 +2281,13 @@ function startLevel(level,seed,opts={},tips=false){
   const id=definition.id,options={...opts};
   if(real){
     const l=save.levels[id]||(save.levels[id]=record());
-    l.tries++;write();
+    l.tries++;
     if(seed==null) seed=Number(id.slice(1))*1000+l.tries;
     if(options.extraMoves===undefined) options.extraMoves=mercy(id);
     options.brooms=save.brooms;
   }
   state=SIM.newState(definition,seed??1,options);
+  if(real) saveLevel();
   firstWin=false;point=id==='L01';
   sizeBoard();hud();resetHint();drawBoard(0);
   const key='tip'+id;
@@ -1840,6 +2295,15 @@ function startLevel(level,seed,opts={},tips=false){
     $('tip-text').textContent=tr(key);art($('tip-art'),120,120,()=>tipPicture(id));show('tip');
   } else if(state.over) result();
   return clone(state);
+}
+function resumeLevel(){
+  go('play');
+  real=true;firstWin=false;
+  state=save.attempt.state;
+  definition=SIM.levels[state.lv];
+  point=state.lv==='L01'&&(!state.ev.length||
+    state.ev[0]==='broom'&&state.moves===definition.moves+mercy(state.lv));
+  sizeBoard();hud();resetHint();drawBoard(0);
 }
 function result(){
   const win=state.over==='won',bonus=real&&!win?mercy(state.lv):0;
@@ -1860,18 +2324,35 @@ function result(){
   if(win){vibrate(30);note(486,739,.3);note(740,960,.3,.13);}
   show('result');
 }
-function story(key){
-  beat=key;line=0;updateStory();show('story');
+let albumReplay=false;
+function album(){
+  const list=$('photos'),photos=jobs.filter(done);
+  list.replaceChildren();
+  $('album-empty').hidden=photos.length>0;
+  list.hidden=!photos.length;
+  for(const id of photos){
+    const b=document.createElement('button'),cv=document.createElement('canvas'),cap=document.createElement('span');
+    b.className='photo';b.dataset.task=id;
+    cap.className='caption';cap.textContent=tr(id+'0');
+    label(b,tr(id)+'. '+cap.textContent);
+    swatch(cv,id,lookFor(id));
+    b.append(cv,cap);list.append(b);
+    b.onclick=()=>story('beat'+id,true);
+  }
+  show('album');list.scrollTop=0;
+}
+function story(key,replay=false){
+  albumReplay=replay;beat=key;line=0;updateStory();show('story');
 }
 function updateStory(){
   const [speaker,key]=stories[beat][line],last=line===stories[beat].length-1,narr=speaker==='narrator';
   $('story-speaker').dataset.speaker=speaker;
   $('story-speaker').textContent=narr?'':tr(speaker);
   $('story-speaker').hidden=$('bust').hidden=narr;
-  if(!narr) art($('bust'),106,106,()=>place(3,1,.94,()=>face(speaker,line%2===1||speaker==='rana'||beat==='endStep')));
+  if(!narr) art($('bust'),106,106,()=>place(3,1,.94,()=>face(speaker,line%2===1||speaker==='rana')));
   $('story-text').textContent=tr(key);
   const reward=$('story-reward');
-  reward.hidden=!(last&&beat.startsWith('beat'));
+  reward.hidden=albumReplay||!(last&&beat.startsWith('beat'));
   reward.replaceChildren();
   if(!reward.hidden){
     icon(reward,30,broom);reward.append(tr('plusBroom').split(' / ')[tasks[beat.slice(4)].reward-1]);
@@ -1880,7 +2361,13 @@ function updateStory(){
 }
 function advance(){
   if(++line<stories[beat].length){updateStory();return;}
-  save.seen[beat]=true;write();
+  if(albumReplay){albumReplay=false;show('album');return;}
+  save.seen[beat]=true;
+  if(beat==='beatT09'&&!save.seen.garden){
+    save.seen.garden=true;setView('garden');
+  }
+  if(beat==='endChapter') setView('room');
+  write();
   if(beat==='intro') startLevel('L01',undefined,{},true);
   else {show();pending();}
 }
@@ -1908,7 +2395,7 @@ function afterPay(){
 }
 function showLooks(id,free){
   currentTask=id;changing=free;preview=lookFor(id);
-  $('room').classList.toggle('low',!['T02','T04'].includes(id));
+  $('room').classList.toggle('low',!['T02','T04','T07','T08'].includes(id));
   $('look-title').textContent=tr(free?'changeLook':'pickLook');
   const group=$('swatches');group.replaceChildren();
   tasks[id].looks.forEach((value,i)=>{
@@ -2011,14 +2498,18 @@ function bind(){
   $('btn-reset').onclick=()=>show('confirm');
   $('btn-reset-no').onclick=()=>show('settings');
   $('btn-reset-yes').onclick=()=>{
-    save={...fresh(),settings:save.settings};write();go('title');settings();
+    save={...fresh(),settings:save.settings};write();go('title');setView('room');settings();
   };
   $('shade').onclick=e=>{
     if(e.target!==$('shade')) return;
     if(card()==='looks') choose();
-    else if(['task','replay','settings','howto'].includes(card())) show();
+    else if(['task','album','replay','settings','howto'].includes(card())) show();
   };
-  $('btn-level').onclick=$('btn-next').onclick=playNext;
+  $('btn-album').onclick=album;
+  $('tab-room').onclick=()=>setView('room');
+  $('tab-garden').onclick=()=>setView('garden');
+  $('btn-level').onclick=()=>save.attempt?resumeLevel():playNext();
+  $('btn-next').onclick=playNext;
   $('btn-again').onclick=()=>startLevel(real?state.lv:definition,real?undefined:state.seed+1);
   $('btn-home').onclick=$('btn-result-home').onclick=home;
   $('story').onclick=advance;
@@ -2038,7 +2529,7 @@ function bind(){
   };
 }
 // HOOK
-window.__game={step:1,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:2,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
   cellCenter,cellSize,taskState,taskCenter,gain,selfTest:SIM.selfTest,
   doTask(id,look){
