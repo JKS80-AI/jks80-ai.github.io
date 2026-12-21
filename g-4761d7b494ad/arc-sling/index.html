@@ -839,14 +839,16 @@
       vertical-align: -2px;
     }
     .wallet-btn {
-      flex-wrap: wrap;
       width: 100%;
       min-height: 44px;
       margin: 0 0 10px;
-      padding: 6px 12px;
-      display: flex;
+      padding: 5px 12px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      gap: 8px;
+      gap: 2px 8px;
+      text-align: left;
+      overflow-wrap: anywhere;
       border-radius: 12px;
       border: 1px solid rgba(255, 170, 0, 0.45);
       background: rgba(255, 170, 0, 0.1);
@@ -857,8 +859,8 @@
     }
     .wallet-btn:active { transform: scale(0.97); }
     .wallet-btn b { font-size: calc(17px * var(--text-scale)); font-weight: 800; color: #ffc94d; }
-    .wallet-btn .wk { font-size: calc(10px * var(--text-scale)); letter-spacing: 0.14em; color: #c9a35a; font-weight: 700; }
-    .wallet-btn .wl { margin-left: auto; font-size: calc(10px * var(--text-scale)); font-weight: 800; letter-spacing: 0.12em; color: var(--amber); }
+    .wallet-btn .wk { grid-column: 1 / 3; font-size: calc(10px * var(--text-scale)); letter-spacing: 0.06em; color: #c9a35a; font-weight: 700; }
+    .wallet-btn .wl { grid-area: 1 / 3 / 3 / 4; font-size: calc(10px * var(--text-scale)); font-weight: 800; letter-spacing: 0.12em; color: var(--amber); }
     /* Paid revive looks unlike the free gold one above it (2026-12-19): dark with a gold outline, smaller text. */
     .btn-coin {
       background: rgba(255, 170, 0, 0.08);
@@ -881,11 +883,13 @@
     }
     .btn-coin:disabled:active { transform: none; }
     #shop-overlay { z-index: 41; }
+    #seg-shop { margin-top: 10px; }
     #buy-overlay { z-index: 45; background: rgba(0, 0, 0, 0.82); }
     .shop-bal { display: flex; align-items: center; gap: 8px; margin: 12px 0 10px; font-family: var(--mono); }
     .shop-bal b { font-size: calc(20px * var(--text-scale)); color: #ffc94d; font-weight: 800; }
     .shop-bal .wk { font-size: calc(10px * var(--text-scale)); letter-spacing: 0.14em; color: var(--muted); font-weight: 700; }
     .look-row {
+      overflow-wrap: anywhere;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -912,6 +916,12 @@
     .look-row.is-poor { opacity: 0.74; }
     .look-row.is-poor .look-act { color: var(--muted); }
     #shop-status { color: var(--emerald); text-align: center; margin: 2px 0 8px; }
+    @media (max-height: 700px) {
+      #shop-overlay { padding-block: calc(8px + var(--safe-top)) calc(8px + var(--safe-bottom)); }
+      #seg-shop { margin-top: 5px; }
+      .shop-bal { margin: 6px 0; }
+      .look-row { padding-block: 4px; margin-bottom: 5px; }
+    }
     #buy-preview { display: block; margin: 8px auto 6px; width: 144px; height: 96px; border-radius: 12px; background: #02050a; border: 1px solid rgba(255, 255, 255, 0.1); }
     #hud-score { text-shadow: 0 0 18px var(--accent-glow, rgba(0, 240, 255, 0.45)); }
   </style>
@@ -1228,10 +1238,16 @@
               <span class="tag amber" style="margin-bottom: 0;" data-i18n="shopTitle">LOOKS SHOP</span>
               <button id="btn-close-shop" class="icon-btn square big" type="button" data-i18n-aria="ariaClose" aria-label="Close">✕</button>
             </div>
+            <div class="seg" id="seg-shop">
+              <button type="button" data-shop="veryeasy" data-i18n="diff_veryeasy">VERY EASY</button>
+              <button type="button" data-shop="easy" data-i18n="diff_easy">EASY</button>
+              <button type="button" data-shop="normal" data-i18n="diff_normal">NORMAL</button>
+              <button type="button" data-shop="hard" data-i18n="diff_hard">HARD</button>
+            </div>
             <div class="shop-bal"><span class="coin-dot"></span><b class="js-coins">0</b><span class="wk" data-i18n="coins">COINS</span></div>
             <div id="shop-list"></div>
             <div id="shop-status" class="note ok" style="display: none;"></div>
-            <div class="note" style="margin: 0 0 10px;" data-i18n="shopHint">Earn coins by banking your bonus at green beacons. A new look applies from your next run.</div>
+            <div class="note" style="margin: 0 0 10px;" data-i18n="shopHint">Earn coins by banking your bonus at green beacons. Each level has its own coins and its own shop. A new look applies from your next run.</div>
             <button id="btn-done-shop" class="btn btn-primary btn-sm" type="button" data-i18n="done">DONE</button>
           </div>
         </div>
@@ -1439,9 +1455,16 @@
           fShield: 'SHIELD ABSORBED', fBanked: 'BANKED +{n}', fRevive: 'REVIVED · 3s SHIELD',
           ariaOptions: 'Options', ariaMute: 'Toggle Audio', ariaClose: 'Close',
           coins: 'COINS', shopLink: 'LOOKS ›', reviveCoin: 'REVIVE · {n} COINS', reviveNeed: 'need {n} more',
-          shopTitle: 'LOOKS SHOP', shopHint: 'Earn coins by banking your bonus at green beacons. A new look applies from your next run.',
+          shopTitle: 'LOOKS SHOP', shopHint: 'Earn coins by banking your bonus at green beacons. Each level has its own coins and its own shop. A new look applies from your next run.',
           shopBuy: 'BUY', shopEquip: 'EQUIP', shopEquipped: 'EQUIPPED', shopNeed: 'NEED {n} MORE', shopFree: 'FREE',
           buyText: 'Buy the {name} look for {n} coins?', shopBought: 'Unlocked and equipped: {name}.',
+          look_mint: 'MINT', lookd_mint: 'Soft mint green',
+          look_peach: 'PEACH', lookd_peach: 'Warm peach glow',
+          look_rose: 'ROSE', lookd_rose: 'Bright rose pink',
+          look_lilac: 'LILAC', lookd_lilac: 'Gentle lilac glow',
+          look_sapphire: 'SAPPHIRE', lookd_sapphire: 'Deep sapphire blue',
+          look_volt: 'VOLT', lookd_volt: 'Electric yellow-green',
+          look_plasma: 'PLASMA', lookd_plasma: 'Hot magenta plasma',
           look_cyan: 'CYAN', look_ember: 'EMBER', look_aurora: 'AURORA', look_frost: 'FROST', look_gold: 'GOLD', look_paw: 'PAW',
           lookd_cyan: 'The original blue glow', lookd_ember: 'Orange and red, trailing sparks', lookd_aurora: 'Shifting green and violet',
           lookd_frost: 'Ice-white with crystals', lookd_gold: 'Premium gold with glitter', lookd_paw: 'Two Paws honey orb, with paw prints'
@@ -1486,9 +1509,16 @@
           fShield: 'TARCZA ZADZIAŁAŁA', fBanked: 'ZAPISANO +{n}', fRevive: 'WRACASZ · TARCZA 3 s',
           ariaOptions: 'Opcje', ariaMute: 'Włącz lub wyłącz dźwięk', ariaClose: 'Zamknij',
           coins: 'MONETY', shopLink: 'WYGLĄDY ›', reviveCoin: 'WZNÓW · {n} MONET', reviveNeed: 'brakuje jeszcze {n}',
-          shopTitle: 'SKLEP Z WYGLĄDAMI', shopHint: 'Monety zdobywasz, zabezpieczając bonus na zielonych znacznikach. Nowy wygląd działa od następnej gry.',
+          shopTitle: 'SKLEP Z WYGLĄDAMI', shopHint: 'Monety zdobywasz, zabezpieczając bonus na zielonych znacznikach. Każdy poziom ma własne monety i własny sklep. Nowy wygląd działa od następnej gry.',
           shopBuy: 'KUP', shopEquip: 'WYBIERZ', shopEquipped: 'WYBRANY', shopNeed: 'BRAKUJE {n}', shopFree: 'ZA DARMO',
           buyText: 'Kupić wygląd {name} za {n} monet?', shopBought: 'Odblokowano i wybrano: {name}.',
+          look_mint: 'MIĘTA', lookd_mint: 'Delikatna miętowa zieleń',
+          look_peach: 'BRZOSKWINIA', lookd_peach: 'Ciepły brzoskwiniowy blask',
+          look_rose: 'RÓŻ', lookd_rose: 'Żywy różowy blask',
+          look_lilac: 'LILA', lookd_lilac: 'Delikatny liliowy blask',
+          look_sapphire: 'SZAFIR', lookd_sapphire: 'Głęboki szafirowy błękit',
+          look_volt: 'VOLT', lookd_volt: 'Elektryczny żółtozielony blask',
+          look_plasma: 'PLAZMA', lookd_plasma: 'Gorąca plazma w kolorze magenty',
           look_cyan: 'CYJAN', look_ember: 'ŻAR', look_aurora: 'ZORZA', look_frost: 'SZRON', look_gold: 'ZŁOTO', look_paw: 'ŁAPKA',
           lookd_cyan: 'Oryginalny błękitny blask', lookd_ember: 'Pomarańcz i czerwień, a za nią iskry', lookd_aurora: 'Zielono-fioletowa, zmienna zorza',
           lookd_frost: 'Lodowa biel i kryształki', lookd_gold: 'Luksusowe złoto z brokatem', lookd_paw: 'Miodowa kulka Two Paws ze śladami łapek'
@@ -1533,9 +1563,16 @@
           fShield: 'SCHILD HÄLT', fBanked: 'GESICHERT +{n}', fRevive: 'WEITER · SCHILD 3 s',
           ariaOptions: 'Optionen', ariaMute: 'Ton ein- oder ausschalten', ariaClose: 'Schließen',
           coins: 'MÜNZEN', shopLink: 'DESIGNS ›', reviveCoin: 'WEITER · {n} MÜNZEN', reviveNeed: 'noch {n} nötig',
-          shopTitle: 'DESIGN-SHOP', shopHint: 'Münzen bekommst du, wenn du deinen Bonus an den grünen Leuchtfeuern sicherst. Ein neues Design gilt ab dem nächsten Flug.',
+          shopTitle: 'DESIGN-SHOP', shopHint: 'Münzen bekommst du, wenn du deinen Bonus an den grünen Leuchtfeuern sicherst. Jede Stufe hat eigene Münzen und einen eigenen Shop. Ein neues Design gilt ab dem nächsten Flug.',
           shopBuy: 'KAUFEN', shopEquip: 'WÄHLEN', shopEquipped: 'AKTIV', shopNeed: 'NOCH {n} NÖTIG', shopFree: 'GRATIS',
           buyText: 'Design {name} für {n} Münzen kaufen?', shopBought: 'Freigeschaltet und aktiviert: {name}.',
+          look_mint: 'MINZE', lookd_mint: 'Sanftes Mintgrün',
+          look_peach: 'PFIRSICH', lookd_peach: 'Warmes Pfirsichleuchten',
+          look_rose: 'ROSA', lookd_rose: 'Leuchtendes Rosa',
+          look_lilac: 'FLIEDER', lookd_lilac: 'Zartes Fliederlila',
+          look_sapphire: 'SAPHIR', lookd_sapphire: 'Tiefes Saphirblau',
+          look_volt: 'VOLT', lookd_volt: 'Elektrisches Gelbgrün',
+          look_plasma: 'PLASMA', lookd_plasma: 'Heißes Magenta-Plasma',
           look_cyan: 'CYAN', look_ember: 'GLUT', look_aurora: 'POLARLICHT', look_frost: 'FROST', look_gold: 'GOLD', look_paw: 'PFOTE',
           lookd_cyan: 'Das ursprüngliche blaue Leuchten', lookd_ember: 'Orange und Rot, mit Funkenspur', lookd_aurora: 'Wechselndes Grün und Violett',
           lookd_frost: 'Eisweiß mit Kristallen', lookd_gold: 'Edles Gold mit Glitzer', lookd_paw: 'Honigfarbene Two-Paws-Kugel mit Pfotenabdrücken'
@@ -1917,35 +1954,58 @@
       let bestScore = stats['bestScore' + diffSfx(runDiff)];
       let totalBankedLifetime = Math.floor(num(Store.get('arcsling_banked')));
 
-      // ---- Wallet --------------------------------------------------------------
-      // Coins = everything banked at beacons, and spendable. 'arcsling_banked' stays as the separate lifetime stat.
-      // First run of this version: the old lifetime-banked number becomes the starting balance (migrated once).
-      // Calibration (Monte Carlo on the real world generator + the bank rules; casual player ~120 m, good ~390 m):
-      //   a casual run banks ~500 on average (only ~1 in 3 reach the first beacon at ~116 m), a good run ~13,000.
-      //   Revive = ~1.2 casual runs. Looks are priced in casual evenings (10 runs ~ 3,500 median coins).
-      //   (1.0.3, 2026-12-20: every level was made easier, so runs last longer and bank more than this
-      //   calibration assumed. Prices deliberately left as they were.)
-      const COIN_KEY = 'arcsling_coins';
-      const COIN_REVIVE_PRICES = [600, 1200]; // price of the 1st and 2nd coin revive in a run
+      // ---- Wallets -------------------------------------------------------------
+      // Each level has its own coins and prices. Beacons and both paid revives use the run's level.
+      // The old balance goes to the saved level once. arcsling_banked remains a lifetime stat.
+      const WALLETS_KEY = 'arcsling_wallets';
+      const COIN_REVIVE_PRICES = {
+        veryeasy: [15000, 30000],
+        easy: [2500, 5000],
+        normal: [1000, 2000],
+        hard: [600, 1200]
+      };
       const MAX_AD_REVIVES = 2;               // ad revives per run
-      let coins = 0;
-      {
-        const raw = Store.get(COIN_KEY);
-        if (raw === null) { coins = totalBankedLifetime; Store.set(COIN_KEY, coins); }
-        else coins = Math.floor(num(raw));
+      const wallets = { veryeasy: 0, easy: 0, normal: 0, hard: 0 };
+      function saveWallets() { Store.set(WALLETS_KEY, JSON.stringify(wallets)); }
+      function loadWallets() {
+        const raw = Store.get(WALLETS_KEY);
+        if (raw === null) {
+          const legacy = Store.get('arcsling_coins');
+          wallets[opts.diff] = legacy === null ? totalBankedLifetime : Math.floor(num(legacy));
+          saveWallets();
+          return;
+        }
+        let saved;
+        try { saved = JSON.parse(raw); } catch (_) { saved = null; }
+        for (const id of DIFF_IDS) {
+          const value = saved?.[id];
+          if (Number.isFinite(value) && value > 0) wallets[id] = Math.floor(value);
+        }
+        if (Object.keys(saved || {}).length !== DIFF_IDS.length ||
+            DIFF_IDS.some(id => saved?.[id] !== wallets[id])) saveWallets();
       }
+      loadWallets();
 
-      // ---- Looks (orb + trail + tether tint). Procedural, no images. price = coins (tune here) ----------
+      // ---- Looks (orb + trail + tether tint). Procedural, no images. ----------
+      // Cyan is free in every shop. Paid looks cost coins from their own level and stay usable everywhere.
+      // Prices are tuned per level so its first paid look takes roughly 6-15 runs there.
       //   base = main colour (also the tether/accent tint), mid = at x4+, hot = at x7+
       const LOOKS = [
-        { id: 'cyan',   price: 0,     base: '#00f0ff', mid: '#e6ffff', hot: '#ffaa00' },
-        { id: 'ember',  price: 1500,  base: '#ff6a1a', mid: '#ffb347', hot: '#fff0a0' },
-        { id: 'aurora', price: 3500,  base: '#35f5a0', mid: '#8cffd0', hot: '#d9a8ff' },
-        { id: 'frost',  price: 6500,  base: '#9fdcff', mid: '#e8f8ff', hot: '#ffffff' },
-        { id: 'gold',   price: 14000, base: '#ffc933', mid: '#fff0a8', hot: '#ffffff' },
-        { id: 'paw',    price: 24000, base: '#c98f45', mid: '#e6b56a', hot: '#f6d79b' }
+        { id: 'cyan',     shop: null,       price: 0,       base: '#00f0ff', mid: '#e6ffff', hot: '#ffaa00' },
+        { id: 'mint',     shop: 'veryeasy', price: 250000,  base: '#7dffc9', mid: '#d8fff0', hot: '#ffffff' },
+        { id: 'peach',    shop: 'veryeasy', price: 750000,  base: '#ffb38a', mid: '#ffd9c2', hot: '#fff3e6' },
+        { id: 'aurora',   shop: 'veryeasy', price: 2000000, base: '#35f5a0', mid: '#8cffd0', hot: '#d9a8ff' },
+        { id: 'rose',     shop: 'easy',     price: 80000,   base: '#ff7eb6', mid: '#ffc2dd', hot: '#ffffff' },
+        { id: 'lilac',    shop: 'easy',     price: 250000,  base: '#c6a2ff', mid: '#e6d6ff', hot: '#ffffff' },
+        { id: 'ember',    shop: 'easy',     price: 650000,  base: '#ff6a1a', mid: '#ffb347', hot: '#fff0a0' },
+        { id: 'sapphire', shop: 'normal',   price: 35000,   base: '#3d7bff', mid: '#9cc0ff', hot: '#e8f1ff' },
+        { id: 'frost',    shop: 'normal',   price: 100000,  base: '#9fdcff', mid: '#e8f8ff', hot: '#ffffff' },
+        { id: 'gold',     shop: 'normal',   price: 280000,  base: '#ffc933', mid: '#fff0a8', hot: '#ffffff' },
+        { id: 'volt',     shop: 'hard',     price: 30000,   base: '#d4ff3a', mid: '#f0ffb0', hot: '#ffffff' },
+        { id: 'plasma',   shop: 'hard',     price: 90000,   base: '#ff3df2', mid: '#ff9df8', hot: '#ffffff' },
+        { id: 'paw',      shop: 'hard',     price: 240000,  base: '#c98f45', mid: '#e6b56a', hot: '#f6d79b' }
       ];
-      const lookById = (id) => LOOKS.find(l => l.id === id) || LOOKS[0];
+      const lookById = (id) => LOOKS.find(l => l.id === id) || { ...LOOKS[0], id };
       const LOOKS_KEY = 'arcsling_looks';
       function loadLooks() {
         const o = { owned: ['cyan'], equipped: 'cyan' };
@@ -2743,8 +2803,8 @@
             unbankedBonus = 0;
             totalBankedLifetime += banked;
             Store.set('arcsling_banked', totalBankedLifetime);
-            coins += banked;
-            Store.set(COIN_KEY, coins);
+            wallets[runDiff] += banked;
+            saveWallets();
             refreshWallet();
 
             core.shield = true;
@@ -3223,6 +3283,9 @@
             }
             pos += seg;
           }
+        } else {
+          c.shadowColor = lk.base; c.shadowBlur = 8;
+          ribbon(c, pts, r, () => col, 0.7, 1);
         }
         c.restore();
       }
@@ -3251,9 +3314,15 @@
             g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#d4efff'); g.addColorStop(1, '#7cc8ff');
           } else if (id === 'gold') {
             g.addColorStop(0, '#fffbe0'); g.addColorStop(0.45, '#ffcf3a'); g.addColorStop(1, '#a86a08');
-          } else {
+          } else if (id === 'paw') {
             g.addColorStop(0, '#f3c985'); g.addColorStop(0.55, '#c98f45'); g.addColorStop(1, '#8a5722');
             c.shadowBlur = 8;
+          } else {
+            const rgb = parseInt(lk.base.slice(1), 16);
+            const rim = (rgb & 0xfefefe) >> 1; // half intensity in each channel
+            g.addColorStop(0, '#faffff');
+            g.addColorStop(0.55, lk.base);
+            g.addColorStop(1, '#' + rim.toString(16).padStart(6, '0'));
           }
           c.fillStyle = g;
           c.arc(x, y, rr, 0, Math.PI * 2);
@@ -3404,6 +3473,7 @@
         document.getElementById('stats-overlay').classList.add('hidden');
         resetWorld();
         mode = 'PLAYING';
+        refreshWallet();
         stats.games++;
         const day = todayKey();
         if (!stats.days.includes(day)) stats.days.push(day);
@@ -3443,7 +3513,7 @@
         .some(id => !document.getElementById(id).classList.contains('hidden'));
       window.addEventListener('contextmenu', (e) => e.preventDefault());
       // A finger that went down on the canvas just before the game-over card faded in must not "click" the button that
-      // appeared under it when it lifts (it could spend 600 coins on the paid revive): only presses that START on the card count.
+      // appeared under it when it lifts (it could spend coins on a revive): only presses that START on the card count.
       let goPressOk = false;
       gameoverOverlay.addEventListener('pointerdown', () => { goPressOk = true; }, true);
       gameoverOverlay.addEventListener('click', (e) => { if (!goPressOk && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -3479,11 +3549,12 @@
         });
       });
 
-      // Coin revive: same restore + shield as the ad revive, no ad wait. Once per run, next to the ad revive.
+      // Coin revives use the current run's prices and wallet, even after changing Options.
       btnReviveCoin.addEventListener('click', () => {
-        if (mode !== 'GAMEOVER' || coinRevives >= COIN_REVIVE_PRICES.length || coins < COIN_REVIVE_PRICES[coinRevives]) return;
-        coins -= COIN_REVIVE_PRICES[coinRevives];
-        Store.set(COIN_KEY, coins);
+        const price = COIN_REVIVE_PRICES[runDiff][coinRevives];
+        if (mode !== 'GAMEOVER' || price === undefined || wallets[runDiff] < price) return;
+        wallets[runDiff] -= price;
+        saveWallets();
         coinRevives++;
         revivePlayerInPlace();
         refreshWallet();
@@ -3692,6 +3763,7 @@
         saveOpts();
         syncOptionsUI();
         if (mode === 'TITLE') resetWorld(); // the title's demo world + best pill follow at once; mid-run it waits for the next run
+        refreshWallet();
       }));
 
       swSound.addEventListener('click', () => {
@@ -3721,7 +3793,7 @@
       });
 
       // Reset stats: in-game confirm (no window.confirm). Options, the how-to flag, coins and looks stay
-      // (the wallet is money the player earned; only stats, bests and the lifetime-banked stat are cleared).
+      // All four wallets survive. Only stats, bests and the lifetime-banked stat are cleared.
       const resetOpen = document.getElementById('btn-reset-open');
       const resetConfirm = document.getElementById('reset-confirm');
       const resetDone = document.getElementById('reset-done');
@@ -3757,6 +3829,7 @@
       const shopStatus = document.getElementById('shop-status');
       const buyText = document.getElementById('buy-text');
       const buyPreview = document.getElementById('buy-preview');
+      let shopDiff = opts.diff;
       let buyPending = null;
       let shopStatusTimer = 0;
 
@@ -3764,12 +3837,22 @@
         try { return Number(n).toLocaleString(lang); } catch (_) { return String(n); }
       }
 
-      // Coin balance everywhere + the revive-with-coins button state
+      // A paused run and its death card both keep the original level.
+      function walletDiff() { return mode === 'TITLE' ? opts.diff : runDiff; }
+
       function refreshWallet() {
-        document.querySelectorAll('.js-coins').forEach(el => { el.textContent = fmtN(coins); });
+        const level = walletDiff();
+        document.querySelectorAll('.js-coins').forEach(el => {
+          el.textContent = fmtN(wallets[shopOverlay.contains(el) ? shopDiff : level]);
+        });
+        document.querySelectorAll('.wallet-btn .wk').forEach(el => {
+          el.textContent = t('coins') + ' · ' + t('diff_' + level);
+        });
         btnRevive.style.display = adRevives >= MAX_AD_REVIVES ? 'none' : 'flex';
-        btnReviveCoin.style.display = coinRevives >= COIN_REVIVE_PRICES.length ? 'none' : 'flex';
-        const price = COIN_REVIVE_PRICES[Math.min(coinRevives, COIN_REVIVE_PRICES.length - 1)];
+        const prices = COIN_REVIVE_PRICES[runDiff];
+        const coins = wallets[runDiff];
+        btnReviveCoin.style.display = coinRevives >= prices.length ? 'none' : 'flex';
+        const price = prices[Math.min(coinRevives, prices.length - 1)];
         const poor = coins < price;
         btnReviveCoin.disabled = poor;
         document.getElementById('rc-label').textContent = t('reviveCoin', { n: fmtN(price) });
@@ -3805,8 +3888,13 @@
       function lookName(lk) { return t('look_' + lk.id); }
 
       function renderShop() {
+        const coins = wallets[shopDiff];
+        document.querySelectorAll('#seg-shop button').forEach(b => {
+          b.setAttribute('aria-pressed', String(b.dataset.shop === shopDiff));
+        });
         shopList.textContent = '';
         for (const lk of LOOKS) {
+          if (lk.shop !== null && lk.shop !== shopDiff) continue;
           const owned = looks.owned.includes(lk.id);
           const eq = looks.equipped === lk.id;
           const poor = !owned && coins < lk.price;
@@ -3850,12 +3938,21 @@
         shopStatusTimer = setTimeout(() => { shopStatus.style.display = 'none'; }, 3200);
       }
 
+      function selectShop(level) {
+        shopDiff = level;
+        shopStatus.style.display = 'none';
+        refreshWallet();
+        renderShop();
+      }
+      document.querySelectorAll('#seg-shop button').forEach(b => b.addEventListener('click', () => {
+        selectShop(b.dataset.shop);
+      }));
+
       // The shop opens only when no run is going (title or game-over card)
       function openShop() {
         if (mode === 'PLAYING' || mode === 'PAUSED') return;
         if (!shopOverlay.classList.contains('hidden')) return;
-        shopStatus.style.display = 'none';
-        renderShop();
+        selectShop(walletDiff());
         shopOverlay.scrollTop = 0;
         shopOverlay.classList.remove('hidden');
       }
@@ -3885,9 +3982,11 @@
 
       function confirmBuy() {
         const lk = lookById(buyPending);
-        if (!buyPending || looks.owned.includes(lk.id) || coins < lk.price) { closeBuy(); renderShop(); return; }
-        coins -= lk.price;
-        Store.set(COIN_KEY, coins);
+        if (!buyPending || lk.shop !== shopDiff || looks.owned.includes(lk.id) || wallets[shopDiff] < lk.price) {
+          closeBuy(); renderShop(); return;
+        }
+        wallets[shopDiff] -= lk.price;
+        saveWallets();
         looks.owned.push(lk.id);
         closeBuy();
         refreshWallet();
@@ -3899,6 +3998,7 @@
         const row = e.target.closest('.look-row');
         if (!row) return;
         const lk = lookById(row.dataset.look);
+        const coins = wallets[shopDiff];
         if (looks.owned.includes(lk.id)) {
           if (looks.equipped !== lk.id) equipLook(lk.id);
         } else if (coins >= lk.price) {
