@@ -174,6 +174,11 @@ footer{width:100%;display:flex;flex-direction:column;align-items:end;gap:9px;min
 #languages button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 3px #163c34}
 label{display:flex;align-items:center;width:100%;justify-content:space-between;font-weight:600;min-height:44px}
 input{margin:0;accent-color:var(--green);height:44px;min-width:44px}
+#set-dog{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--thread);border-radius:12px;
+ width:54%;padding:0 6px;touch-action:manipulation;-webkit-user-select:text;user-select:text}
+#shade:has(#set-dog:not(:placeholder-shown)) :is(#album-title,#whim-title){padding-inline:40px}
+#task-name[data-t=T05]{text-wrap:balance}
+#story-speaker,#story-text,#whim-title,#whim-text,#album-title,#task-name,#result-whim,#howto li span{overflow-wrap:anywhere}
 input[type=range]{width:50%}
 input[type=checkbox]{appearance:none;width:54px;border-radius:22px;position:relative;cursor:pointer;
  background:linear-gradient(#c6b69e,#c6b69e) center/100% 30px no-repeat}
@@ -280,6 +285,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
   <label><span data-t="vibration"></span><input id="set-vibration" type="checkbox"></label>
   <div id="unsupported" data-t="unsupported"></div>
   <label><span data-t="largeText"></span><input id="set-large" type="checkbox"></label>
+  <label><span data-t="dogName"></span><input id="set-dog" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
   <button id="btn-open-howto" data-t="howto"></button><button class="plain" id="btn-reset" data-t="reset"></button>
  </dialog>
  <div class="panel" id="confirm">
@@ -1314,15 +1320,67 @@ const text={
   "B12":["Zawieś szyld","Hang up the sign","Schild aufhängen"],
   "B120":["Szyld wisi, rusztowanie zdjęte. Z zewnątrz gotowe. Środek urządzimy, jak przyjadą deski.","The sign is up and the scaffolding is down. Finished on the outside. We will fit out the inside when the boards arrive.","Das Schild hängt, das Gerüst ist ab. Von außen fertig. Innen richten wir ein, wenn die Bretter kommen."],
   "B121":["Na razie w środku mieszka echo. Rana z nim rozmawia: „Hau!”, a echo też „Hau!”.","For now an echo lives inside. Rana talks to it: \"Woof!\", and the echo says \"Woof!\" too.","Im Moment wohnt drinnen ein Echo. Rana unterhält sich mit ihm: „Wuff!“, und das Echo sagt auch „Wuff!“."],
-  "box":["Karton","Box","Karton"]
+  "box":["Karton","Box","Karton"],
+  "dogName":["Imię psa","Dog's name","Name des Hundes"],
+  "how5_dog":["W domku dotknij zepsutej rzeczy z łapką. Zapłać łapkami, wybierz wygląd i zobacz, co na to {dog}.","At the cottage, tap a broken thing that shows a paw. Pay with paws, choose its look and see what {dog} says.","Tippe im Häuschen auf ein kaputtes Ding mit Pfote. Bezahle mit Pfoten, such dir ein Aussehen aus und schau, was {dog} dazu sagt."],
+  "I1_dog":["Pod lasem stoi stary domek, a przed nim {dog}. Drzwi krzywe, dach dziurawy, ogród cały w chwastach.","{dog} has found an old cottage at the edge of the forest. Crooked door, holes in the roof, the garden all weeds.","{dog} hat ein altes Häuschen am Waldrand gefunden. Die Tür hängt schief, das Dach hat Löcher, der Garten ist voller Unkraut."],
+  "I3_dog":["„{dog} mówi, że tu zostaje. Chief, pomożemy?”","\"{dog} wants to stay. Chief, shall we help?\"","„{dog} will hierbleiben. Chief, helfen wir mit?“"],
+  "T010_dog":["Wszystko wyniesione! No, prawie. {dog} nie oddaje starego kapcia.","Everything is out! Well, almost. {dog} wouldn't hand over the old slipper.","Alles draußen! Na ja, fast. Den alten Pantoffel gibt {dog} nicht her."],
+  "T05_dog":["Psie legowisko","A bed for {dog}","Ein Körbchen für {dog}"],
+  "T050_dog":["{dog} robi trzy kółka i już śpi. To chyba znaczy, że legowisko się podoba.","{dog} turned three circles and is already asleep. I think that means the bed is a hit.","{dog} hat sich dreimal im Kreis gedreht und schläft schon. Ich glaube, das Körbchen kommt gut an."],
+  "T070_dog":["Pomalowane! Ściany, sufit i troszkę {dog}.","Painted! The walls, the ceiling and a little bit of {dog}.","Gestrichen! Die Wände, die Decke und ein bisschen {dog}."],
+  "T081_dog":["{dog} mówi, że miejsce przy piecu jest już zajęte. Na zawsze.","{dog} says the spot by the stove is taken. For good.","{dog} sagt, der Platz am Ofen ist schon besetzt. Für immer."],
+  "T101_dog":["Piłki bierze {dog}. But też, do pary z kapciem.","The balls go to {dog}. The boot too, to go with the slipper.","Die Bälle kriegt {dog}. Den Stiefel auch, passend zum Pantoffel."],
+  "T111_dog":["{dog} obwąchuje każdą sztachetę. Odbiór techniczny zaliczony!","{dog} has sniffed every picket. Inspection passed!","{dog} hat jede Latte beschnuppert. Abnahme bestanden!"],
+  "T120_dog":["Kwiaty posadzone. {dog}, tu nie kopiemy, dobrze?","Flowers planted. {dog}, no digging here, all right?","Blumen gepflanzt. {dog}, hier wird nicht gebuddelt, ja?"],
+  "T121_dog":["Ogon merda. To znaczy: „zobaczymy”.","A wag of the tail. That means: \"We'll see.\"","Ein Schwanzwedeln. Das heißt: „Mal sehen.“"],
+  "T130_dog":["Po co buda, skoro {dog} ma cały dom?","Why a kennel, when {dog} has a whole house?","Wozu eine Hütte, wenn {dog} ein ganzes Haus hat?"],
+  "T141_dog":["Dom jak nowy, ogród jak z obrazka. {dog}, i co ty na to?","The house like new, the garden like a picture book. {dog}, what do you say?","Das Haus wie neu, der Garten wie aus dem Bilderbuch. {dog}, was sagst du dazu?"],
+  "rana_dog":["{dog}","{dog}","{dog}"],
+  "album_dog":["Album z remontu","{dog}'s album","Album vom Umbau"],
+  "whim_dog":["Psia zachcianka","{dog}'s whim","Hundewunsch"],
+  "whimLine_dog":["Psia zachcianka: {have}/{need}","{dog}'s whim: {have}/{need}","Hundewunsch: {have}/{need}"],
+  "W1text_dog":["{dog} nie może znaleźć piłek. Zbierz 24 piłki.","{dog} can't find the balls. Collect 24 balls.","{dog} findet die Bälle nicht mehr. Sammle 24 Bälle."],
+  "W10_dog":["Piłki są w koszyku! Tylko jedną {dog} wynosi do ogrodu i wraca z pustym pyskiem.","The balls are in the basket! Only one of them {dog} carried out into the garden, and came back without it.","Die Bälle sind im Korb! Nur einen hat {dog} in den Garten getragen und kam ohne ihn zurück."],
+  "W11_dog":["Widocznie ktoś tę piłkę pożyczył.","Looks like somebody borrowed it.","Dann hat ihn sich wohl jemand geliehen."],
+  "W2text_dog":["{dog} chce mieć ciastka na zapas. Zbierz 24 ciastka.","{dog} wants a stock of biscuits. Collect 24 biscuits.","{dog} möchte Kekse auf Vorrat. Sammle 24 Kekse."],
+  "W3text_dog":["{dog} nanosi błota do izby. Wyczyść 15 zabłoconych pól.","{dog} has tracked mud into the room. Clear 15 muddy squares.","{dog} hat Matsch in die Stube getragen. Räume 15 matschige Felder frei."],
+  "W4text_dog":["{dog} chce jeszcze jedną miskę. Malutką. Zbierz 24 miski.","{dog} wants one more bowl. A tiny one. Collect 24 bowls.","{dog} möchte noch einen Napf. Einen ganz kleinen. Sammle 24 Näpfe."],
+  "W40_dog":["{dog} stawia miseczkę w ogrodzie, pod jabłonią. Przecież z takiej malutkiej nie da się wypić nawet łyka!","{dog} has put the little bowl out in the garden, under the apple tree. You couldn't get one sip out of a bowl that small!","{dog} hat das Näpfchen in den Garten gestellt, unter den Apfelbaum. Aus so einem kleinen kriegt man doch keinen Schluck!"],
+  "W41_dog":["Bo to dla kogoś innego. {dog} spodziewa się gościa.","Because it's for somebody else. {dog} is expecting a guest.","Ist ja auch für jemand anderen. {dog} erwartet Besuch."],
+  "W5text_dog":["{dog} co wieczór patrzy w ogród i czeka. Zbierz 24 szarpaki, żeby czekanie się nie dłużyło.","Every evening {dog} watches the garden and waits. Collect 24 rope toys to make the waiting easier.","Jeden Abend schaut {dog} in den Garten und wartet. Sammle 24 Zerrseile, damit das Warten nicht langweilig wird."],
+  "W6text_dog":["{dog} chce czuwać w nocy przy furtce. Zbierz 24 kości na długą wartę.","{dog} wants to keep watch by the gate at night. Collect 24 bones for the long watch.","{dog} will nachts am Gartentor Wache halten. Sammle 24 Knochen für die lange Wache."],
+  "W60_dog":["Powiesiliśmy latarenkę i czuwaliśmy całą noc! No, ja zasnąłem. Ale gość przyszedł, a {dog} wszystko wie.","We hung up a lantern and kept watch all night! Well, I fell asleep. But {dog} saw the guest.","Wir haben eine Laterne aufgehängt und die ganze Nacht gewacht! Na ja, ich bin eingeschlafen. Aber {dog} hat den Besuch gesehen."],
+  "W61_dog":["I ani jednego szczeknięcia. Czyli to przyjaciel.","And not a single bark. So it's a friend.","Und kein einziges Bellen. Also ist es ein Freund."],
+  "W7text_dog":["{dog} chce, żeby w ogrodzie stanął jeszcze jeden domek. Nie mówi, dla kogo. Wygraj 2 poziomy.","{dog} wants one more little house in the garden. Who for is a secret. Win 2 levels.","{dog} möchte noch ein Häuschen im Garten. Für wen, bleibt geheim. Gewinne 2 Level."],
+  "W70_dog":["Domek stoi, a w środku… jeż! To on pożyczył piłkę. I to jemu {dog} nosi ciastka!","The little house is up, and inside… a hedgehog! He's the one who borrowed the ball. And it was him {dog} took the biscuits to!","Das Häuschen steht, und drinnen … ein Igel! Er hat sich den Ball geliehen. Und ihm hat {dog} die Kekse gebracht!"],
+  "W8text_dog":["{dog} chce pamiątkę z całą paczką. Zbierz 120 dowolnych rzeczy.","{dog} wants a keepsake of the whole gang. Collect 120 pieces of any kind.","{dog} möchte ein Andenken mit der ganzen Bande. Sammle 120 beliebige Stücke."],
+  "B011_dog":["Gwoździe do puszki. But bierze {dog}. Teraz to już para, a kapeć zostaje na zapas.","The nails go in the tin. The boot goes to {dog}. That makes a pair, and the slipper to spare.","Die Nägel kommen in die Dose. Der Stiefel ist für {dog}. Das macht ein Paar, und der Pantoffel bleibt in Reserve."],
+  "B021_dog":["{dog} wchodzi na górę przed wszystkimi i mówi, że stamtąd lepiej widać, kto niesie kanapki.","{dog} went up first and says from up there you can see better who is carrying the sandwiches.","{dog} ist zuerst hoch und sagt, von oben sieht man besser, wer die Brote trägt."],
+  "B051_dog":["Pasuje ci. Wyglądasz jak {dog}.","It suits you. You look like {dog}.","Steht dir. Du siehst aus wie {dog}."],
+  "B061_dog":["I widać chmury! Ta jedna wygląda jak kość. {dog} też tak uważa.","And you can see the clouds! That one looks like a bone. {dog} thinks so too.","Und man sieht die Wolken! Die eine sieht aus wie ein Knochen. Das findet {dog} auch."],
+  "B081_dog":["{dog} sprawdza łapą każdy kamień. Jeden się kiwał. Teraz {dog} na nim leży, żeby się nie kiwał.","{dog} walked over every stone. One of them wobbled. Now {dog} is lying on it so that it won't.","{dog} ist über jeden Stein gelaufen. Einer hat gewackelt. Jetzt liegt {dog} drauf, damit er stillhält."],
+  "B101_dog":["Młotek też miał. Teraz leży na psim legowisku. {dog} mówi, że to patyk z głową.","So did the hammer. {dog} carried it off to bed and says it is a stick with a head.","Der Hammer hatte auch einen. {dog} hat ihn ins Körbchen getragen und sagt, das ist ein Stock mit Kopf."],
+  "B111_dog":["Wieczorem siedzi tam {dog}. Od świtu zresztą też.","In the evening {dog} sits on it. In the morning too, come to that.","Abends sitzt {dog} drauf. Morgens übrigens auch."],
+  "B121_dog":["Na razie w środku mieszka echo. {dog} z nim rozmawia: „Hau!”, a echo też „Hau!”.","For now an echo lives inside. {dog} talks to it: \"Woof!\", and the echo says \"Woof!\" too.","Im Moment wohnt drinnen ein Echo. {dog} unterhält sich mit ihm: „Wuff!“, und das Echo sagt auch „Wuff!“."]
 };
 const langs=['pl','en','de'];
 function lang(){
   const l=save.settings.lang==='auto'?navigator.language.slice(0,2):save.settings.lang;
   return langs.includes(l)?l:'pl';
 }
+const DOG = 'Rana';
+function cleanDog(raw){
+  if(typeof raw!=='string') return '';
+  const clean=raw.normalize('NFC').replace(/[^\p{L}\p{N} .'’-]/gu,'').replace(/ +/g,' ').trim();
+  const name=[...clean].slice(0,12).join('').trim();
+  return name!==DOG&&/[\p{L}\p{N}]/u.test(name)?name:'';
+}
+function dogName(){return save.settings.dog||'';}
+function activeDog(){return dogName()||DOG;}
 function tr(key,args={}){
-  return text[key][langs.indexOf(lang())].replace(/\{(\w+)\}/g,(_,k)=>args[k]);
+  const name=dogName(),row=name&&text[key+'_dog']||text[key];
+  return row[langs.indexOf(lang())].replace(/\{(\w+)\}/g,(_,k)=>k==='dog'?name:args[k]);
 }
 function paws(n){
   const words=tr('paws(n)').split(' / ');
@@ -1433,6 +1491,7 @@ function read(){
     if(s.v!==1||!count(s.paws)||!count(s.brooms)||![s.settings,s.tasks,s.seen,s.levels].every(obj)) return base;
     s.settings={...base.settings,...s.settings};
     const p=s.settings;
+    if(!p.dog||p.dog!==cleanDog(p.dog)) delete p.dog;
     if(![...langs,'auto'].includes(p.lang)||!count(p.volume)||p.volume>100||
       [p.sound,p.largeText,p.vibration].some(v=>typeof v!=='boolean')) return fresh();
     for(const id of Object.keys(s.levels)) if(knownLevel(id)){
@@ -3139,6 +3198,7 @@ function openWhim(){
   if(first) write();
   updateNote();
   art($('whim-face'),110,110,()=>face('rana',true));
+  $('whim-text').dataset.t=w.id+'text';
   $('whim-text').textContent=tr(w.id+'text');
   const count=$('whim-count');
   count.replaceChildren();icon(count,54,()=>wishArt(w));count.append(w.have+'/'+w.need);
@@ -3293,6 +3353,11 @@ function resumeLevel(){
     state.ev[0]!=='swap'&&state.moves===definition.moves+mercy(state.lv));
   sizeBoard();hud();resetHint();drawBoard(0);
 }
+function updateResultWhim(){
+  const w=real&&whim();
+  $('result-whim').hidden=!w;
+  $('result-whim').textContent=w?tr(w.full?'whimFull':'whimLine',w):'';
+}
 function result(){
   const win=state.over==='won',bonus=real&&!win?mercy(state.lv):0;
   const afford=win&&openJobs().some(id=>tasks[id].cost<=save.paws);
@@ -3301,9 +3366,7 @@ function result(){
   $('result-line').textContent=win?tr('movesLeft',{n:state.moves}):tr('lostInfo');
   $('result-info').hidden=!bonus;
   $('result-info').textContent=bonus?tr('mercy').split(' / ')[bonus===3?0:1]:'';
-  const w=real&&whim();
-  $('result-whim').hidden=!w;
-  $('result-whim').textContent=w?tr(w.full?'whimFull':'whimLine',w):'';
+  updateResultWhim();
   $('result-paw').hidden=!firstWin;
   $('result-paw').replaceChildren();icon($('result-paw'),26,paw);$('result-paw').append(tr('plusPaw'));
   art($('result-art'),120,120,()=>face(win?'rana':'teddy',win,!win));
@@ -3316,6 +3379,11 @@ function result(){
   show('result');
 }
 let albumReplay=false;
+function updatePhoto(b){
+  const id=b.dataset.task||b.dataset.whim,cap=b.querySelector('.caption');
+  cap.textContent=tr(id+'0');
+  label(b,tr(id)+'. '+cap.textContent);
+}
 function album(){
   const list=$('photos'),photos=pictureJobs.filter(done).concat(wishes.map(w=>w.id).filter(claimed));
   list.replaceChildren();
@@ -3324,11 +3392,10 @@ function album(){
   for(const id of photos){
     const b=document.createElement('button'),cv=document.createElement('canvas'),cap=document.createElement('span');
     b.className='photo';b.dataset[id[0]==='W'?'whim':'task']=id;
-    cap.className='caption';cap.textContent=tr(id+'0');
-    label(b,tr(id)+'. '+cap.textContent);
+    cap.className='caption';
     if(id[0]==='W') extraPhoto(cv,id);
     else swatch(cv,id,lookFor(id));
-    b.append(cv,cap);list.append(b);
+    b.append(cv,cap);updatePhoto(b);list.append(b);
     b.onclick=()=>story('beat'+id,true);
   }
   show('album');list.scrollTop=0;
@@ -3371,6 +3438,7 @@ function advance(){
 function showTask(id){
   currentTask=id;
   const cost=tasks[id].cost,missing=cost-save.paws;
+  $('task-name').dataset.t=id;
   $('task-name').textContent=tr(id);
   $('task-cost').replaceChildren();icon($('task-cost'),28,paw);$('task-cost').append(tr('cost',{cost:paws(cost)}));
   $('task-short').hidden=missing<=0;
@@ -3435,6 +3503,7 @@ function howto(){
   for(let i=1;i<=5;i++){
     const li=document.createElement('li'),span=document.createElement('span');
     const cv=icon(li,54,()=>howPicture(i));
+    span.dataset.t='how'+i;
     span.textContent=tr('how'+i);
     li.append(span);ol.append(li);
   }
@@ -3471,13 +3540,29 @@ function settings(){
     named(b,text.names[i]||tr('auto'));b.setAttribute('aria-pressed',l===p.lang);
   }
   $('set-sound').checked=p.sound;$('set-large').checked=p.largeText;
+  const field=$('set-dog');
+  field.value=dogName();field.placeholder=DOG;label(field,tr('dogName'));
   $('set-volume').value=p.volume;
   $('set-vibration').disabled=!navigator.vibrate;
   $('set-vibration').checked=!!navigator.vibrate&&p.vibration;
   $('unsupported').hidden=!!navigator.vibrate;
   if(master) master.gain.value=gain();
+  for(const b of all('#photos .photo')) updatePhoto(b);
+  if(card()==='story') updateStory();
+  if(card()==='howto') fitHelp();
+  if(card()==='result') updateResultWhim();
   updateHome();
   if(state){hud();drawBoard(0);}
+}
+function setDog(raw){
+  const name=cleanDog(raw);
+  if(name!==dogName()){
+    if(name) save.settings.dog=name;
+    else delete save.settings.dog;
+    write();
+  }
+  settings();
+  return activeDog();
 }
 function setting(k,v){
   save.settings[k]=v;write();settings();
@@ -3493,6 +3578,13 @@ function bind(){
   for(const b of all('.close')) b.onclick=()=>show();
   for(const l of [...langs,'auto']) $('lang-'+l).onclick=()=>setting('lang',l);
   for(const k of ['sound','large','vibration']) $('set-'+k).onchange=e=>setting(k==='large'?'largeText':k,e.target.checked);
+  const field=$('set-dog');
+  field.onchange=()=>setDog(field.value);
+  field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) field.blur();};
+  // Commit before a touch on another control can redraw or close the panel.
+  $('shade').addEventListener('pointerdown',e=>{
+    if(document.activeElement===field&&e.target!==field) field.blur();
+  });
   $('set-volume').oninput=e=>setting('volume',+e.target.value);
   $('btn-reset').onclick=()=>show('confirm');
   $('btn-reset-no').onclick=()=>show('settings');
@@ -3534,7 +3626,7 @@ function bind(){
   };
 }
 // HOOK
-window.__game={step:4,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:5,tr,dog:activeDog,setDog,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   places,whim,claimWhim,
   whimAdd(n){if(addWhim(whim(),n)){write();updateHome();}},
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
