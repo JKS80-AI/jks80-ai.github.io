@@ -206,6 +206,12 @@
     text-overflow: ellipsis;
   }
 
+  /* Fit the font's full line box without moving the wallet or shrinking the jar. */
+  .brand h1, .stat-value {
+    padding-block: 0.15em;
+    margin-block: -0.15em;
+  }
+
   .next-card {
     flex-direction: row;
     align-items: center;
@@ -490,15 +496,17 @@
     overscroll-behavior: contain;
     font-weight: 650;
   }
-  #languageOptions {
+  .segments {
     display: grid;
-    grid-template-columns: 0.8fr 1.1fr 0.9fr 1.2fr;
+    grid-template-columns: 1fr 1fr;
+    font-weight: 650;
     margin: 7px 0;
     background: #edf3f9;
     border-radius: 14px;
     padding: 3px;
   }
-  #languageOptions label {
+  #languageOptions { grid-template-columns: 0.8fr 1.1fr 0.9fr 1.2fr; }
+  .segments label {
     position: relative;
     display: grid;
     place-items: center;
@@ -507,19 +515,33 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  #languageOptions input {
+  .segments input {
     position: absolute;
     inset: 0;
     margin: 0;
     opacity: 0;
     cursor: pointer;
   }
-  #languageOptions label:has(:checked) {
+  .segments label:has(:checked) {
     background: #316fae;
     color: white;
     box-shadow: 0 2px 5px #316fae44;
   }
-  #languageOptions label:has(:focus-visible) { outline: 2px solid var(--ink); }
+  .segments label:has(:focus-visible) { outline: 2px solid var(--ink); }
+  #difficultyLabel { margin-top: 10px; }
+  #difficultyNote {
+    margin: 0;
+    color: #465e75;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  #finishedDifficulty { margin-bottom: 10px; color: #316fae; font-weight: 700; }
+  #overDifficultyLabel { font-weight: 650; }
+  #overDifficultyOptions { margin-bottom: 14px; }
+  #gameOverOverlay .modal { max-width: 324px; }
+  .result-box { min-width: 0; }
+  .large-text .result-box .stat-value { font-size: 1.1875rem; }
   .setting-row {
     display: flex;
     justify-content: space-between;
@@ -624,6 +646,12 @@
     line-height: 1.35;
   }
   @media (max-height: 680px) {
+    #settings { max-height: calc(100dvh - 16px); }
+    #settings header { padding-block: 4px; }
+    #settingsBody { padding-block: 6px 10px; }
+    #settings .segments { margin-block: 4px; }
+    #difficultyLabel, #settings .btn-stack { margin-top: 6px; }
+    #settings .btn-stack { gap: 5px; }
     #howTo li { padding-block: 6px; }
     #howTo li svg { flex-basis: 80px; height: 58px; }
   }
@@ -800,6 +828,7 @@
   <div id="gameOverOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overTitle">
     <div class="modal">
       <h2 id="overTitle" data-text="full">Jar Full!</h2>
+      <p id="finishedDifficulty"></p>
       <div id="newBestBadge" class="new-best-badge" style="display:none;" data-text="record">NEW BEST SCORE</div>
       <div class="result-grid">
         <div class="result-box">
@@ -812,6 +841,11 @@
         </div>
       </div>
       <p id="bestPebbleText">Biggest pebble: Pebble</p>
+      <div id="overDifficultyLabel" data-text="difficulty"></div>
+      <div id="overDifficultyOptions" class="segments" role="radiogroup" aria-labelledby="overDifficultyLabel">
+        <label><input type="radio" name="overDifficulty" value="relaxed"><span data-text="relaxed"></span></label>
+        <label><input type="radio" name="overDifficulty" value="normal"><span data-text="normal"></span></label>
+      </div>
       <div class="btn-stack">
         <button id="playAgainBtn" class="btn btn-primary" type="button" data-text="again">Play Again</button>
       </div>
@@ -844,7 +878,7 @@
   </header>
   <div id="settingsBody">
     <div id="languageLabel" data-text="language"></div>
-    <div id="languageOptions" role="radiogroup" aria-labelledby="languageLabel">
+    <div id="languageOptions" class="segments" role="radiogroup" aria-labelledby="languageLabel">
       <label><input type="radio" name="language" value="auto">Auto</label>
       <label lang="en"><input type="radio" name="language" value="en">English</label>
       <label lang="pl"><input type="radio" name="language" value="pl">Polski</label>
@@ -867,6 +901,12 @@
       <span data-text="largeText"></span>
       <input id="largeTextToggle" type="checkbox" role="switch">
     </label>
+    <div id="difficultyLabel" data-text="difficulty"></div>
+    <div id="difficultyOptions" class="segments" role="radiogroup" aria-labelledby="difficultyLabel" aria-describedby="difficultyNote">
+      <label><input type="radio" name="difficulty" value="relaxed"><span data-text="relaxed"></span></label>
+      <label><input type="radio" name="difficulty" value="normal"><span data-text="normal"></span></label>
+    </div>
+    <p id="difficultyNote"></p>
     <div class="btn-stack">
       <button id="settingsHelp" type="button" class="btn btn-secondary"></button>
       <button id="resetProgress" type="button" class="btn" data-text="reset"></button>
@@ -1001,7 +1041,7 @@
         <use href="#htRiver" transform="translate(44 27) scale(.92)"/>
         <path d="M7 25h75" stroke="#d63249" stroke-width="2.4" stroke-dasharray="6 3"/>
         <rect x="29" y="1" width="30" height="15" rx="7.5" fill="#c9374a"/>
-        <text x="44" y="13" font-size="12" font-weight="800" text-anchor="middle" fill="white">2 s</text>
+        <text id="helpSeconds" x="44" y="13" font-size="12" font-weight="800" text-anchor="middle" fill="white"></text>
       </svg>
       <span></span>
     </li>
@@ -1039,7 +1079,10 @@
   const SUB_DT = FIXED_DT / SUBSTEPS;
   const GRAVITY = 1280;
   const DROP_COOLDOWN = 0.36;
-  const DANGER_LIMIT = 2.0;
+  const DIFFICULTY = {
+    relaxed: { dangerLimit: 4.0, dropWeights: [0.30, 0.28, 0.24, 0.18, 0] },
+    normal:  { dangerLimit: 2.0, dropWeights: [0.27, 0.26, 0.22, 0.15, 0.10] }
+  };
   const ADS_ENABLED = false;
   const REVIVE_Y = JAR_TOP + (JAR_BOTTOM - JAR_TOP) * 0.45;
   const REVIVE_PRICES = [300, 600];
@@ -1061,11 +1104,9 @@
     { name: 'Star Crystal',  r: 82,   score: 2048, hi: '#ffffff', mid: '#7ce7ff', lo: '#8c6bff', rim: '#5b42c4', style: 'crystal' }
   ];
 
-  // Drop weights for the 5 smallest tiers (0..4)
-  const DROP_WEIGHTS = [0.27, 0.26, 0.22, 0.15, 0.10];
-
   // LocalStorage keys
   const KEY_BEST = 'pebble_pop_best_v1';
+  const bestKeys = { normal: KEY_BEST, relaxed: KEY_BEST + '_relaxed' };
   const KEY_SOUND = 'pebble_pop_sound_v1';
   const KEY_COINS = 'pebblejar_coins';
 
@@ -1137,7 +1178,8 @@
       sound: typeof saved?.sound === 'boolean' ? saved.sound : loadStorage(KEY_SOUND, '1') !== '0',
       volume: Number.isInteger(saved?.volume) && saved.volume >= 0 && saved.volume <= 100 ? saved.volume : 100,
       vibration: saved?.vibration === true,
-      largeText: saved?.largeText === true
+      largeText: saved?.largeText === true,
+      difficulty: saved?.difficulty === 'relaxed' ? 'relaxed' : 'normal'
     };
   }
 
@@ -1367,7 +1409,11 @@
   let popups = [];
 
   let score = 0;
-  let bestScore = Math.max(0, parseInt(loadStorage(KEY_BEST, '0'), 10) || 0);
+  let difficulty = preferences.difficulty;
+  const bests = {};
+  for (const [level, key] of Object.entries(bestKeys)) {
+    bests[level] = Math.max(0, parseInt(loadStorage(key, '0'), 10) || 0);
+  }
   let beatBestThisRun = false;
   let maxTierReached = 0;
 
@@ -1404,8 +1450,9 @@
     if (isEarly) return Math.floor(Math.random() * 3);
     let r = Math.random();
     let acc = 0;
-    for (let i = 0; i < DROP_WEIGHTS.length; i++) {
-      acc += DROP_WEIGHTS[i];
+    const weights = DIFFICULTY[difficulty].dropWeights;
+    for (let i = 0; i < weights.length; i++) {
+      acc += weights[i];
       if (r <= acc) return i;
     }
     return 0;
@@ -1442,17 +1489,17 @@
 
   function addScore(points) {
     score += points;
-    if (score > bestScore) {
-      bestScore = score;
+    if (score > bests[difficulty]) {
+      bests[difficulty] = score;
       beatBestThisRun = true;
-      saveStorage(KEY_BEST, bestScore);
+      saveStorage(bestKeys[difficulty], score);
     }
     updateHud();
   }
 
   function updateHud() {
     scoreEl.textContent = score.toLocaleString(lang);
-    bestEl.textContent = bestScore.toLocaleString(lang);
+    bestEl.textContent = bests[difficulty].toLocaleString(lang);
   }
 
   function updateSoundButton() {
@@ -1475,6 +1522,8 @@
   }
 
   function resetGame() {
+    pendingSteps = 0;
+    difficulty = preferences.difficulty;
     pebbles = [];
     particles = [];
     rings = [];
@@ -1512,7 +1561,8 @@
     gameOverOverlay.classList.toggle('show', state === 'gameover');
     if (state === 'gameover') {
       finalScoreEl.textContent = score.toLocaleString(lang);
-      finalBestEl.textContent = bestScore.toLocaleString(lang);
+      finalBestEl.textContent = bests[difficulty].toLocaleString(lang);
+      document.getElementById('finishedDifficulty').textContent = words.finished + ' ' + words[difficulty];
       newBestBadge.style.display = beatBestThisRun && score > 0 ? 'inline-block' : 'none';
       const name = words.pebbles ? words.pebbles[maxTierReached] : TIERS[maxTierReached].name;
       bestPebbleText.textContent = words.biggest + ' ' + name;
@@ -1702,7 +1752,7 @@
   function swapDrop() {
     // The first three hanging pebbles were drawn from the early pool.
     // Sample once with the current size excluded, even with a fixed RNG.
-    const weights = dropCount <= 2 ? [1, 1, 1] : DROP_WEIGHTS.slice();
+    const weights = dropCount <= 2 ? [1, 1, 1] : DIFFICULTY[difficulty].dropWeights.slice();
     weights[currentTier] = 0;
     let draw = Math.random() * weights.reduce((sum, w) => sum + w, 0);
     for (let i = 0; i < weights.length; i++) {
@@ -2008,20 +2058,21 @@
       if (p.overLine) anyOverLine = true;
     }
 
-    // Red-line 2-second game over timer
+    // Red-line game over timer
     if (grace > 0) {
       grace = Math.max(0, grace - dt);
     } else if (anyOverLine) {
+      const { dangerLimit } = DIFFICULTY[difficulty];
       dangerTimer += dt;
-      if (dangerTimer >= 0.8 && warnTickStage < 1) {
+      if (dangerTimer >= dangerLimit * 0.4 && warnTickStage < 1) {
         warnTickStage = 1;
         Sound.playWarn();
-      } else if (dangerTimer >= 1.4 && warnTickStage < 2) {
+      } else if (dangerTimer >= dangerLimit * 0.7 && warnTickStage < 2) {
         warnTickStage = 2;
         Sound.playWarn();
       }
-      if (dangerTimer >= DANGER_LIMIT) {
-        dangerTimer = DANGER_LIMIT;
+      if (dangerTimer >= dangerLimit) {
+        dangerTimer = dangerLimit;
         offerRevive();
       }
     } else {
@@ -2397,10 +2448,11 @@
 
     // Soft danger-zone tint when a pebble crosses the red line
     const isDanger = dangerTimer > 0.04;
+    const { dangerLimit } = DIFFICULTY[difficulty];
     const warnPulse = isDanger ? (0.5 + 0.5 * Math.sin(elapsedTime * 11)) : 0;
 
     if (isDanger) {
-      const ratio = Math.min(1, dangerTimer / DANGER_LIMIT);
+      const ratio = Math.min(1, dangerTimer / dangerLimit);
       const tint = ctx.createLinearGradient(0, JAR_TOP, 0, DANGER_Y + 24);
       tint.addColorStop(0, 'rgba(229, 83, 101, ' + (0.08 + 0.16 * ratio * (0.6 + 0.4 * warnPulse)).toFixed(3) + ')');
       tint.addColorStop(1, 'rgba(229, 83, 101, 0)');
@@ -2551,8 +2603,8 @@
 
     // Gentle danger countdown pill above the red line
     if (dangerTimer > 0.25 && state === 'playing') {
-      const rem = Math.max(0, DANGER_LIMIT - dangerTimer);
-      const pct = Math.min(1, dangerTimer / DANGER_LIMIT);
+      const rem = Math.max(0, dangerLimit - dangerTimer);
+      const pct = Math.min(1, dangerTimer / dangerLimit);
       ctx.save();
       const time = rem.toFixed(1).replace('.', lang === 'en' ? '.' : ',');
       const warning = words.overflow + ' ' + time + ' s';
@@ -2720,7 +2772,7 @@
         '<strong>Slide sideways</strong> to aim, then lift your finger to drop.',
         'When <strong>matching pebbles</strong> touch, they merge into a bigger one.',
         'Quick merges earn bonuses, and two Star Crystals pop for <strong>5,000+ points</strong>.',
-        'You lose if the pile stays above the <strong>red line</strong> for two seconds.'
+        'You lose if the pile stays above the <strong>red line</strong> for {time} seconds.'
       ]
     },
     pl: {
@@ -2730,7 +2782,7 @@
         '<strong>Przesuwaj palcem w bok</strong>, żeby wycelować, a potem puść – kamyk spadnie.',
         'Gdy <strong>dwa takie same kamyki</strong> się zetkną, powstaje jeden większy.',
         'Szybkie łączenia dają premię, a dwa gwiezdne kryształy – <strong>co najmniej 5000 punktów</strong>.',
-        'Przegrasz, jeśli przez dwie sekundy kamyki wystają ponad <strong>czerwoną linię</strong>.'
+        'Przegrasz, jeśli przez {time} sekundy kamyki wystają ponad <strong>czerwoną linię</strong>.'
       ]
     },
     de: {
@@ -2740,7 +2792,7 @@
         'Zieh zum Zielen <strong>nach links oder rechts</strong> und lass dann los.',
         'Berühren sich <strong>zwei gleiche Steine</strong>, wird daraus ein größerer.',
         'Für schnelle Kombinationen gibt’s Extrapunkte, für zwei Sternkristalle <strong>mindestens 5.000 Punkte</strong>.',
-        'Bleibt der Stapel zwei Sekunden über der <strong>roten Linie</strong>, verlierst du.'
+        'Bleibt der Stapel {time} Sekunden über der <strong>roten Linie</strong>, verlierst du.'
       ]
     }
   };
@@ -2757,6 +2809,9 @@
       overflow: 'OVERFLOW', nova: 'CRYSTAL POP!',
       portrait: 'Portrait Mode Only', rotate: 'Rotate your phone upright to play Pebble Jar.',
       settings: 'Settings', language: 'Language', sound: 'Sound', volume: 'Volume',
+      difficulty: 'Difficulty', relaxed: 'Relaxed', normal: 'Normal', finished: 'Your round:',
+      seconds: { 2: 'two', 4: 'four' },
+      note: n => 'Relaxed: ' + n + ' seconds above the red line and no big pebbles to drop. Applies from your next jar.',
       vibration: 'Vibration', unsupported: 'Not supported on this device', largeText: 'Large text',
       reset: 'Reset progress', deleteAll: 'Delete all progress?', keepSettings: 'Your settings stay.',
       resetYes: 'Yes, reset',
@@ -2785,6 +2840,9 @@
       overflow: 'ZA WYSOKO!', nova: 'BŁYSK!',
       portrait: 'Graj w pionie', rotate: 'Obróć telefon do pionu, żeby zagrać.',
       settings: 'Ustawienia', language: 'Język', sound: 'Dźwięk', volume: 'Głośność',
+      difficulty: 'Poziom trudności', relaxed: 'Na luzie', normal: 'Normalny', finished: 'Poziom:',
+      seconds: { 2: 'dwie', 4: 'cztery' },
+      note: n => 'Na luzie: ' + n + ' sekundy nad czerwoną linią i bez dużych kamyków. Działa od następnego słoika.',
       vibration: 'Wibracje', unsupported: 'To urządzenie nie obsługuje wibracji', largeText: 'Duży tekst',
       reset: 'Usuń postępy', deleteAll: 'Usunąć wszystkie postępy?', keepSettings: 'Ustawienia zostaną bez zmian.',
       resetYes: 'Tak, usuń',
@@ -2813,6 +2871,9 @@
       overflow: 'ZU HOCH!', nova: 'KRISTALLBLITZ!',
       portrait: 'Nur im Hochformat', rotate: 'Dreh dein Handy zum Spielen ins Hochformat.',
       settings: 'Einstellungen', language: 'Sprache', sound: 'Ton', volume: 'Lautstärke',
+      difficulty: 'Schwierigkeit', relaxed: 'Entspannt', normal: 'Normal', finished: 'Deine Runde:',
+      seconds: { 2: 'zwei', 4: 'vier' },
+      note: n => 'Entspannt: ' + n + ' Sekunden über der roten Linie und keine großen Steine. Gilt ab dem nächsten Glas.',
       vibration: 'Vibration', unsupported: 'Auf diesem Gerät nicht verfügbar', largeText: 'Große Schrift',
       reset: 'Fortschritt löschen', deleteAll: 'Gesamten Fortschritt löschen?',
       keepSettings: 'Deine Einstellungen bleiben erhalten.', resetYes: 'Ja, löschen',
@@ -2829,6 +2890,31 @@
     }
   };
   let lang, words;
+
+  const difficultyOptions = document.querySelectorAll('#difficultyOptions input, #overDifficultyOptions input');
+  function showDifficulty() {
+    for (const option of difficultyOptions) option.checked = option.value === preferences.difficulty;
+    document.getElementById('difficultyNote').textContent = words.note(DIFFICULTY.relaxed.dangerLimit);
+    const seconds = DIFFICULTY[preferences.difficulty].dangerLimit;
+    document.getElementById('helpSeconds').textContent = seconds + ' s';
+    howTo.querySelectorAll('li span').forEach((caption, i) => {
+      caption.innerHTML = helpCopy[lang].steps[i].replace('{time}', words.seconds[seconds] ?? seconds);
+    });
+  }
+
+  function chooseDifficulty(level) {
+    preferences.difficulty = level === 'relaxed' ? 'relaxed' : 'normal';
+    saveSettings();
+    // Both opening pebbles come from the same early pool. Keep them and any paid swap.
+    if (state === 'playing' && dropCount === 0) {
+      difficulty = preferences.difficulty;
+      updateHud();
+    }
+    showDifficulty();
+  }
+  for (const option of difficultyOptions) {
+    option.addEventListener('change', () => chooseDifficulty(option.value));
+  }
 
   function applyLanguage() {
     const phone = navigator.language.toLowerCase().slice(0, 2);
@@ -2867,9 +2953,7 @@
     document.getElementById('vibrationNote').textContent = canVibrate ? '' : words.unsupported;
     document.getElementById('howToTip').textContent = words.tip;
     document.getElementById('howToTitle').textContent = settingsHelp.textContent = copy.title;
-    howTo.querySelectorAll('li span').forEach((caption, i) => {
-      caption.innerHTML = copy.steps[i];
-    });
+    showDifficulty();
     updateSoundButton();
     updateHud();
     if (used) updateHelpers();
@@ -2967,10 +3051,10 @@
   document.getElementById('resetProgress').addEventListener('click', () => openPanel(resetConfirm));
   document.getElementById('resetCancel').addEventListener('click', () => resetConfirm.close());
   document.getElementById('resetYes').addEventListener('click', () => {
-    for (const key of [KEY_BEST, KEY_COINS]) {
+    for (const key of [...Object.values(bestKeys), KEY_COINS]) {
       try { localStorage.removeItem(key); } catch (_) {}
     }
-    bestScore = coins = 0;
+    bests.normal = bests.relaxed = coins = 0;
     coinVal.textContent = coins;
     resetGame();
     resetConfirm.close();
@@ -3033,13 +3117,19 @@
   // Main 60Hz fixed-timestep game loop
   let lastFrameTime = performance.now();
   let accumulator = 0;
+  let manualMode = false;
+  let pendingSteps = 0;
+
+  function canPlay() {
+    return state === 'playing' && !howTo.open && !settings.open;
+  }
 
   function loop(now) {
     let dt = (now - lastFrameTime) / 1000;
     lastFrameTime = now;
     if (dt > 0.05) dt = 0.05;
 
-    if (state === 'playing' && !howTo.open && !settings.open) {
+    if (!manualMode && canPlay()) {
       accumulator += dt;
       while (accumulator >= FIXED_DT) {
         stepPhysics(FIXED_DT);
@@ -3059,8 +3149,51 @@
 
   // Read-only snapshots use the player's one-based tier numbers.
   window.__pj = {
+    manual(on) {
+      manualMode = !!on;
+      accumulator = pendingSteps = 0;
+      lastFrameTime = performance.now();
+    },
+    advance(seconds) {
+      if (canPlay() && Number.isFinite(seconds) && seconds > 0) {
+        // Carry sub-frame requests across calls, rounding only near a tick boundary.
+        pendingSteps += seconds / FIXED_DT;
+        const steps = Math.floor(pendingSteps + 1e-10);
+        pendingSteps -= steps;
+        for (let i = 0; i < steps; i++) {
+          stepPhysics(FIXED_DT);
+          if (state !== 'playing') {
+            pendingSteps = 0;
+            break;
+          }
+        }
+      }
+      return window.__pj.state();
+    },
+    drop(x) {
+      if (!canPlay() || dropCooldown > 0 || !Number.isFinite(x)) return false;
+      aimX = clampAim(x, currentTier);
+      isDragging = false;
+      activePointerId = null;
+      dropCurrentPebble();
+      return true;
+    },
+    start(level) {
+      for (const panel of [ad, choice, howTo, resetConfirm, settings]) {
+        if (panel.open) panel.close();
+      }
+      selected = null;
+      chooseDifficulty(level);
+      resetGame();
+    },
+    decline() {
+      if (state === 'choice' && selected === 'revive') dismissChoice.click();
+    },
+    sample(n) {
+      return Array.from({ length: n }, () => pickDroppableTier(false) + 1);
+    },
     forceLose() {
-      if (state === 'playing' && !howTo.open && !settings.open) offerRevive();
+      if (canPlay()) offerRevive();
     },
     addCoins(n) {
       if (Number.isSafeInteger(n) && n > 0 && Number.isSafeInteger(coins + n)) changeCoins(n);
@@ -3068,6 +3201,9 @@
     state() {
       return {
         state, coins, score, grace, dangerTimer, dropCount, dropCooldown,
+        difficulty, chosen: preferences.difficulty, best: bests[difficulty],
+        dangerLimit: DIFFICULTY[difficulty].dangerLimit, maxTier: maxTierReached + 1,
+        jarLeft: JAR_LEFT, jarRight: JAR_RIGHT, floorY: JAR_BOTTOM, dangerY: DANGER_Y,
         currentTier: currentTier + 1, nextTier: nextTier + 1, used: { ...used },
         pebbles: pebbles.map(({ id, tier, x, y, r, vx, vy }) => ({ id, tier: tier + 1, x, y, r, vx, vy }))
       };
