@@ -14,6 +14,7 @@
   <title>ARC SLING</title>
   <style>
     :root {
+      --text-scale: 1;
       --bg: #000000;
       --surface: rgba(8, 13, 18, 0.88);
       --border: rgba(255, 255, 255, 0.12);
@@ -111,12 +112,15 @@
       padding: calc(10px + var(--safe-top)) 12px 8px;
       /* grid keeps the score truly centred whatever the side columns hold */
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(94px, 1fr) auto minmax(94px, 1fr);
+      column-gap: 4px;
       align-items: start;
       pointer-events: none;
     }
 
     .hud-col {
+      min-width: 0;
+      overflow-wrap: anywhere;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -133,6 +137,7 @@
     }
 
     .pill {
+      flex-wrap: wrap;
       background: rgba(6, 11, 16, 0.78);
       border: 1px solid var(--border);
       backdrop-filter: blur(8px);
@@ -143,13 +148,13 @@
       align-items: center;
       gap: 6px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: calc(11px * var(--text-scale));
       line-height: 1;
     }
 
     .pill-label {
       color: var(--muted);
-      font-size: 9px;
+      font-size: calc(9px * var(--text-scale));
       letter-spacing: 0.12em;
       font-weight: 700;
     }
@@ -161,7 +166,7 @@
 
     #hud-score {
       font-family: var(--mono);
-      font-size: 32px;
+      font-size: calc(32px * var(--text-scale));
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1;
@@ -171,6 +176,8 @@
 
     .hud-sub-row {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
       gap: 6px;
       margin-top: 4px;
@@ -178,7 +185,7 @@
 
     #hud-mult {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: calc(11px * var(--text-scale));
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 999px;
@@ -190,7 +197,7 @@
 
     #hud-unbanked {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-weight: 700;
       color: var(--emerald);
       opacity: 0;
@@ -220,7 +227,7 @@
       justify-content: center;
       gap: 5px;
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-weight: 700;
       letter-spacing: 0.08em;
       cursor: pointer;
@@ -254,7 +261,7 @@
       border-radius: 18px;
       padding: 7px 14px;
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-weight: 700;
       letter-spacing: 0.14em;
       color: var(--cyan);
@@ -307,7 +314,7 @@
     .tag {
       display: inline-block;
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: calc(9px * var(--text-scale));
       font-weight: 800;
       letter-spacing: 0.2em;
       text-transform: uppercase;
@@ -333,7 +340,7 @@
 
     .title-logo {
       font-family: var(--mono);
-      font-size: 38px;
+      font-size: calc(38px * var(--text-scale));
       font-weight: 800;
       letter-spacing: 0.12em;
       line-height: 1.05;
@@ -347,7 +354,7 @@
 
     .subtitle {
       margin-top: 6px;
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale));
       color: var(--muted);
       line-height: 1.45;
     }
@@ -367,7 +374,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       color: #c8d6e0;
     }
 
@@ -395,17 +402,15 @@
 
     .stat-k {
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: calc(9px * var(--text-scale));
       letter-spacing: 0.12em;
       color: var(--muted);
     }
 
     .stat-v {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       font-family: var(--mono);
-      font-size: 17px;
+      font-size: calc(17px * var(--text-scale));
       font-weight: 800;
       margin-top: 3px;
       color: #ffffff;
@@ -417,7 +422,7 @@
       border-radius: 14px;
       padding: 13px 16px;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale));
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -454,7 +459,7 @@
 
     .btn-sm {
       padding: 9px 12px;
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       border-radius: 10px;
     }
 
@@ -482,7 +487,7 @@
 
     .ad-timer-big {
       font-family: var(--mono);
-      font-size: 46px;
+      font-size: calc(46px * var(--text-scale));
       font-weight: 800;
       color: #ffffff;
       margin: 8px 0 4px;
@@ -491,6 +496,8 @@
 
     .ad-header-row {
       display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
@@ -530,7 +537,7 @@
 
     .ad-badge {
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: calc(9px * var(--text-scale));
       font-weight: 800;
       padding: 2px 5px;
       border-radius: 4px;
@@ -546,7 +553,7 @@
 
     .banner-title {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: calc(11px * var(--text-scale));
       font-weight: 700;
       color: #e6f2f8;
       white-space: nowrap;
@@ -555,7 +562,7 @@
     }
 
     .banner-sub {
-      font-size: 9px;
+      font-size: calc(9px * var(--text-scale));
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -564,7 +571,7 @@
 
     .banner-cta {
       font-family: var(--mono);
-      font-size: 9px;
+      font-size: calc(9px * var(--text-scale));
       font-weight: 800;
       letter-spacing: 0.08em;
       padding: 9px 11px;
@@ -593,6 +600,8 @@
     /* Overlay cards must never overflow a short phone; centre via auto margins */
     .card {
       margin: auto;
+      flex: none;
+      overflow-wrap: anywhere;
     }
     .overlay {
       justify-content: flex-start;
@@ -601,7 +610,7 @@
       .card { padding: 14px 16px; }
       .legend { margin: 10px 0 12px; }
       .stats-grid { margin: 8px 0 12px; }
-      .title-logo { font-size: 34px; }
+      .title-logo { font-size: calc(34px * var(--text-scale)); }
       .btn { padding: 11px 14px; }
       .btn-sm { padding: 9px 12px; }
     }
@@ -618,7 +627,7 @@
       margin: 4px 0 12px;
     }
     .stat-grid-2 .stat-box { padding: 10px 6px; }
-    .stat-grid-2 .stat-v { font-size: 16px; }
+    .stat-grid-2 .stat-v { font-size: calc(16px * var(--text-scale)); }
     /* ---- Panels: how to play + options ---- */
     .overlay {
       overflow-y: auto;
@@ -628,7 +637,10 @@
     }
     .panel-overlay { z-index: 40; }
     .panel-card { max-width: 340px; }
-    .btn { min-height: 44px; }
+    button { min-height: 44px; }
+    @media (max-width: 380px) {
+      .overlay { padding-inline: 12px; }
+    }
     .btn-row { display: flex; gap: 8px; }
     .btn-row .btn { flex: 1; width: auto; min-width: 0; }
     .btn-howto {
@@ -647,7 +659,7 @@
     .opt-sec { margin-top: 14px; }
     .sec-h {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-weight: 800;
       letter-spacing: 0.16em;
       color: var(--muted);
@@ -664,7 +676,7 @@
     .opt-row .sec-h { margin: 0; }
     .sw-state {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-weight: 800;
       letter-spacing: 0.1em;
       color: var(--muted);
@@ -709,18 +721,20 @@
     }
     .switch:disabled { opacity: 0.4; cursor: default; }
 
-    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+    /* Let longer names borrow space from shorter ones without breaking words. */
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 4px; }
     .seg button {
       min-height: 44px;
-      padding: 0 4px;
+      padding: 0 2px;
+      overflow-wrap: normal;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.05);
       color: #c8d6e0;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: calc(11px * var(--text-scale));
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.01em;
       cursor: pointer;
     }
     .seg button[aria-pressed="true"] {
@@ -729,7 +743,7 @@
       color: var(--cyan);
       box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
     }
-    .note { font-size: 10.5px; line-height: 1.4; color: var(--muted); margin-top: 6px; }
+    .note { font-size: calc(10.5px * var(--text-scale)); line-height: 1.4; color: var(--muted); margin-top: 6px; }
     .note.ok { color: var(--emerald); }
 
     input[type="range"].rng {
@@ -756,6 +770,15 @@
     }
     input[type="range"].rng:disabled { opacity: 0.4; }
 
+    .volume-row { flex-wrap: wrap; }
+    .volume-row .rng { order: 1; flex-basis: 100%; }
+    @media (max-height: 700px) {
+      #options-overlay { padding-block: calc(10px + var(--safe-top)) calc(10px + var(--safe-bottom)); }
+      .opt-sec { margin-top: 7px; }
+      .volume-row { flex-wrap: nowrap; }
+      .volume-row .rng { order: 0; flex: 1; min-width: 0; }
+    }
+
     .confirm-box {
       margin-top: 8px;
       padding: 10px;
@@ -763,7 +786,7 @@
       border: 1px solid rgba(255, 42, 85, 0.45);
       background: rgba(255, 42, 85, 0.08);
     }
-    .confirm-box .note { margin: 0 0 10px; color: #ffc2cd; font-size: 11.5px; }
+    .confirm-box .note { margin: 0 0 10px; color: #ffc2cd; font-size: calc(11.5px * var(--text-scale)); }
 
     .howto-steps { counter-reset: hs; margin-top: 12px; }
     .howto-step {
@@ -795,14 +818,14 @@
       background: var(--cyan);
       color: #001016;
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-weight: 800;
       display: flex; align-items: center; justify-content: center;
     }
-    .howto-text { font-size: 12.5px; line-height: 1.38; color: #dbe6ee; }
+    .howto-text { font-size: calc(12.5px * var(--text-scale)); line-height: 1.38; color: #dbe6ee; }
     @media (max-width: 380px) {
       .howto-art { flex-basis: 80px; }
-      .howto-text { font-size: 12px; }
+      .howto-text { font-size: calc(12px * var(--text-scale)); }
     }
 
     /* ---- Wallet (coins), coin revive, looks shop ---- */
@@ -816,6 +839,7 @@
       vertical-align: -2px;
     }
     .wallet-btn {
+      flex-wrap: wrap;
       width: 100%;
       min-height: 44px;
       margin: 0 0 10px;
@@ -832,22 +856,22 @@
       transition: transform 0.1s ease;
     }
     .wallet-btn:active { transform: scale(0.97); }
-    .wallet-btn b { font-size: 17px; font-weight: 800; color: #ffc94d; }
-    .wallet-btn .wk { font-size: 10px; letter-spacing: 0.14em; color: #c9a35a; font-weight: 700; }
-    .wallet-btn .wl { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--amber); }
+    .wallet-btn b { font-size: calc(17px * var(--text-scale)); font-weight: 800; color: #ffc94d; }
+    .wallet-btn .wk { font-size: calc(10px * var(--text-scale)); letter-spacing: 0.14em; color: #c9a35a; font-weight: 700; }
+    .wallet-btn .wl { margin-left: auto; font-size: calc(10px * var(--text-scale)); font-weight: 800; letter-spacing: 0.12em; color: var(--amber); }
     /* Paid revive looks unlike the free gold one above it (2026-12-19): dark with a gold outline, smaller text. */
     .btn-coin {
       background: rgba(255, 170, 0, 0.08);
       border: 2px solid #ffc22e;
       color: #ffd27a;
-      font-size: 11px;
+      font-size: calc(11px * var(--text-scale));
       box-shadow: none;
       margin-bottom: 9px;
       flex-direction: column;
       gap: 2px;
     }
     .btn-coin .rc-main { display: inline-flex; align-items: center; gap: 8px; }
-    .btn-coin .rc-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: none; }
+    .btn-coin .rc-sub { font-size: calc(10px * var(--text-scale)); font-weight: 700; letter-spacing: 0.04em; text-transform: none; }
     .btn-coin:disabled {
       background: rgba(255, 170, 0, 0.03);
       border: 1px dashed rgba(255, 170, 0, 0.45);
@@ -859,8 +883,8 @@
     #shop-overlay { z-index: 41; }
     #buy-overlay { z-index: 45; background: rgba(0, 0, 0, 0.82); }
     .shop-bal { display: flex; align-items: center; gap: 8px; margin: 12px 0 10px; font-family: var(--mono); }
-    .shop-bal b { font-size: 20px; color: #ffc94d; font-weight: 800; }
-    .shop-bal .wk { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); font-weight: 700; }
+    .shop-bal b { font-size: calc(20px * var(--text-scale)); color: #ffc94d; font-weight: 800; }
+    .shop-bal .wk { font-size: calc(10px * var(--text-scale)); letter-spacing: 0.14em; color: var(--muted); font-weight: 700; }
     .look-row {
       display: flex;
       align-items: center;
@@ -880,9 +904,9 @@
     .look-row:active { transform: scale(0.985); }
     .look-row canvas { flex: 0 0 84px; width: 84px; height: 56px; border-radius: 9px; background: #02050a; }
     .look-mid { flex: 1; min-width: 0; }
-    .look-name { font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; }
-    .look-sub { font-size: 10.5px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
-    .look-act { margin-top: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; color: var(--amber); }
+    .look-name { font-family: var(--mono); font-size: calc(12px * var(--text-scale)); font-weight: 800; letter-spacing: 0.1em; }
+    .look-sub { font-size: calc(10.5px * var(--text-scale)); color: var(--muted); line-height: 1.3; margin-top: 2px; }
+    .look-act { margin-top: 4px; font-family: var(--mono); font-size: calc(10.5px * var(--text-scale)); font-weight: 800; letter-spacing: 0.06em; color: var(--amber); }
     .look-row.is-eq { border-color: rgba(0, 230, 118, 0.6); background: rgba(0, 230, 118, 0.08); }
     .look-row.is-eq .look-act { color: var(--emerald); }
     .look-row.is-poor { opacity: 0.74; }
@@ -975,13 +999,13 @@
             <button id="btn-wallet-title" class="wallet-btn" type="button"><span class="coin-dot"></span><b class="js-coins">0</b><span class="wk" data-i18n="coins">COINS</span><span class="wl" data-i18n="shopLink">LOOKS ›</span></button>
             <button id="btn-start" class="btn btn-primary" type="button" data-i18n="start">INITIATE LAUNCH</button>
             <button id="btn-howto-title" class="btn btn-howto btn-sm" style="margin-top: 9px;" type="button">
-              <span style="font-size: 13px;">?</span><span data-i18n="howBtn">HOW TO PLAY</span>
+              <span style="font-size: calc(13px * var(--text-scale));">?</span><span data-i18n="howBtn">HOW TO PLAY</span>
             </button>
             <div class="btn-row" style="margin-top: 9px;">
               <button id="btn-stats-title" class="btn btn-secondary btn-sm" type="button" data-i18n="stats">STATS</button>
               <button id="btn-options-title" class="btn btn-secondary btn-sm" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span data-i18n="options">OPTIONS</span></button>
             </div>
-            <div style="margin-top: 10px; font-family: var(--mono); font-size: 10px; color: var(--muted);" data-i18n="ctl">
+            <div style="margin-top: 10px; font-family: var(--mono); font-size: calc(10px * var(--text-scale)); color: var(--muted);" data-i18n="ctl">
               TOUCH HOLD · MOUSE HOLD · SPACEBAR
             </div>
           </div>
@@ -992,7 +1016,7 @@
           <div class="card">
             <div class="ad-header-row" style="margin-bottom: 4px;">
               <span class="tag red" style="margin-bottom: 0;" data-i18n="goTag">SIGNAL LOST</span>
-              <span id="go-run-label" style="font-family: var(--mono); font-size: 10px; color: var(--muted);">RUN #1</span>
+              <span id="go-run-label" style="font-family: var(--mono); font-size: calc(10px * var(--text-scale)); color: var(--muted);">RUN #1</span>
             </div>
 
             <div class="stats-grid">
@@ -1039,7 +1063,7 @@
             <div class="ad-progress-track">
               <div id="rewarded-fill" class="ad-progress-fill"></div>
             </div>
-            <div class="ads-only" style="font-family: var(--mono); font-size: 9px; color: var(--muted);">
+            <div class="ads-only" style="font-family: var(--mono); font-size: calc(9px * var(--text-scale)); color: var(--muted);">
               AdManager.showRewarded() · AdMob / AppLovin MAX Hook
             </div>
           </div>
@@ -1055,14 +1079,14 @@
               </button>
             </div>
             <div style="padding: 18px 12px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); text-align: center; margin-bottom: 10px;">
-              <div style="font-family: var(--mono); font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 5px;">
+              <div style="font-family: var(--mono); font-size: calc(13px * var(--text-scale)); font-weight: 800; color: #fff; margin-bottom: 5px;">
                 NEXT-GEN OLED BENCHMARK
               </div>
               <p class="subtitle" style="margin-top: 0;" data-i18n="itText">
                 Triggers automatically every 3rd Game Over. Zero mid-run interruption.
               </p>
             </div>
-            <div style="font-family: var(--mono); font-size: 9px; color: var(--muted); text-align: center;">
+            <div style="font-family: var(--mono); font-size: calc(9px * var(--text-scale)); color: var(--muted); text-align: center;">
               AdManager.showInterstitial() · Native Bridge Ready
             </div>
           </div>
@@ -1089,7 +1113,7 @@
                 TOGGLE BOTTOM BANNER: ON
               </button>
             </div>
-            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-family: var(--mono); font-size: 9px; color: var(--muted); display: flex; justify-content: space-between;">
+            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-family: var(--mono); font-size: calc(9px * var(--text-scale)); color: var(--muted); display: flex; justify-content: space-between;">
               <span data-i18n="labBanked">LIFETIME BANKED:</span>
               <span id="adlab-total-banked" style="color: var(--emerald); font-weight: 800;">0</span>
             </div>
@@ -1111,8 +1135,8 @@
               <div class="stat-box"><div class="stat-k" data-i18n="stLongest">LONGEST RUN</div><div id="st-longest" class="stat-v">0s</div></div>
               <div class="stat-box"><div class="stat-k" data-i18n="stDays">DAYS PLAYED</div><div id="st-days" class="stat-v" style="color: var(--emerald);">0</div></div>
             </div>
-            <div id="st-diff" style="font-family: var(--mono); font-size: 9px; color: var(--cyan); text-align: center; margin-bottom: 6px;"></div>
-            <div style="font-family: var(--mono); font-size: 9px; color: var(--muted); text-align: center; margin-bottom: 12px;" data-i18n="stSaved">
+            <div id="st-diff" style="font-family: var(--mono); font-size: calc(9px * var(--text-scale)); color: var(--cyan); text-align: center; margin-bottom: 6px;"></div>
+            <div style="font-family: var(--mono); font-size: calc(9px * var(--text-scale)); color: var(--muted); text-align: center; margin-bottom: 12px;" data-i18n="stSaved">
               SAVED ON THIS DEVICE ONLY
             </div>
             <button id="btn-stats-back" class="btn btn-secondary btn-sm" type="button" data-i18n="back">BACK</button>
@@ -1130,6 +1154,7 @@
             <div class="opt-sec">
               <div class="sec-h" data-i18n="optLang">LANGUAGE</div>
               <div class="seg" id="seg-lang">
+                <button type="button" data-lang="auto">Auto</button>
                 <button type="button" data-lang="pl">Polski</button>
                 <button type="button" data-lang="de">Deutsch</button>
                 <button type="button" data-lang="en">English</button>
@@ -1142,11 +1167,11 @@
                 <span id="sound-state" class="sw-state"></span>
                 <button id="sw-sound" class="switch" type="button" role="switch" aria-checked="true" data-i18n-aria="optSound" aria-label="Sound"></button>
               </div>
-              <div class="opt-row" style="margin-top: 2px;">
+              <div class="opt-row volume-row" style="margin-top: 2px;">
                 <div class="sec-h" data-i18n="optVol">VOLUME</div>
+                <input id="rng-vol" class="rng" type="range" min="0" max="100" step="5" value="100" data-i18n-aria="optVol" aria-label="Volume">
                 <span id="vol-out" class="sw-state">100%</span>
               </div>
-              <input id="rng-vol" class="rng" type="range" min="0" max="100" step="5" value="100" data-i18n-aria="optVol" aria-label="Volume">
             </div>
 
             <div class="opt-sec">
@@ -1156,6 +1181,14 @@
                 <button id="sw-vib" class="switch" type="button" role="switch" aria-checked="true" data-i18n-aria="optVib" aria-label="Vibration"></button>
               </div>
               <div id="vib-note" class="note" style="display: none;" data-i18n="optVibNo">Not supported on this device.</div>
+            </div>
+
+            <div class="opt-sec">
+              <div class="opt-row">
+                <div class="sec-h" data-i18n="optLarge">LARGE TEXT</div>
+                <span id="large-state" class="sw-state"></span>
+                <button id="sw-large" class="switch" type="button" role="switch" aria-checked="false" data-i18n-aria="optLarge" aria-label="Large text"></button>
+              </div>
             </div>
 
             <div class="opt-sec">
@@ -1182,7 +1215,7 @@
             </div>
 
             <div class="opt-sec">
-              <button id="btn-howto-opt" class="btn btn-howto btn-sm" type="button"><span style="font-size: 13px;">?</span><span data-i18n="howBtn">HOW TO PLAY</span></button>
+              <button id="btn-howto-opt" class="btn btn-howto btn-sm" type="button"><span style="font-size: calc(13px * var(--text-scale));">?</span><span data-i18n="howBtn">HOW TO PLAY</span></button>
               <button id="btn-done-options" class="btn btn-primary btn-sm" style="margin-top: 9px;" type="button" data-i18n="done">DONE</button>
             </div>
           </div>
@@ -1208,7 +1241,7 @@
           <div class="card panel-card" style="text-align: center;">
             <span class="tag amber" data-i18n="shopTitle">LOOKS SHOP</span>
             <canvas id="buy-preview" width="288" height="192"></canvas>
-            <p id="buy-text" class="subtitle" style="margin: 8px 0 14px; color: #dbe6ee; font-size: 13px;"></p>
+            <p id="buy-text" class="subtitle" style="margin: 8px 0 14px; color: #dbe6ee; font-size: calc(13px * var(--text-scale));"></p>
             <div class="btn-row">
               <button id="btn-buy-no" class="btn btn-secondary btn-sm" type="button" data-i18n="resetNo">CANCEL</button>
               <button id="btn-buy-yes" class="btn btn-reward btn-sm" style="margin-bottom: 0;" type="button" data-i18n="shopBuy">BUY</button>
@@ -1248,7 +1281,7 @@
                       <animate attributeName="stroke-dashoffset" values="119.4;0;0" keyTimes="0;.8;1" dur="3s" repeatCount="indefinite"/>
                       <animate attributeName="stroke" values="#ffaa00;#ff2a55;#ff2a55" keyTimes="0;.56;1" calcMode="discrete" dur="3s" repeatCount="indefinite"/>
                     </circle>
-                    <text x="44" y="62" text-anchor="middle" fill="#ffaa00" font-size="10" font-weight="800" font-family="ui-monospace,Menlo,monospace" opacity="0">+250
+                    <text x="44" y="62" text-anchor="middle" fill="#ffaa00" style="font-size: calc(10px * var(--text-scale));" font-weight="800" font-family="ui-monospace,Menlo,monospace" opacity="0">+250
                       <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.56;.6;.74;.78;1" dur="3s" repeatCount="indefinite"/>
                     </text>
                   </svg></div><div class="howto-text" data-i18n="how2">Orange nodes: let go when the ring turns red for a big bonus. Too late and it blows up!</div></div>
@@ -1261,7 +1294,7 @@
                     <circle r="4.5" fill="#fff" stroke="#00f0ff" stroke-width="2">
                       <animateMotion dur="2.4s" repeatCount="indefinite" path="M44 64 L44 0"/>
                     </circle>
-                    <text x="66" y="20" text-anchor="middle" fill="#00f0ff" font-size="11" font-weight="800" font-family="ui-monospace,Menlo,monospace" opacity="0">x2
+                    <text x="66" y="20" text-anchor="middle" fill="#00f0ff" style="font-size: calc(11px * var(--text-scale));" font-weight="800" font-family="ui-monospace,Menlo,monospace" opacity="0">x2
                       <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.5;.56;.88;.94;1" dur="2.4s" repeatCount="indefinite"/>
                     </text>
                   </svg></div><div class="howto-text" data-i18n="how3">Fly through a gate gap to raise your multiplier, up to x10. Avoid the red ends.</div></div>
@@ -1275,7 +1308,7 @@
                     <circle r="4.5" fill="#fff" stroke="#00f0ff" stroke-width="2">
                       <animateMotion dur="3s" repeatCount="indefinite" path="M76 60 L32 30" keyPoints="0;1;1" keyTimes="0;.4;1" calcMode="linear"/>
                     </circle>
-                    <text x="62" y="26" text-anchor="middle" fill="#00e676" font-size="11" font-weight="800" font-family="ui-monospace,Menlo,monospace" opacity="0">+100
+                    <text x="62" y="26" text-anchor="middle" fill="#00e676" style="font-size: calc(11px * var(--text-scale));" font-weight="800" font-family="ui-monospace,Menlo,monospace" opacity="0">+100
                       <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.4;.46;.9;.96" dur="3s" repeatCount="indefinite"/>
                     </text>
                   </svg></div><div class="howto-text" data-i18n="how4">Green beacons bank your bonus and give you a one-hit shield.</div></div>
@@ -1342,11 +1375,13 @@
           sound: typeof o.sound === 'boolean' ? o.sound : !legacyMuted,
           vol: Number.isFinite(vol) ? Math.max(0, Math.min(100, Math.round(vol))) : 100,
           vib: typeof o.vib === 'boolean' ? o.vib : true,
+          large: o.large === true,
           diff: DIFF_IDS.includes(o.diff) ? o.diff : 'normal',
           seenHelp: o.seenHelp === true
         };
       }
       const opts = loadOpts();
+      const textScale = () => opts.large ? 1.25 : 1;
       function saveOpts() { Store.set(OPT_KEY, JSON.stringify(opts)); }
 
       function detectLang() {
@@ -1389,6 +1424,7 @@
           uS: 's', uM: 'm', uH: 'h',
           optTitle: 'OPTIONS', optLang: 'LANGUAGE', optSound: 'SOUND', optVol: 'VOLUME',
           optVib: 'VIBRATION', optVibNo: 'Not supported on this device.',
+          optLarge: 'LARGE TEXT',
           optDiff: 'DIFFICULTY', optDiffNote: 'Applies from the next run. Bests are kept per level.',
           diff_veryeasy: 'VERY EASY', diff_easy: 'EASY', diff_normal: 'NORMAL', diff_hard: 'HARD', on: 'ON', off: 'OFF',
           resetBtn: 'RESET STATS', resetAsk: 'Delete all stats and bests? Your options, coins and looks stay.',
@@ -1435,6 +1471,7 @@
           uS: 's', uM: 'min', uH: 'h',
           optTitle: 'OPCJE', optLang: 'JĘZYK', optSound: 'DŹWIĘK', optVol: 'GŁOŚNOŚĆ',
           optVib: 'WIBRACJE', optVibNo: 'To urządzenie nie obsługuje wibracji.',
+          optLarge: 'DUŻY TEKST',
           optDiff: 'POZIOM TRUDNOŚCI', optDiffNote: 'Działa od następnej gry. Rekordy są osobne dla każdego poziomu.',
           diff_veryeasy: 'BARDZO ŁATWY', diff_easy: 'ŁATWY', diff_normal: 'NORMALNY', diff_hard: 'TRUDNY', on: 'WŁ.', off: 'WYŁ.',
           resetBtn: 'ZERUJ STATYSTYKI', resetAsk: 'Usunąć wszystkie statystyki i rekordy? Opcje, monety i wyglądy zostaną.',
@@ -1481,6 +1518,7 @@
           uS: 's', uM: 'Min', uH: 'h',
           optTitle: 'OPTIONEN', optLang: 'SPRACHE', optSound: 'TON', optVol: 'LAUTSTÄRKE',
           optVib: 'VIBRATION', optVibNo: 'Dieses Gerät unterstützt keine Vibration.',
+          optLarge: 'GROSSE SCHRIFT',
           optDiff: 'SCHWIERIGKEIT', optDiffNote: 'Gilt ab dem nächsten Flug. Bestwerte gibt es pro Stufe.',
           diff_veryeasy: 'SEHR LEICHT', diff_easy: 'LEICHT', diff_normal: 'NORMAL', diff_hard: 'SCHWER', on: 'AN', off: 'AUS',
           resetBtn: 'STATISTIK LÖSCHEN', resetAsk: 'Alle Statistiken und Bestwerte löschen? Deine Optionen, Münzen und Designs bleiben.',
@@ -2377,7 +2415,7 @@
           triggerShake(7, 0.18);
           spawnShockwave(core.x, core.y, '#ffaa00', 85);
           spawnParticles(core.x, core.y, '#ffaa00', 18, 280);
-          spawnFloat(core.x, core.y - 20, t('fCrit', { n: pts }), '#ffaa00');
+          spawnFloat(core.x, core.y - 20, 'fCrit', '#ffaa00', pts);
         } else {
           // Slight crisp launch boost
           core.vx *= 1.06;
@@ -2421,8 +2459,9 @@
         }
       }
 
-      function spawnFloat(x, y, text, color) {
-        floats.push({ x, y, text, color, life: 1.0 });
+      function spawnFloat(x, y, key, color, n) {
+        // Keep the original value, but translate at draw time in case the language changes.
+        floats.push({ x, y, key, color, n, life: 1.0 });
       }
 
       function lookCol(lk, mult, tms) {
@@ -2459,7 +2498,7 @@
           triggerShake(6, 0.16);
           spawnShockwave(core.x, core.y, '#00e676', 70);
           spawnParticles(reasonX, reasonY, '#00e676', 16, 240);
-          spawnFloat(core.x, core.y - 18, t('fShield'), '#00e676');
+          spawnFloat(core.x, core.y - 18, 'fShield', '#00e676');
           return false;
         }
 
@@ -2518,7 +2557,7 @@
         holdPointerId = null;
         sound.playBank();
         spawnShockwave(core.x, core.y, '#00f0ff', 95);
-        spawnFloat(core.x, core.y - 24, t('fRevive'), '#00f0ff');
+        spawnFloat(core.x, core.y - 24, 'fRevive', '#00f0ff');
         updateHUD();
       }
 
@@ -2649,7 +2688,7 @@
             unbankedBonus += pts;
             sound.playRicochet();
             spawnParticles(hitLeft ? WALL_MARGIN : W - WALL_MARGIN, core.y, '#00f0ff', 12, 220);
-            spawnFloat(core.x + (hitLeft ? 48 : -48), core.y - 10, t('fRico', { n: pts }), '#00f0ff');
+            spawnFloat(core.x + (hitLeft ? 48 : -48), core.y - 10, 'fRico', '#00f0ff', pts);
           } else {
             const bounce = hitLeft ? 280 : -280;
             core.x = hitLeft ? WALL_MARGIN + core.r + 2 : W - WALL_MARGIN - core.r - 2;
@@ -2685,7 +2724,7 @@
               triggerShake(5, 0.12);
               spawnShockwave(g.x, g.y, '#00f0ff', 76);
               spawnParticles(g.x, g.y, '#00f0ff', 18, 280);
-              spawnFloat(g.x, g.y - 18, t('fSlice', { n: multiplier }), '#00f0ff');
+              spawnFloat(g.x, g.y - 18, 'fSlice', '#00f0ff', multiplier);
             } else if (Math.abs(core.x - g.x) <= halfGap + g.capW) {
               // Hit red barrier cap
               if (handleHazardHit(core.x, g.y, -core.vx * 0.6)) return;
@@ -2716,7 +2755,7 @@
             sound.playBank();
             spawnShockwave(b.x, b.y, '#00e676', 84);
             spawnParticles(b.x, b.y, '#00e676', 20, 240);
-            spawnFloat(b.x, b.y - 18, t('fBanked', { n: banked }), '#00e676');
+            spawnFloat(b.x, b.y - 18, 'fBanked', '#00e676', banked);
           }
         }
 
@@ -2775,7 +2814,7 @@
 
         // Faint distance elevation markers (100m, 200m...)
         const firstMark = Math.floor((-camY) / 1000) * 1000;
-        ctx.font = '700 10px ui-monospace, Menlo, monospace';
+        ctx.font = `700 ${10 * textScale()}px ui-monospace, Menlo, monospace`;
         ctx.fillStyle = 'rgba(0, 240, 255, 0.14)';
         ctx.textAlign = 'left';
         for (let m = firstMark; m <= firstMark + 2000; m += 1000) {
@@ -3295,18 +3334,31 @@
           ctx.restore();
         }
 
+        if (!floats.length) return;
+        const baselines = [];
+        const lineHeight = 16 * textScale();
+        const bottom = H - (hintBar.classList.contains('show') ? 100 : lineHeight);
         for (const f of floats) {
           ctx.save();
           ctx.globalAlpha = Math.min(1, f.life * 1.4);
-          ctx.font = '800 12px ui-monospace, Menlo, monospace';
+          ctx.font = `800 ${12 * textScale()}px ui-monospace, Menlo, monospace`;
           ctx.textAlign = 'center';
           ctx.fillStyle = f.color;
           ctx.shadowColor = f.color;
           ctx.shadowBlur = 10;
           // keep the text fully on screen (floats near a wall used to be cut off)
-          const tw = ctx.measureText(f.text).width;
+          const text = t(f.key, { n: f.n });
+          const tw = ctx.measureText(text).width;
           const fx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, f.x));
-          ctx.fillText(f.text, fx, f.y - camY);
+          // Reserve the HUD and hint area, and separate simultaneous bonus messages.
+          const target = Math.max(120, Math.min(bottom, f.y - camY));
+          const candidates = [target];
+          for (const y of baselines) candidates.push(y - lineHeight, y + lineHeight);
+          candidates.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+          const fy = candidates.find(y => y >= 120 && y <= bottom &&
+            baselines.every(other => Math.abs(y - other) >= lineHeight)) ?? target;
+          baselines.push(fy);
+          ctx.fillText(text, fx, fy);
           ctx.restore();
         }
       }
@@ -3518,11 +3570,13 @@
       const optionsOverlay = document.getElementById('options-overlay');
       const howtoOverlay = document.getElementById('howto-overlay');
       const swSound = document.getElementById('sw-sound');
+      const swLarge = document.getElementById('sw-large');
       const swVib = document.getElementById('sw-vib');
       const rngVol = document.getElementById('rng-vol');
       const vibSupported = typeof navigator.vibrate === 'function';
 
       function refreshTexts() {
+        hudUnbanked.textContent = t('hudBank', { n: unbankedBonus });
         updateHUD();
         updateRunLabel();
         document.getElementById('btn-toggle-banner').textContent = t('bannerToggle', { s: t(AdManager.bannerVisible ? 'on' : 'off') });
@@ -3541,7 +3595,7 @@
       }
 
       function syncOptionsUI() {
-        document.querySelectorAll('#seg-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+        document.querySelectorAll('#seg-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === (opts.lang || 'auto'))));
         document.querySelectorAll('#seg-diff button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.diff === opts.diff)));
         swSound.setAttribute('aria-checked', String(opts.sound));
         document.getElementById('sound-state').textContent = t(opts.sound ? 'on' : 'off');
@@ -3552,6 +3606,9 @@
         swVib.disabled = !vibSupported;
         document.getElementById('vib-state').textContent = t(opts.vib && vibSupported ? 'on' : 'off');
         document.getElementById('vib-note').style.display = vibSupported ? 'none' : 'block';
+        swLarge.setAttribute('aria-checked', String(opts.large));
+        document.getElementById('large-state').textContent = t(opts.large ? 'on' : 'off');
+        document.documentElement.style.setProperty('--text-scale', textScale());
         updateMuteUI();
       }
 
@@ -3611,11 +3668,24 @@
       document.getElementById('btn-gotit').addEventListener('click', closeHowto);
 
       document.querySelectorAll('#seg-lang button').forEach(b => b.addEventListener('click', () => {
-        lang = b.dataset.lang;
-        opts.lang = lang;
+        opts.lang = b.dataset.lang === 'auto' ? null : b.dataset.lang;
+        lang = opts.lang || detectLang();
         saveOpts();
         applyLang();
       }));
+
+      window.addEventListener('languagechange', () => {
+        if (opts.lang === null) {
+          lang = detectLang();
+          applyLang();
+        }
+      });
+
+      swLarge.addEventListener('click', () => {
+        opts.large = !opts.large;
+        saveOpts();
+        syncOptionsUI();
+      });
 
       document.querySelectorAll('#seg-diff button').forEach(b => b.addEventListener('click', () => {
         opts.diff = b.dataset.diff;
