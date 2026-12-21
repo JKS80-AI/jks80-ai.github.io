@@ -13,54 +13,57 @@
 *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
 :root{--ink:#143e42;--teal:#086760;--paper:#fff3d4;--red:#c44931}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--paper);color:var(--ink);font:700 16px system-ui,sans-serif}
+body{background:var(--paper);color:var(--ink);font:700 1rem system-ui,sans-serif}
 canvas{display:block;pointer-events:none}
 button{color:inherit;background:none;border:0;padding:0;min-width:44px;min-height:44px;
  font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
 button:active{transform:translateY(2px)}
 button:focus-visible{outline:3px dashed var(--red);outline-offset:-4px}
 #cover,#play,#result,#scene{position:absolute;inset:0}
-#cover,#result,body[data-screen=title] #play,body[data-screen=result] #btn-mute{display:none}
+#cover,#result,body[data-screen=title] #play,body[data-screen=result] :is(#btn-mute,#btn-settings){display:none}
 body[data-screen=title] #cover,body[data-screen=result] #result{display:grid}
-#btn-mute{position:absolute;z-index:3;top:0;right:4px;border-radius:50%}
-body[data-screen=title] #btn-mute{right:12px;top:12px;background:#fff8df;border:2px solid}
+#btn-settings,#btn-mute{position:absolute;z-index:3;top:0;right:4px;border-radius:50%}
+#btn-settings{left:48px;right:auto}
+body[data-screen=title] #btn-settings{left:auto;right:64px}
+body[data-screen=title] #btn-mute{right:12px}
+body[data-screen=title] :is(#btn-mute,#btn-settings){top:12px;background:#fff8df;border:2px solid}
 #mast{position:absolute;top:8%;text-align:center;width:100%}
 h1{font-size:min(17vw,9.3vh,84px);font-weight:1000;line-height:1.04;letter-spacing:-.064em;
  margin:0 0 1.3vh;text-shadow:0 3px #ffcf75}
-#mast p{margin:0;font-size:clamp(14px,4vw,18px);letter-spacing:.01em}
+#mast p{margin:0;font-size:clamp(.875rem,calc(4vw * var(--scale)),1.125rem);letter-spacing:.01em}
 #menu{position:absolute;bottom:3.6%;left:50%;transform:translateX(-50%);width:min(86%,386px);
  display:grid;gap:clamp(8px,1.3vh,16px)}
 .primary,.secondary,.day{border-radius:16px;border:2px solid var(--ink);box-shadow:0 4px var(--ink)}
-.primary{background:var(--teal);color:#fff9df;font-size:21px;font-weight:850}
+.primary{background:var(--teal);color:#fff9df;font-size:1.3125rem;font-weight:850}
 .secondary,.day{background:#fff7e2}
-#btn-play{height:clamp(56px,8vh,74px);font-size:25px}
+#btn-play{height:clamp(56px,8vh,74px);font-size:1.5625rem}
 #btn-howto{height:clamp(46px,6.1vh,56px);background:#ffcf61;font-weight:850;letter-spacing:.03em}
-#btn-howto b,#btn-help b{border:2px solid;border-radius:50%;width:24px;line-height:20px;font-size:17px}
-.day{height:clamp(52px,7.9vh,84px);justify-content:flex-start;padding:0 4%;gap:3%;text-align:left}
+#btn-howto b,#btn-help b,#settings-howto b{border:2px solid;border-radius:50%;width:24px;line-height:20px;font-size:1.0625rem}
+.day{height:clamp(52px,7.9vh,84px);justify-content:flex-start;padding:0 3%;gap:2%;text-align:left}
 .day b{background:#f8cf78;border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
-.day span{flex:1;font-size:17px;line-height:1.25}
-.day small{display:block;font-size:14px;color:#496363;margin-top:3px}
+.day span{flex:1;font-size:1.0625rem;line-height:1.25}
+.day small{display:block;font-size:0.875rem;color:#496363;margin-top:3px}
 .day i{width:9px;height:9px;border-top:3px solid;border-right:3px solid;transform:rotate(45deg);margin-right:4px}
-#play{display:grid;grid-template-rows:44px 84px 1fr 44px 64px}
+#play{display:grid;grid-template-columns:100%;grid-template-rows:44px 84px 1fr 44px 64px}
 header,#hud,footer,#hud>div,#tide{display:flex;align-items:center}
-header{padding:0 92px 0 48px;gap:8px;justify-content:center}
+header{padding:0 92px;gap:5px;justify-content:center}
 #btn-home{position:absolute;left:4px}
 #btn-help{position:absolute;right:48px}
-#day-name{font-size:18px;font-weight:850}
-#tide{gap:4px;background:#d2e8d5;padding:3px 9px;border-radius:14px;font-size:14px}
-#hud-tide{font-size:16px}
+#day-name{font-size:1.125rem;font-weight:850}
+#tide{gap:4px;background:#d2e8d5;padding:3px 9px;border-radius:14px;font-size:0.875rem}
+#hud-tide{font-size:1rem}
 #sea{position:relative;display:grid;place-items:center;background:#167e88;overflow:hidden}
 #board{position:absolute;pointer-events:auto}
 #ocean{position:absolute;inset:0}
-#tile-card,#hint{position:absolute;pointer-events:none;text-align:center;line-height:1.4;font-size:14px}
-#hint{bottom:0;color:#fffbda}
+#tile-card,#hint{position:absolute;pointer-events:none;text-align:center;line-height:1.4;font-size:0.875rem}
+#hint{bottom:0;display:grid;align-content:center;max-width:96%;line-height:1.15;text-wrap:balance;color:#fffbda}
 #tile-card{border:2px solid;border-radius:12px;background:var(--paper);padding:8px 14px;
  box-shadow:0 3px #143e4280;max-width:92%;bottom:8px}
 #tile-card:empty,#coach:empty,[hidden]{display:none}
 #tile-card.high{bottom:auto;top:8px}
 #coach,#preview-badge{position:absolute;pointer-events:none;border-radius:12px;
- font-size:clamp(12px,3.55vw,15px);line-height:24px;padding:0 8px;white-space:nowrap}
-#coach{background:var(--ink);color:var(--paper);top:3px}
+ font-size:clamp(.75rem,calc(3.55vw * var(--scale)),.9375rem);line-height:24px;padding:0 8px;white-space:nowrap}
+#coach{max-width:98%;text-align:center;white-space:normal;text-wrap:balance;line-height:1.28;padding:4px 8px;background:var(--ink);color:var(--paper);top:3px}
 #coach.low{top:auto;bottom:3px}
 #preview-badge{display:flex;align-items:center;gap:5px;border:2px solid;background:#ffedaf;
  box-shadow:0 2px #143e4280}
@@ -73,55 +76,123 @@ header{padding:0 92px 0 48px;gap:8px;justify-content:center}
 #hud>div{gap:3px}
 #hud-home{background:#d2e8d5;border-radius:12px;padding:2px 5px}
 #hud-home[data-slack="-1"],#hud-home[data-slack="0"]{background:#ffc59e}
-#hud-tick{font-size:14px}
+#hud-tick{font-size:0.875rem}
 footer{gap:7px;padding:0 7px;justify-content:center}
-footer button{flex:1;max-width:180px;height:54px;gap:3px;box-shadow:0 2px var(--ink);font-size:14px}
-#btn-wait{height:64px;flex:1.35;box-shadow:inset 0 -4px #094743;flex-direction:column;gap:0;font-size:18px}
+footer button{flex:1;max-width:180px;height:54px;gap:3px;box-shadow:0 2px var(--ink);font-size:0.875rem}
+#btn-wait{height:64px;flex:1.35;box-shadow:inset 0 -4px #094743;flex-direction:column;gap:0;font-size:1.125rem}
 #btn-wait span{display:flex;gap:4px;align-items:center}
-#btn-wait small{font-size:11px}
+#btn-wait small{font-size:0.6875rem}
 #btn-rewind,#btn-restart{flex-direction:column;gap:0}
 #btn-rewind:disabled{opacity:.62;box-shadow:none}
-#btn-go{background:#ffcf61;flex:.75;font-size:19px;border:2px solid;border-radius:14px}
+#btn-go{background:#ffcf61;flex:.75;font-size:1.1875rem;border:2px solid;border-radius:14px}
 #result{z-index:4;background:#12373e88;place-items:center}
 #panel{border-radius:24px;padding:22px;width:min(88%,360px);text-align:center;
  background:var(--paper);border:3px solid;box-shadow:0 7px var(--ink)}
-#panel h2{margin:0;font-weight:900;font-size:26px}
-#result-score{display:block;font-size:64px;line-height:1.2;font-weight:1000;color:var(--teal)}
+#panel h2{margin:0;font-weight:900;font-size:1.625rem}
+#result-score{display:block;font-size:4rem;line-height:1.2;font-weight:1000;color:var(--teal)}
 #panel p{margin:6px 0 12px}
 #result-marks{margin:10px auto 4px}
-#rank{display:block;font-size:20px}
+#rank{display:block;font-size:1.25rem}
 #panel nav{display:flex;gap:12px;margin:20px 0 4px}
-#panel button{height:54px;flex:1;font-size:17px}
+#panel button{height:54px;flex:1;font-size:1.0625rem}
 #effects{position:absolute;inset:0;z-index:2}
-#howto{padding:0;border:0;border-radius:24px;color:var(--ink);background:transparent;
+dialog{padding:0;border:0;border-radius:24px;color:var(--ink);background:transparent;
  width:min(392px,calc(100% - 32px));max-width:none;max-height:none;box-shadow:0 6px var(--ink)}
-#howto::backdrop{background:#092f38aa}
-#howto-card{overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 40px);
+dialog::backdrop{background:#092f38aa}
+dialog>div{overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 40px);
  background:var(--paper);border:3px solid;border-radius:24px}
-#howto-card,#howto-card *{touch-action:pan-y}
-#howto-title{position:relative;text-align:center;padding:19px 52px 14px;margin:0;
- font-size:clamp(20px,5.8vw,24px);font-weight:950;line-height:1.2;letter-spacing:-.025em}
-#howto-close{position:absolute;right:6px;top:7px;border-radius:50%}
-#howto-close svg{width:32px;height:32px}
-#howto-wave{display:block;width:100%;height:10px}
+dialog>div,dialog>div *{touch-action:pan-y}
+#howto-title,#settings-title{position:relative;text-align:center;padding:19px 52px 14px;margin:0;
+ font-size:clamp(1.25rem,calc(5.8vw * var(--scale)),1.5rem);font-weight:950;line-height:1.2;letter-spacing:-.025em}
+#howto-close,#settings-close{position:absolute;right:6px;top:7px;border-radius:50%}
+#howto-close svg,#settings-close svg{width:32px;height:32px}
+#howto-wave,#settings-card>svg{display:block;width:100%;height:10px}
 #howto ol{list-style:none;padding:0 15px 6px 19px;margin:0;counter-reset:guide}
 #howto li{position:relative;display:grid;grid-template-columns:88px 1fr;align-items:center;
  gap:14px;padding:clamp(12px,1.9vh,17px) 0;counter-increment:guide;
- font-size:clamp(15px,4.1vw,17px);line-height:1.3;font-weight:650}
+ font-size:clamp(.9375rem,calc(4.1vw * var(--scale)),1.0625rem);line-height:1.3;font-weight:650}
 #howto li+li{border-top:2px dashed #dfc89b}
 #howto li::before{content:counter(guide);position:absolute;top:5px;left:-10px;
  width:24px;height:24px;display:grid;place-items:center;border:2px solid;
- background:#ffcf61;border-radius:50%;font-size:15px;font-weight:900}
+ background:#ffcf61;border-radius:50%;font-size:0.9375rem;font-weight:900}
 #howto li svg{width:88px;height:64px;border-radius:13px;outline:2px solid;outline-offset:-2px;
  stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+
+:root{--scale:1}
+:root.large{--scale:1.25;font-size:125%}
+#options{padding:0 16px 10px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
+label,input{cursor:pointer}
+label.setting{border-top:2px dashed #dfc89b;min-height:54px}
+#options small{font-weight:600;font-size:.81rem;color:#496363}
+#unsupported:not([hidden]){display:block;padding-bottom:5px}
+#languages{display:flex;border:2px solid;border-radius:14px;background:#fffae5;
+ margin:0 0 12px;overflow:hidden;font-size:.875rem}
+#languages label{position:relative;flex:auto}
+#languages label+label{border-left:1px solid}
+#languages input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0}
+#languages span{display:grid;place-items:center;min-height:44px}
+#languages :checked+span{background:var(--teal);color:#fff9df}
+#options input:focus-visible{outline:3px dashed var(--red);outline-offset:-4px}
+#options [role=switch]{appearance:none;flex:none;width:54px;height:44px;margin:0;
+ position:relative;display:flex;align-items:center}
+#options [role=switch]::before{content:'';position:absolute;inset:7px 0;
+ background:#e9d8b2;border:2px solid var(--ink);border-radius:16px}
+#options [role=switch]::after{content:'';position:relative;width:18px;height:18px;border:2px solid var(--ink);
+ border-radius:50%;background:#fffae5;margin-left:4px}
+#options [role=switch]:checked::before{background:var(--teal)}
+#options [role=switch]:checked::after{margin-left:28px;background:#ffcf61}
+#options [role=switch]:disabled{filter:grayscale(1);opacity:.5;cursor:default}
+#volume{width:100%;height:44px;display:block;margin:-6px 0 4px;accent-color:var(--teal);touch-action:none}
+#volume-value{color:var(--teal);font-variant-numeric:tabular-nums}
+#settings-howto,#reset-progress,#reset-card button{width:100%;font-weight:850}
+#settings-howto{background:#ffcf61;margin:12px 0;height:50px}
+#reset-progress,#reset-yes{color:#973823}
+#reset-card>div{text-align:center;padding:24px}
+#reset-card h2{margin:0;font-size:1.4rem}
+#reset-card p{margin:8px 0 24px;font-weight:600}
+#reset-card button{height:50px;margin-top:12px;font-size:1rem}
+@media(max-width:410px){
+  header{flex-direction:column;gap:0;line-height:1.05}
+  #tide{padding:0 8px}
+  #tide canvas{width:18px!important;height:18px!important}
+}
+.large header{flex-direction:column;line-height:1;gap:0}
+.large #tide{padding:0 8px}
+.large #day-name{font-size:1.1rem}
+.large #hud-tide{font-size:.96rem}
+.large #tide canvas{width:18px!important;height:18px!important}
+.large .day{height:clamp(60px,8vh,84px);padding-inline:2.5%}
+.large .day small{margin-top:0}
+.large #menu{width:min(93%,392px)}
+.large #howto li{grid-template-columns:74px 1fr;gap:10px}
+.large #howto li svg{width:74px;height:auto}
+.large #howto-title,.large #settings-title{padding-inline:44px}
+.large #hud{gap:2px}
+.large #hud>div{gap:1px}
+.large #hud-tick{letter-spacing:-.04em}
+.large footer{gap:4px;padding:0 4px}
+.large footer button{line-height:1.1}
+.large #btn-go{flex:.57}
+.large #btn-wait{flex:1.22}
+.large #btn-wait:has(+ #btn-go:not([hidden])) canvas{display:none}
+.large #options{padding-inline:10px}
+.large #languages{font-size:.84rem}
+.large #options small{font-size:.74rem}
+@media(max-height:700px){
+  .large #menu{bottom:2%;gap:7px}
+  .large #mast{top:8.5%}
+  .large #mast h1{margin-bottom:3px}
+  label.setting{min-height:50px}
+}
 </style>
 </head>
 <body data-screen="title">
 <main id="cover">
   <canvas id="scene"></canvas>
-  <div id="mast"><h1 id="title-name"></h1><p>Gather finds. Beat the tide home.</p></div>
+  <div id="mast"><h1 id="title-name"></h1><p><span data-text="tagline"></span></p></div>
   <div id="menu">
-    <button id="btn-play" class="primary" aria-label="Play the first day"><canvas data-icon="play"></canvas>Play</button>
+    <button id="btn-play" class="primary" aria-label="Play the first day"><canvas data-icon="play"></canvas><span data-text="play"></span></button>
     <button id="btn-howto" class="secondary" aria-haspopup="dialog" aria-controls="howto"><b>?</b> <span></span></button>
     <button class="day" data-day="D1" aria-label="Play day one">
       <b>1</b><span></span><canvas></canvas><i></i>
@@ -138,7 +209,7 @@ footer button{flex:1;max-width:180px;height:54px;gap:3px;box-shadow:0 2px var(--
   <header>
     <button id="btn-home" aria-label="Home"><canvas data-icon="home"></canvas></button>
     <span id="day-name"></span>
-    <div id="tide"><canvas data-icon="waves"></canvas>Tide <span id="hud-tide"></span></div>
+    <div id="tide"><canvas data-icon="waves"></canvas><span data-text="tide"></span> <span id="hud-tide"></span></div>
     <button id="btn-help" aria-haspopup="dialog" aria-controls="howto"><b>?</b></button>
   </header>
   <canvas id="tide-chart" aria-label="Tide forecast"></canvas>
@@ -158,25 +229,26 @@ footer button{flex:1;max-width:180px;height:54px;gap:3px;box-shadow:0 2px var(--
   </section>
   <footer>
     <button id="btn-wait" class="primary" aria-label="Wait one tick or hold until tide changes">
-      <span><canvas data-icon="wait"></canvas>Wait</span><small>Hold for tide</small>
+      <span><canvas data-icon="wait"></canvas><span data-text="wait"></span></span><small data-text="hold"></small>
     </button>
-    <button id="btn-go" aria-label="Go to previewed tile" hidden>Go</button>
+    <button id="btn-go" aria-label="Go to previewed tile" data-text="go" hidden></button>
     <button id="btn-rewind" class="secondary" aria-label="Rewind last command" data-left="3">
       <canvas data-icon="rewind"></canvas><span>Rewind 3</span>
     </button>
-    <button id="btn-restart" class="secondary" aria-label="Restart day"><canvas data-icon="restart"></canvas>Restart</button>
+    <button id="btn-restart" class="secondary" aria-label="Restart day"><canvas data-icon="restart"></canvas><span data-text="restart"></span></button>
   </footer>
 </main>
 <button id="btn-mute" aria-label="Mute sound" aria-pressed="false"><canvas></canvas></button>
+<button id="btn-settings" aria-haspopup="dialog" aria-controls="settings"><canvas data-icon="gear"></canvas></button>
 <canvas id="effects"></canvas>
 <div id="result" role="dialog" aria-modal="true" aria-label="Day result">
   <div id="panel">
     <h2 id="ending"></h2>
     <strong id="result-score"></strong><div id="tally"></div>
     <canvas id="result-marks"></canvas><strong id="rank"></strong>
-    <p>Best so far <span id="result-best"></span></p>
+    <p><span data-text="soFar"></span> <span id="result-best"></span></p>
     <nav>
-      <button class="secondary" id="btn-again" aria-label="Play again">Again</button>
+      <button class="secondary" id="btn-again" aria-label="Play again" data-text="again"></button>
       <button class="primary" id="btn-next" aria-label="Next day">Next</button>
     </nav>
   </div>
@@ -302,6 +374,38 @@ footer button{flex:1;max-width:180px;height:54px;gap:3px;box-shadow:0 2px var(--
         <span></span>
       </li>
     </ol>
+  </div>
+</dialog>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div id="settings-card">
+    <h2 id="settings-title" data-text="settings"></h2>
+    <button id="settings-close" autofocus></button>
+    <div id="options">
+      <div class="setting"><span id="language-label" data-text="language"></span><small data-text="phone"></small></div>
+      <div id="languages" role="radiogroup" aria-labelledby="language-label">
+        <label><input type="radio" name="language" value="auto"><span>Auto</span></label>
+        <label lang="en"><input type="radio" name="language" value="en"><span>English</span></label>
+        <label lang="pl"><input type="radio" name="language" value="pl"><span>Polski</span></label>
+        <label lang="de"><input type="radio" name="language" value="de"><span>Deutsch</span></label>
+      </div>
+      <label class="setting"><span data-text="sound"></span><input type="checkbox" role="switch" id="sound"></label>
+      <label class="setting" for="volume"><span data-text="volume"></span><output id="volume-value" for="volume"></output></label>
+      <input id="volume" type="range" min="0" max="100">
+      <label class="setting"><span><span data-text="vibration"></span>
+        <small id="unsupported" data-text="unsupported" hidden></small></span>
+        <input type="checkbox" role="switch" id="vibration"></label>
+      <label class="setting"><span data-text="largeText"></span><input type="checkbox" role="switch" id="large-text"></label>
+      <button id="settings-howto" class="secondary" aria-haspopup="dialog" aria-controls="howto"><b>?</b> <span></span></button>
+      <button id="reset-progress" data-text="reset" aria-haspopup="dialog" aria-controls="reset-card"></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="reset-card" aria-labelledby="reset-title" aria-describedby="reset-note">
+  <div>
+    <h2 id="reset-title" data-text="question"></h2>
+    <p id="reset-note" data-text="stay"></p>
+    <button class="primary" id="reset-cancel" data-text="cancel" autofocus></button>
+    <button class="secondary" id="reset-yes" data-text="yes"></button>
   </div>
 </dialog>
 <script id="sim">
@@ -623,7 +727,6 @@ var SIM = (function(){
   const UI_HEIGHT=236, COLS=7, ROWS=9;
   const ink='#143e42', paper='#fff3d4', red='#dc5037', gold='#ffc137',
         sea='#167e88', foam='#fffae5', sand=['','#c18a41','#dfa14e','#f3be64','#f7d58b','#ffe8ac'];
-  const names=['No marks yet','Paddler','Comber','Tide-reader','Low-water crown'];
   const $=id=>document.getElementById(id);
   const copy=obj=>JSON.parse(JSON.stringify(obj));
   const board=$('board'), chart=$('tide-chart'), card=$('tile-card');
@@ -632,11 +735,140 @@ var SIM = (function(){
   let day=null, state=null, tile=0, ratio=1, animated=true, motion=null, inspected=null;
   const screen=()=>document.body.dataset.screen;
 
-  // HOW TO PLAY
-  const howto=$('howto');
-  function setupHowto(){
+  // Display strings stay separate from the simulation's day and water identifiers.
+  const messages={
+    en:{
+      tagline:'Gather finds. Beat the tide home.',play:'Play',first:'Play the first day',
+      days:{D1:'First Ebb',D2:'Spring Low',D3:'Crab Row'},best:'Best',soFar:'Best so far',
+      ranks:['No marks yet','Paddler','Comber','Tide-reader','Low-water crown'],
+      tide:'Tide',forecast:'Tide forecast',map:'Island map',hearts:'Hearts',bag:'Bag slots',
+      slack:'Safe wait before heading home',home:'Home',mute:'Mute sound',
+      wait:'Wait',hold:'Hold for tide',waitLabel:'Wait one tick or hold until tide changes',
+      go:'Go',goLabel:'Go to previewed tile',rewind:'Rewind',undo:'Rewind last command',
+      restart:'Restart',restartLabel:'Restart day',full:'Bag full',
+      move:'Tap a neighbour to move. Tap yourself to wait.',returning:'Return to the flag to bank your finds.',
+      pace:'Dry · 1 tick     /     Shallows · 2 ticks',
+      coach:{
+        start:'The tide is falling. Tap a tile to walk there.',
+        wade:'Wading is slow: two ticks per step.',
+        pick:'Carry finds back to camp to bank them.',
+        home:'The water is coming back. Head for higher ground.',
+        bank:'A fuller bag banks a bonus.'
+      },
+      unsafe:'no safe way',arrival:(t,h,w)=>'Tick '+t+' · Tide '+h+' · '+w,
+      water:{dry:'Dry',wade:'Shallows',deep:'Deep'},
+      now:(h,w)=>'Height '+h+'. '+w+' now.',change:(w,t)=>w+' from tick '+t+'.',
+      rock:'Rock blocks the way.',camp:'Camp stays dry.',safe:'Never deep today.',
+      result:'Day result',dusk:'Day complete',out:'Out of hearts',
+      tally:(s,h)=>s+' banked + '+h+(h===1?' heart':' hearts'),
+      again:'Again',againLabel:'Play again',next:'Next',
+      settings:'Settings',language:'Language',phone:'Auto uses phone language',
+      sound:'Sound',volume:'Volume',vibration:'Vibration',unsupported:'Not supported on this device',
+      largeText:'Large text',reset:'Reset progress',question:'Delete all progress?',
+      stay:'Your settings stay.',cancel:'Cancel',yes:'Yes, reset'
+    },
+    pl:{
+      tagline:'Zbierz skarby. Zdąż przed falą.',play:'Graj',first:'Zacznij pierwszy dzień',
+      days:{D1:'Odpływ',D2:'Wielki odpływ',D3:'Szlak krabów'},best:'Rekord',soFar:'Twój rekord',
+      ranks:['Jeszcze bez odznak','Plażowicz','Łowca skarbów','Znawca pływów','Korona odpływu'],
+      tide:'Woda',forecast:'Wykres pływów',map:'Mapa wyspy',hearts:'Serca',bag:'Miejsca w torbie',
+      slack:'Ile tur możesz poczekać przed powrotem',home:'Menu',mute:'Wycisz dźwięk',
+      wait:'Czekaj',hold:'Przytrzymaj',waitLabel:'Poczekaj turę lub przytrzymaj, aż woda zmieni poziom',
+      go:'Idź',goLabel:'Idź na wybrane pole',rewind:'Cofnij',undo:'Cofnij ostatni ruch',
+      restart:'Od nowa',restartLabel:'Zacznij dzień od nowa',full:'Torba pełna',
+      move:'Dotknij pola obok, żeby iść. Dotknij postaci, żeby poczekać.',returning:'Zanieś skarby pod flagę, żeby zdobyć punkty.',
+      pace:'Na sucho · 1 tura     /     W wodzie · 2 tury',
+      coach:{
+        start:'Woda opada. Dotknij pola, by tam pójść.',
+        wade:'W wodzie jeden krok zajmuje dwie tury.',
+        pick:'Zanieś skarby do obozu, żeby zdobyć punkty.',
+        home:'Nadchodzi przypływ. Idź wyżej!',
+        bank:'Im więcej niesiesz, tym większa premia.'
+      },
+      unsafe:'Brak bezpiecznej drogi',arrival:(t,h,w)=>'Tura '+t+' · Woda '+h+' · '+w,
+      water:{dry:'Sucho',wade:'Płytko',deep:'Głęboko'},
+      now:(h,w)=>'Wysokość '+h+'. Teraz '+w.toLowerCase()+'.',change:(w,t)=>w+' od tury '+t+'.',
+      rock:'Skała blokuje drogę.',camp:'W obozie zawsze jest sucho.',safe:'Dziś nie będzie tu głęboko.',
+      result:'Wynik dnia',dusk:'Koniec dnia',out:'Brak serc',
+      tally:(s,h)=>'Skarby: '+s+' + serca: '+h,
+      again:'Jeszcze raz',againLabel:'Zagraj jeszcze raz',next:'Dalej',
+      settings:'Ustawienia',language:'Język',phone:'Auto – język telefonu',
+      sound:'Dźwięk',volume:'Głośność',vibration:'Wibracje',unsupported:'To urządzenie nie obsługuje wibracji',
+      largeText:'Duży tekst',reset:'Usuń postępy',question:'Usunąć wszystkie postępy?',
+      stay:'Twoje ustawienia zostaną.',cancel:'Anuluj',yes:'Tak, usuń'
+    },
+    de:{
+      tagline:'Hol die Schätze vor der Flut heim.',play:'Spielen',first:'Starte den ersten Tag',
+      days:{D1:'Erste Ebbe',D2:'Springebbe',D3:'Krabbenweg'},best:'Rekord',soFar:'Dein Rekord',
+      ranks:['Noch kein Abzeichen','Wattläufer','Strandsammler','Gezeitenkenner','Krone der Ebbe'],
+      tide:'Pegel',forecast:'Gezeitenkurve',map:'Inselkarte',hearts:'Herzen',bag:'Platz in der Tasche',
+      slack:'So lange kannst du vor dem Rückweg warten',home:'Menü',mute:'Ton aus',
+      wait:'Warten',hold:'Lang drücken',waitLabel:'Warte eine Runde oder halte gedrückt, bis sich der Pegel ändert',
+      go:'Los',goLabel:'Geh zum gewählten Feld',rewind:'Zurück',undo:'Letzten Zug rückgängig machen',
+      restart:'Neustart',restartLabel:'Tag neu starten',full:'Tasche voll',
+      move:'Tipp aufs Nachbarfeld. Tipp zum Warten auf deine Figur.',returning:'Bring deine Schätze zur Fahne.',
+      pace:'Trocken · 1 Runde     /     Flach · 2 Runden',
+      coach:{
+        start:'Die Ebbe beginnt. Tipp auf dein Ziel.',
+        wade:'Im Wasser brauchst du zwei Runden pro Schritt.',
+        pick:'Bring die Schätze ins Lager, um zu punkten.',
+        home:'Die Flut kommt. Such dir höheres Gelände!',
+        bank:'Je mehr du trägst, desto höher der Bonus.'
+      },
+      unsafe:'Kein sicherer Weg',arrival:(t,h,w)=>'Runde '+t+' · Pegel '+h+' · '+w,
+      water:{dry:'Trocken',wade:'Flach',deep:'Tief'},
+      now:(h,w)=>'Höhe '+h+'. Jetzt '+w.toLowerCase()+'.',change:(w,t)=>w+' ab Runde '+t+'.',
+      rock:'Ein Fels versperrt den Weg.',camp:'Das Lager bleibt trocken.',safe:'Heute wird es hier nie tief.',
+      result:'Tagesergebnis',dusk:'Tag geschafft',out:'Keine Herzen mehr',
+      tally:(s,h)=>'Schätze: '+s+' + Herzen: '+h,
+      again:'Nochmal',againLabel:'Noch mal spielen',next:'Weiter',
+      settings:'Einstellungen',language:'Sprache',phone:'Auto – Gerätesprache',
+      sound:'Ton',volume:'Lautstärke',vibration:'Vibration',unsupported:'Auf diesem Gerät nicht unterstützt',
+      largeText:'Große Schrift',reset:'Fortschritt löschen',question:'Gesamten Fortschritt löschen?',
+      stay:'Deine Einstellungen bleiben erhalten.',cancel:'Abbrechen',yes:'Ja, löschen'
+    }
+  };
+  let words,lang;
+  const dayName=d=>Object.hasOwn(words.days,d.id)?words.days[d.id]:d.name;
+  function setCoach(key){
+    coach.dataset.line=key;
+    coach.textContent=key?words.coach[key]:'';
+  }
+  function translate(){
     const language=navigator.language.toLowerCase();
-    const lang=language.startsWith('pl')?'pl':language.startsWith('de')?'de':'en';
+    lang=save.language==='auto'?(language.startsWith('pl')?'pl':language.startsWith('de')?'de':'en'):save.language;
+    document.documentElement.lang=lang;
+    words=messages[lang];
+    for(const node of document.querySelectorAll('[data-text]')) node.textContent=words[node.dataset.text];
+    const labels={
+      'btn-settings':'settings','btn-play':'first','btn-home':'home','btn-mute':'mute',
+      'tide-chart':'forecast',board:'map','hud-hearts':'hearts','hud-bag':'bag','hud-home':'slack',
+      'btn-wait':'waitLabel','btn-go':'goLabel','btn-rewind':'undo','btn-restart':'restartLabel',
+      result:'result','btn-again':'againLabel','btn-next':'next','reset-progress':'reset',
+      'reset-yes':'yes','reset-cancel':'cancel',volume:'volume'
+    };
+    for(const [id,key] of Object.entries(labels)) $(id).setAttribute('aria-label',words[key]);
+    setupHowto();
+    if(day){
+      $('day-name').textContent=dayName(day);
+      setCoach(coach.dataset.line);
+    }
+  }
+
+  // HOW TO PLAY
+  const howto=$('howto'),settings=$('settings'),resetCard=$('reset-card');
+  let pausedAt=null;
+  function showDialog(dialog){
+    cancelHold();
+    pointer=null;
+    if(pausedAt===null) pausedAt=performance.now();
+    dialog.showModal();
+    dialog.firstElementChild.scrollTop=0;
+  }
+  function paused(){
+    return settings.open || howto.open || resetCard.open;
+  }
+  function setupHowto(){
     const copy={
       en:{
         title:'HOW TO PLAY',close:'Close',
@@ -674,30 +906,30 @@ var SIM = (function(){
     $('howto-close').setAttribute('aria-label',copy.close);
     howto.querySelectorAll('li span').forEach((el,i)=>el.textContent=copy.steps[i]);
     $('btn-howto').querySelector('span').textContent=copy.title;
-    for(const button of [$('btn-howto'),$('btn-help')]){
+    $('settings-close').setAttribute('aria-label',copy.close);
+    $('settings-howto').querySelector('span').textContent=copy.title;
+    for(const button of [$('btn-howto'),$('btn-help'),$('settings-howto')]){
       button.lang=lang;
       button.setAttribute('aria-label','? '+copy.title);
-      button.onclick=()=>{
-        cancelHold();
-        pointer=null;
-        howto.showModal();
-        $('howto-card').scrollTop=0;
-      };
+      button.onclick=()=>showDialog(howto);
     }
-    $('howto-close').onclick=()=>howto.close();
-    howto.onclick=e=>{if(e.target===howto) howto.close();};
   }
 
   // SAVE
+  const defaults={language:'auto',volume:100,vibration:true,largeText:false};
   function readSave(){
     try {
       const v=JSON.parse(localStorage.getItem(SAVE_KEY));
       if (v && v.v===1 && typeof v.mute==='boolean' && v.best && typeof v.best==='object' &&
           !Array.isArray(v.best) && Object.keys(v.best).every(k=>
             k.length && Number.isSafeInteger(v.best[k]) && v.best[k]>=0))
-        return {v:1,mute:v.mute,best:v.best};
+        return {v:1,mute:v.mute,best:v.best,
+          language:['auto','en','pl','de'].includes(v.language)?v.language:defaults.language,
+          volume:Number.isInteger(v.volume) && v.volume>=0 && v.volume<=100?v.volume:defaults.volume,
+          vibration:typeof v.vibration==='boolean'?v.vibration:defaults.vibration,
+          largeText:typeof v.largeText==='boolean'?v.largeText:defaults.largeText};
     } catch (e) {}
-    return {v:1,mute:false,best:{}};
+    return {v:1,mute:false,best:{},...defaults};
   }
   const save=readSave();
   // Whole day definitions loaded by the hook may carry their own ids.
@@ -706,14 +938,85 @@ var SIM = (function(){
     try { localStorage.setItem(SAVE_KEY,JSON.stringify(save)); } catch (e) {}
   }
 
+  // SETTINGS
+  function setupSettings(){
+    $('settings-close').append($('howto-close').firstElementChild.cloneNode(true));
+    const divider=$('howto-wave').cloneNode(true);
+    divider.removeAttribute('id');
+    $('options').before(divider);
+    for(const dialog of [howto,settings,resetCard]){
+      dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
+    }
+    $('howto-close').onclick=()=>howto.close();
+    $('settings-close').onclick=()=>settings.close();
+    $('btn-settings').onclick=()=>showDialog(settings);
+    $('reset-progress').onclick=()=>showDialog(resetCard);
+    $('reset-cancel').onclick=()=>resetCard.close();
+    $('reset-yes').onclick=()=>{
+      save.best=Object.create(null);
+      writeSave();
+      dayButtons();
+      resetCard.close();
+    };
+    for(const input of $('languages').querySelectorAll('input')){
+      input.checked=input.value===save.language;
+      input.onchange=()=>{
+        save.language=input.value;
+        writeSave();
+        translate();
+        refresh();
+      };
+    }
+    window.addEventListener('languagechange',()=>{
+      if(save.language==='auto'){ translate();refresh(); }
+    });
+    $('sound').onchange=()=>setMuted(!$('sound').checked);
+    $('volume').value=save.volume;
+    $('volume-value').value=save.volume+'%';
+    $('volume').oninput=()=>{
+      save.volume=$('volume').valueAsNumber;
+      $('volume-value').value=save.volume+'%';
+      updateGain();
+      writeSave();
+    };
+    const supported=typeof navigator.vibrate==='function';
+    $('unsupported').hidden=supported;
+    $('vibration').disabled=!supported;
+    $('vibration').checked=supported && save.vibration;
+    $('vibration').onchange=()=>{
+      save.vibration=$('vibration').checked;
+      writeSave();
+    };
+    $('large-text').checked=save.largeText;
+    $('large-text').onchange=()=>{
+      save.largeText=$('large-text').checked;
+      writeSave();
+      refresh();
+    };
+  }
+  function pulse(ms){
+    if(save.vibration && typeof navigator.vibrate==='function'){
+      try { navigator.vibrate(ms); } catch(e) {}
+    }
+  }
+
   // AUDIO
   let audio,master;
+  function updateGain(){
+    if(master) master.gain.value=save.mute?0:.32*save.volume/100;
+  }
+  function setMuted(mute){
+    save.mute=mute;
+    updateGain();
+    writeSave();
+    soundButton();
+  }
   function enableSound(){
     try {
       if (!audio) {
         audio=new (window.AudioContext||window.webkitAudioContext)();
         master=audio.createGain();
-        master.gain.value=save.mute?0:.32;
+        updateGain();
         master.connect(audio.destination);
       }
       if (audio.state==='suspended') audio.resume().catch(()=>{});
@@ -858,6 +1161,18 @@ var SIM = (function(){
   function icon(canvas,type){
     const c=fit(canvas,24,24);
     c.translate(12,12);
+    if(type==='gear'){
+      const gear=new Path2D();
+      for(let tooth=0;tooth<8;tooth++){
+        for(const [offset,r] of [[-.5,8],[-.26,8],[-.2,10.8],[.2,10.8],[.26,8]]){
+          const angle=(tooth+offset)*Math.PI/4;
+          gear.lineTo(Math.cos(angle)*r,Math.sin(angle)*r);
+        }
+      }
+      gear.closePath();
+      paint(c,gear,gold,ink,2);
+      oval(c,0,0,3.8,3.8,foam,ink,2);
+    }
     if(type==='home') path(c,'M-10 -1L0 -10L10 -1H8V9H3V2H-3V9H-8V-1Z',ink,ink);
     if(type==='sound'){
       path(c,'M-10 -4H-6L0 -9V9L-6 4H-10Z',ink,ink);
@@ -886,7 +1201,9 @@ var SIM = (function(){
     rect(c,-2000,0,4400,844,paper);
     place(c,195,46,1.3,c=>wave(c,ink,2.4));
     stroke(c,'M150 46H168M222 46H240',ink,2);
-    c.save(); c.translate(0,30); c.scale(1,.84);
+    c.save();
+    const compactArt=save.largeText && h<=700;
+    c.translate(0,compactArt?44:30); c.scale(1,compactArt?.76:.84);
     oval(c,119,289,63,63,'#ff9861');
     for(let i=0;i<5;i++) rect(c,43,265+i*9,155,1+i*.7,paper);
     path(c,'M-40 251H90Q88 241 74 242Q64 222 47 235Q26 230 22 245H-40Z',foam);
@@ -947,7 +1264,7 @@ var SIM = (function(){
     rect(c,0,0,w,84,'#fff9e5');
     for(let h=0;h<6;h++){
       rect(c,22,y(h),w-22,1,'#decfaa');
-      label(c,h,11,y(h),14);
+      label(c,h,11,y(h),save.largeText?17:14);
     }
     const marker=inspected?inspected.h:SIM.heightAt(day,state,state.px,state.py);
     c.save();
@@ -1038,7 +1355,7 @@ var SIM = (function(){
       const camp=x===day.camp.x && y===day.camp.y;
       if(camp) place(c,xx+tile*.5,yy+tile*.56,tile/44,windbreak);
       const level=SIM.heightAt(day,s,x,y);
-      label(c,level,xx+9,yy+11,Math.max(14,tile*.27),deep?foam:ink);
+      label(c,level,xx+9,yy+11,Math.max(14,tile*.27)*(save.largeText?1.25:1),deep?foam:ink);
       const next=day.forecast[s.tick+1];
       if(next!==undefined && type!==SIM.waterAtTide(day,s,x,y,next))
         place(c,xx+tile-9,yy+9,1,c=>path(c,next>s.tide?'M0 -5L5 4H-5Z':'M0 5L5 -4H-5Z',
@@ -1144,7 +1461,7 @@ var SIM = (function(){
     const {x,y}=inspected, r=tileCenter(x,y), sea=$('sea').getBoundingClientRect();
     badge.hidden=false;
     badge.querySelector('span').textContent=plan?
-      'Tick '+plan.arriveTick+' · Tide '+plan.arriveTide+' · '+plan.water:'no safe way';
+      words.arrival(plan.arriveTick,plan.arriveTide,lang==='en'?plan.water:words.water[plan.water].toLowerCase()):words.unsafe;
     const c=fit(badge.querySelector('canvas'),20,20);
     c.translate(10,10);
     if(!plan) stroke(c,'M-5 -5L5 5M-5 5L5 -5',ink,3);
@@ -1166,7 +1483,7 @@ var SIM = (function(){
     const hearts=$('hud-hearts'), bag=$('hud-bag');
     const slots=day.loadout?day.loadout.hearts:SIM.STANDARD.hearts;
     hearts.dataset.hearts=state.hearts;
-    const compact=innerWidth<380;
+    const compact=innerWidth<380 || save.largeText;
     const c=fit(hearts,compact?60:68,28);
     const step=(compact?60:68)/slots;
     for(let i=0;i<slots;i++) place(c,(i+.5)*step,14,step/26,c=>{
@@ -1175,7 +1492,7 @@ var SIM = (function(){
       }else heart(c);
     });
     bag.dataset.count=state.bag.length;bag.dataset.cap=state.bagCap;
-    const width=compact?75:90, b=fit(bag,width,32), size=width/state.bagCap;
+    const width=save.largeText && innerWidth<380?66:compact?75:90, b=fit(bag,width,32), size=width/state.bagCap;
     for(let i=0;i<state.bagCap;i++) place(b,(i+.5)*size,16,size/32,c=>{
       oval(c,0,0,14,14,'#efd7a7','#a17d50',1.4);
       if(i<state.bag.length) place(c,0,0,.84,c=>find(c,day.items[state.bag[i]].tier));
@@ -1195,14 +1512,13 @@ var SIM = (function(){
       label(c,'!',20,2,12);
     }else icon(symbol,'home');
     undo.dataset.left=left;
-    undo.querySelector('span').textContent='Rewind '+left;
+    undo.querySelector('span').textContent=words.rewind+' '+left;
     undo.disabled=!left || !history.length || !!state.over;
     const gap=($('sea').clientHeight-ROWS*tile)/2;
     coach.classList.toggle('low',gap<28 && state.py<5);
     $('hint').style.height=gap+'px';
-    $('hint').style.lineHeight=gap+'px';
-    $('hint').textContent=gap<29?'':state.bag.length?'Return to the flag to bank your finds.':
-      state.tick<2?'Tap a neighbour to move. Tap yourself to wait.':'Dry · 1 tick     /     Shallows · 2 ticks';
+    $('hint').textContent=gap<29?'':state.bag.length?words.returning:state.tick<2?words.move:words.pace;
+    if($('hint').scrollHeight>gap+1) $('hint').textContent='';
   }
   function tileCenter(x,y){
     const r=board.getBoundingClientRect();
@@ -1219,10 +1535,13 @@ var SIM = (function(){
     }
     const p=clamp((t-m.move)/440);
     if(m.bank || m.full){
-      const text=m.full?'Bag full':'+'+Math.ceil(p*m.bank);
-      const y=start.y+tile*.95-p*17;
-      oval(c,start.x,y,m.full?46:26,16,paper,ink);
-      label(c,text,start.x,y,17);
+      const text=m.full?words.full:'+'+Math.ceil(p*m.bank);
+      const y=start.y+tile*.95-p*17,size=save.largeText?21:17;
+      c.font='800 '+size+'px system-ui, sans-serif';
+      const radius=c.measureText(text).width*.62+10;
+      const x=Math.max(radius+2,Math.min(innerWidth-radius-2,start.x));
+      oval(c,x,y,radius,size+1,paper,ink);
+      label(c,text,x,y,size);
     }
     if(m.sweep || m.hurt){
       const r=$('hud-hearts').getBoundingClientRect();
@@ -1274,21 +1593,30 @@ var SIM = (function(){
     place(c,(x+(shared?.3:home?.40:.53))*tile,(y+(home?.64:.56))*tile,tile/(shared?68:home?53:47),walker,angle);
   }
   function refresh(){
-    motion=null;
+    document.documentElement.classList.toggle('large',save.largeText);
     ratio=Math.min(2,window.devicePixelRatio || 1);
     for(const canvas of document.querySelectorAll('[data-icon]')) icon(canvas,canvas.dataset.icon);
     soundButton();
     fit($('effects'),innerWidth,innerHeight);
     tile=Math.floor(Math.min((innerWidth-16)/COLS,(innerHeight-UI_HEIGHT)/ROWS));
-    if(screen()==='title'){coverArt();dayButtons();return;}
+    dayButtons();
+    if(screen()==='title'){coverArt();return;}
     fit(board,COLS*tile,ROWS*tile);fit(chart,innerWidth,84);
-    landscape();map=flooded(state);hud();draw(0);
-    if(inspected) previewBadge();
-    if(state.over) showResult();
+    landscape();map=flooded(state);hud();
+    if(motion && motion.before) motion.oldMap=flooded(motion.before);
+    draw(motion?Math.max(0,(pausedAt??performance.now())-motion.start):0);
+    if(inspected){ inspect(inspected.x,inspected.y);previewBadge(); }
+    if(state.over && !motion) showResult();
   }
   function frame(time){
     // A confirmed route normally spends ticks between animation frames.
-    if(howto.open) return requestAnimationFrame(frame);
+    if(paused()) return requestAnimationFrame(frame);
+    if(pausedAt!==null){
+      const delay=Math.max(0,time-pausedAt);
+      if(walk) walk.next+=delay;
+      if(motion) motion.start+=delay;
+      pausedAt=null;
+    }
     if(walk && time>=walk.next) advance();
     if(motion){
       const t=Math.max(0,time-motion.start);
@@ -1304,18 +1632,18 @@ var SIM = (function(){
   function inspect(x,y){
     const h=SIM.heightAt(day,state,x,y);
     inspected={x,y,h};
-    const names={dry:'Dry',wade:'Shallows',deep:'Deep'};
-    let description='Height '+h+'. '+names[SIM.water(day,state,x,y)]+' now.';
-    if(day.rocks.some(r=>r.x===x && r.y===y)) description+=' Rock blocks the way.';
-    else if(day.camp.x===x && day.camp.y===y) description+=' Camp stays dry.';
+    const names=words.water;
+    let description=words.now(h,names[SIM.water(day,state,x,y)]);
+    if(day.rocks.some(r=>r.x===x && r.y===y)) description+=' '+words.rock;
+    else if(day.camp.x===x && day.camp.y===y) description+=' '+words.camp;
     else {
       let prev=SIM.water(day,state,x,y), changes=0, deep=prev==='deep';
       for(let t=state.tick+1;t<day.forecast.length;t++){
         const type=SIM.waterAtTide(day,state,x,y,day.forecast[t]);
-        if(type!==prev && changes++<2) description+=' '+names[type]+' from tick '+t+'.';
+        if(type!==prev && changes++<2) description+=' '+words.change(names[type],t);
         prev=type;deep=deep || type==='deep';
       }
-      if(!deep) description+=' Never deep today.';
+      if(!deep) description+=' '+words.safe;
     }
     card.classList.toggle('high',y>=5);
     card.textContent=description;chartArt(state.tick);
@@ -1382,7 +1710,7 @@ var SIM = (function(){
       state=history.pop();
       map=flooded(state);
       hud();
-      if(hints) coach.textContent=state.tick?'':'The tide is falling. Tap a tile to walk there.';
+      if(hints) setCoach(state.tick?'':'start');
       draw(0);
       tone(620,.22,0,320);
     }
@@ -1390,15 +1718,15 @@ var SIM = (function(){
   }
   function teach(wading,pick,bank){
     if(!hints) return;
-    function once(key,text){
+    function once(key){
       if(hints.has(key)) return;
       hints.add(key);
-      coach.textContent=text;
+      setCoach(key);
     }
-    if(wading) once('wade','Wading is slow: two ticks per step.');
-    if(pick) once('pick','Carry finds back to camp to bank them.');
-    if(slack<=2) once('home','The water is coming back. Head for higher ground.');
-    if(bank) once('bank','A fuller bag banks a bonus.');
+    if(wading) once('wade');
+    if(pick) once('pick');
+    if(slack<=2) once('home');
+    if(bank) once('bank');
   }
   const deltas={N:[0,-1],W:[-1,0],E:[1,0],S:[0,1],'.':[0,0]};
   function act(a){
@@ -1428,7 +1756,10 @@ var SIM = (function(){
     const sweep=state.ev.includes('swept'),full=state.ev.includes('full');
     const hurt=state.ev.some(e=>e.startsWith('hurt:'));
     const pick=state.ev.find(e=>e.startsWith('pick:')), bank=state.score-before.score;
+    if(bank) pulse(16);
+    if(state.hearts<before.hearts) pulse(35);
     if(state.over){
+      pulse(25);
       save.best[day.id]=Math.max(save.best[day.id]||0,final());
       writeSave();
     }
@@ -1477,7 +1808,7 @@ var SIM = (function(){
       else act(distance?direction(x-state.px,y-state.py):'.');
     });
     document.addEventListener('keydown',e=>{
-      if(howto.open || e.altKey || e.ctrlKey || e.metaKey) return;
+      if(paused() || e.altKey || e.ctrlKey || e.metaKey) return;
       enableSound();
       if(screen()!=='play' || state.over) return;
       const k=e.key.toLowerCase(),a={arrowup:'N',arrowleft:'W',arrowdown:'S',arrowright:'E',
@@ -1489,11 +1820,7 @@ var SIM = (function(){
     });
     $('btn-play').onclick=()=>load('D1');
     for(const b of document.querySelectorAll('[data-day]')) b.onclick=()=>load(b.dataset.day);
-    $('btn-mute').onclick=()=>{
-      save.mute=!save.mute;
-      if(master) master.gain.value=save.mute?0:.32;
-      writeSave();soundButton();
-    };
+    $('btn-mute').onclick=()=>setMuted(!save.mute);
     $('btn-home').onclick=home;
     const wait=$('btn-wait');
     wait.oncontextmenu=e=>e.preventDefault();
@@ -1522,6 +1849,7 @@ var SIM = (function(){
 
   // SCREENS
   function soundButton(){
+    $('sound').checked=!save.mute;
     $('btn-mute').setAttribute('aria-pressed',String(save.mute));
     icon($('btn-mute').querySelector('canvas'),'sound');
   }
@@ -1531,16 +1859,16 @@ var SIM = (function(){
       const count=SIM.marksFor(d.best,best||0);
       b.dataset.marks=count;
       const span=b.querySelector('span'), small=document.createElement('small');
-      span.textContent=d.name;
-      small.textContent='Best '+(best===undefined?'—':best);
+      span.textContent=dayName(d);
+      small.textContent=words.best+' '+(best===undefined?'—':best);
       span.appendChild(small);
-      marks(b.querySelector('canvas'),count,23);
-      b.setAttribute('aria-label',d.name+', '+small.textContent+', '+names[count]);
+      marks(b.querySelector('canvas'),count,save.largeText?20:23);
+      b.setAttribute('aria-label',dayName(d)+', '+small.textContent+', '+words.ranks[count]);
     }
   }
   function switchTo(name){
     cancelHold();
-    walk=null;
+    motion=walk=null;
     document.body.dataset.screen=name;
     $('play').inert=name!=='play';
     pointer=null;
@@ -1554,8 +1882,8 @@ var SIM = (function(){
     history=[];
     left=3;
     hints=day.id==='D1' && save.best.D1===undefined?new Set():null;
-    coach.textContent=hints?'The tide is falling. Tap a tile to walk there.':'';
-    $('day-name').textContent=day.name;
+    setCoach(hints?'start':'');
+    $('day-name').textContent=dayName(day);
     switchTo('play');clearCard();refresh();
     return copy(state);
   }
@@ -1565,14 +1893,14 @@ var SIM = (function(){
     if(screen()!=='result') [523,659,784,1047].forEach((v,i)=>tone(v,.45,i*.105));
     switchTo('result');
     const n=resultMarks();
-    $('ending').textContent=state.over==='dusk'?'Day complete':'Out of hearts';
+    $('ending').textContent=state.over==='dusk'?words.dusk:words.out;
     $('result-score').textContent=final();
-    $('tally').textContent=state.score+' banked + '+state.hearts+' hearts';
-    $('result-best').textContent=save.best[day.id];
+    $('tally').textContent=words.tally(state.score,state.hearts);
+    $('result-best').textContent=save.best[day.id]??'—';
     $('result-marks').dataset.marks=n;
     marks($('result-marks'),n,43);
-    $('rank').textContent=names[n];
-    const next=day.id==='D1' || day.id==='D2'?'Next':'Home';
+    $('rank').textContent=words.ranks[n];
+    const next=day.id==='D1' || day.id==='D2'?words.next:words.home;
     $('btn-next').textContent=next;
     $('btn-next').setAttribute('aria-label',next);
   }
@@ -1595,7 +1923,8 @@ var SIM = (function(){
 
   // BOOT
   document.title=$('title-name').textContent=TITLE;
-  setupHowto();
+  setupSettings();
+  translate();
   bindInput();
   home();
   requestAnimationFrame(frame);
