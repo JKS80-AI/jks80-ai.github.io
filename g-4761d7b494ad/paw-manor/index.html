@@ -51,7 +51,8 @@ header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
 #tabs{display:flex;justify-content:center;gap:8px;padding:3px 0 7px;flex:none}
 #tabs button{min-width:106px;padding:6px 21px}
 #tabs [aria-pressed=true]{color:var(--milk);background:var(--green);box-shadow:inset 0 3px #153d33}
-#tabs canvas{position:absolute;right:2px;top:3px;border-radius:50%;background:#ffcf74}
+#tabs canvas,#btn-map .job-dot{position:absolute;right:2px;top:3px;border-radius:50%;background:#ffcf74}
+#btn-map[data-job]{padding-right:22px}
 #btn-map{margin-right:auto;gap:4px;padding:0 6px;color:var(--green)}
 #whim-note{position:absolute;right:9px;top:11px;rotate:2deg;border-radius:4px;background:#fff2cb;
  min-height:48px;box-shadow:0 2px 3px #50261166;gap:3px;padding:6px 9px;letter-spacing:-.03em}
@@ -72,6 +73,17 @@ header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
 #map .place[data-place=garden]{top:56%;height:43%}
 #map .place[data-place=path]{top:1%;height:30%;left:50.5%}
 #map .place[data-place=workshop]{top:33%;height:37%;left:50.5%}
+#map.build .place[data-place=workshop]{top:56%;height:21%}
+#map-job{position:absolute;top:calc(34% - 4px);left:51%;width:54px;height:58px;align-items:end}
+#map-job .bob{display:flex;align-items:center;justify-content:center;position:relative;
+ width:54px;height:54px;pointer-events:none;
+ background:var(--milk);border:2px solid #a16a38;border-radius:50%;box-shadow:0 3px 4px #40241260;
+ font-size:1.15rem;gap:1px}
+#map-job .bob:after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px dashed #c18a4d}
+#shade>#map.behind{display:flex;pointer-events:none;background:var(--paper)}
+#map.behind button{display:none}
+#map.behind:after{content:"";position:absolute;inset:0;background:#33231566}
+#story{position:relative}
 .place[aria-disabled=true]{cursor:default}
 .place>canvas{position:absolute;right:6%;top:3%;border-radius:50%;background:#fff5da;box-shadow:0 2px 4px #40241260}
 .place-chip{display:grid;gap:2px;background:#fff7e2;border-radius:16px;padding:6px 8px;max-width:100%;
@@ -224,7 +236,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
  <div id="map">
   <button class="icon close" id="map-close"></button>
   <h2 id="map-title" data-t="map"></h2><p id="map-chapter" data-t="mapChapter"></p>
-  <div id="atlas"><canvas id="map-art"></canvas></div>
+  <div id="atlas"><canvas id="map-art"></canvas><button id="map-job" class="plain" hidden></button></div>
  </div>
  <div id="whim-card" class="panel">
   <button class="icon close" id="whim-close"></button><h2 id="whim-title" data-t="whim"></h2>
@@ -784,8 +796,256 @@ function traces(api){
   },false);
   return {pass:results.every(r=>r.pass),results};
 }
+
+// R15. A recipe owns its random stream. Even zero chances use a draw.
+const FIRST=21,K=60,CAP=60,Z16=[81,72,64,60,56,52,49];
+const BANDS=['MU','MC','BX','BM','BR','RM','CM','C2','C3','X3'];
+const GIFTS=['DASH_H','DASH_V','BARK','WHISTLE'];
+const tier=n=>Math.min(6,Math.floor((n-FIRST)/25));
+function band(n){
+  const g=n-FIRST;
+  if(g%5===4) return 'EZ';
+  const r={rs:Math.imul(Math.floor(g/5)+1,0x85EBCA6B)>>>0}, list=BANDS.slice();
+  for(let j=list.length-1;j>0;j--){
+    const k=draw(r,j+1);
+    [list[j],list[k]]=[list[k],list[j]];
+  }
+  return list[g%5];
+}
+const mask=()=>Array(N).fill(0);
+const count=a=>a.reduce((s,x)=>s+x,0);
+function mirror(half){
+  const a=mask();
+  for(const [x,y] of half) a[at(x,y)]=a[at(6-x,y)]=1;
+  return a;
+}
+function shape(r){
+  const kind=draw(r,6),half=[];
+  if(kind===0){
+    for(let y=1;y<=6;y++) if(draw(r,3)===0){
+      const a=1+draw(r,3);
+      for(let x=a;x<=3;x++) half.push([x,y]);
+    }
+  }else if(kind===1){
+    const y0=1+draw(r,3),y1=Math.min(6,y0+1+draw(r,4));
+    for(let x=1;x<=3;x++) if(draw(r,2)===0)
+      for(let y=y0;y<=y1;y++) half.push([x,y]);
+  }else if(kind===2){
+    const a=1+draw(r,2),y0=1+draw(r,2),y1=6-draw(r,2);
+    for(let y=y0;y<=y1;y++) for(let x=a;x<=3;x++)
+      if(y===y0||y===y1||x===a) half.push([x,y]);
+  }else if(kind===3){
+    const a=1+draw(r,2),y0=1+draw(r,3),y1=Math.min(6,y0+2+draw(r,3)),p=draw(r,2);
+    for(let y=y0;y<=y1;y++) for(let x=a;x<=3;x++)
+      if((x+y)%2===p) half.push([x,y]);
+  }else if(kind===4){
+    const c=3+draw(r,2),full=draw(r,2);
+    for(let y=1;y<=6;y++) for(let x=1;x<=3;x++){
+      const d=3-x+Math.abs(y-c);
+      if(d===2||(full&&d<2)) half.push([x,y]);
+    }
+  }else{
+    for(let y=1;y<=6;y++) for(let x=1;x<=3;x++)
+      if(draw(r,3)===0) half.push([x,y]);
+  }
+  return mirror(half);
+}
+function pick(r,lo,hi,taken){
+  for(let j=0;j<30;j++){
+    const s=shape(r);
+    for(let i=0;i<N;i++) if(taken[i]) s[i]=0;
+    const size=count(s);
+    if(lo<=size&&size<=hi) return s;
+  }
+  const s=mask();
+  let n=0;
+  for(let i=22;i<34;i++) if(col(i)>=1&&col(i)<=5&&!taken[i]&&n<hi){
+    s[i]=1;
+    n++;
+  }
+  return s;
+}
+function holes(r){
+  for(let j=0;j<30;j++){
+    const kind=draw(r,4),half=[];
+    if(kind===0){
+      const s=1+draw(r,2);
+      for(let y=0;y<8;y++) for(let x=0;x<4;x++)
+        if(x+Math.min(y,7-y)<s) half.push([x,y]);
+    }else if(kind===1){
+      const x0=1+draw(r,3),y0=2+draw(r,3),y1=Math.min(6,y0+draw(r,3));
+      for(let y=y0;y<=y1;y++) half.push([x0,y]);
+    }else if(kind===2){
+      for(let y=0;y<8;y++) for(let x=0;x<4;x++)
+        if(draw(r,10)===0) half.push([x,y]);
+    }else{
+      const y0=1+draw(r,5),y1=y0+draw(r,2);
+      for(let y=y0;y<=y1;y++) half.push([0,y]);
+      if(draw(r,2)===0) half.push([3,3],[3,4]);
+    }
+    const a=mirror(half),size=count(a);
+    if(size>=2&&size<=12) return a;
+  }
+  const a=mask();
+  for(const i of [0,6,49,55]) a[i]=1;
+  return a;
+}
+function cones(r,pairs,taken){
+  const s=mask();
+  for(let p=0;p<pairs;p++) for(let j=0;j<20;j++){
+    const x=1+draw(r,2),y=draw(r,7),a=at(x,y),b=at(6-x,y);
+    if(!taken[a]&&!taken[b]&&!s[a]){
+      s[a]=s[b]=1;
+      break;
+    }
+  }
+  return s;
+}
+function layers(r,s,n,outOf){
+  const heavy=mask();
+  for(let i=0;i<N;i++) if(s[i]&&col(i)<=3&&draw(r,outOf)<n)
+    heavy[i]=heavy[i+6-2*col(i)]=1;
+  return heavy;
+}
+const union=(a,b)=>a.map((v,i)=>v||b[i]);
+function draft(n,salt){
+  const t=tier(n),b=band(n);
+  const r={rs:(Math.imul(n,0x9E3779B1)+Math.imul(salt,0x632BE5AB))>>>0};
+  const grid=Array(N).fill('.'),none=mask();
+  let kinds=6,goals=[],pre=[];
+  function put(s,ch){
+    for(let i=0;i<N;i++) if(s[i]) grid[i]=ch;
+  }
+  function mud(lo,hi,taken,chances){
+    const m=pick(r,lo,hi,taken);
+    put(m,'m');
+    put(layers(r,m,chances,8),'M');
+    return m;
+  }
+  function boxes(lo,hi,taken,chances){
+    const m=pick(r,lo,hi,taken);
+    put(m,'b');
+    put(layers(r,m,chances,10),'B');
+    return m;
+  }
+  const single=()=>collect(draw(r,6),10+2*draw(r,3+Math.floor(t/3)));
+  if(b==='EZ'){
+    kinds=5;
+    const sub=draw(r,3);
+    let used=none;
+    if(sub===0){
+      mud(6,10,none,0);
+      goals=[{type:'mud'}];
+    }else if(sub===1){
+      mud(5,8,none,0);
+      goals=[collect(draw(r,5),10+2*draw(r,2)),{type:'mud'}];
+    }else{
+      used=boxes(4,6,none,0);
+      goals=[{type:'box'},collect(draw(r,5),10+2*draw(r,2))];
+    }
+    const gift=GIFTS[draw(r,4)];
+    for(let j=0;j<30;j++){
+      const x=1+draw(r,5),y=1+draw(r,6);
+      if(!used[at(x,y)]){
+        pre=[{x,y,sp:gift}];
+        break;
+      }
+    }
+  }else if(b==='MU'){
+    mud(8+t,14+2*t,none,t);
+    goals=[{type:'mud'}];
+  }else if(b==='MC'){
+    mud(6+t,10+t,none,t);
+    goals=[{type:'mud'},single()];
+  }else if(b==='BX'){
+    boxes(4,6+t,none,t+1);
+    goals=[{type:'box'},single()];
+  }else if(b==='BM'){
+    const m=boxes(4,8,none,t+1);
+    mud(6,10+t,m,t);
+    goals=[{type:'box'},{type:'mud'}];
+  }else if(b==='BR'){
+    put(pick(r,4,6+Math.floor(t/2),none),'r');
+    goals=[{type:'burr'},single()];
+  }else if(b==='RM'){
+    const m=pick(r,6,10+t,none);
+    put(m,'m');
+    const s=pick(r,4,8,none);
+    for(let i=0;i<N;i++) if(s[i]) grid[i]=m[i]?'R':'r';
+    goals=[{type:'burr'},{type:'mud'}];
+  }else if(b==='CM'){
+    const c=cones(r,1+draw(r,2+(t>=3?1:0)),none);
+    put(c,'c');
+    mud(6+t,10+2*t,c,t);
+    goals=[{type:'cone'},{type:'mud'}];
+  }else if(b==='X3'){
+    const m=boxes(4,8,none,t+1);
+    const m2=mud(6,10+t,m,t);
+    put(cones(r,1+draw(r,2),union(m,m2)),'c');
+    goals=[{type:'box'},{type:'mud'},{type:'cone'}];
+  }else{
+    put(holes(r),'#');
+    const a=draw(r,6),c=(a+1+draw(r,5))%6;
+    const need=base=>base+2*draw(r,2+Math.floor((t+1)/3));
+    if(b==='C2') goals=[collect(a,need(10)),collect(c,need(10))];
+    else{
+      const rest=[0,1,2,3,4,5].filter(k=>k!==a&&k!==c),d=rest[draw(r,4)];
+      goals=[collect(a,need(8)),collect(c,need(8)),collect(d,need(8))];
+    }
+  }
+  const map=Array.from({length:H},(_,y)=>grid.slice(y*W,y*W+W).join(''));
+  return {id:'L'+n,kinds,map,goals,pre};
+}
+
+// Settle layouts in order. Only requested levels need calibration.
+const made=[],maps=new Set(order.map(id=>levels[id].map.join('/')));
+const measuring=new Map(),finished=new Map();
+const levelCopy=lv=>JSON.parse(JSON.stringify(lv));
+function recipe(n){
+  while(made.length<=n-FIRST){
+    const m=FIRST+made.length;
+    let salt=0,lv=draft(m,salt);
+    while(maps.has(lv.map.join('/'))) lv=draft(m,++salt);
+    maps.add(lv.map.join('/'));
+    made.push(lv);
+  }
+  return levelCopy(made[n-FIRST]);
+}
+function needed(lv,seed){
+  let s=newState(Object.assign({},lv,{moves:CAP}),seed);
+  while(!s.over) s=step(s,bot(s));
+  return s.over==='won'?CAP-s.moves:CAP+1;
+}
+function movesFrom(nd,n){
+  const top=Math.max(...nd);
+  let m;
+  if(band(n)==='EZ') m=top+2;
+  else{
+    const total=count(nd),squares=count(nd.map(x=>x*x));
+    m=Math.floor(total/K);
+    while(K*m<total||16*(K*m-total)**2<Z16[tier(n)]*(K*squares-total*total)) m++;
+  }
+  const first=Math.min(nd[0]+3,top);
+  return Math.min(Math.max(m,first,8),CAP);
+}
+function genStep(n,games){
+  if(finished.has(n)) return levelCopy(finished.get(n));
+  if(!games) return null;
+  if(!measuring.has(n)) measuring.set(n,{lv:recipe(n),nd:[]});
+  const {lv,nd}=measuring.get(n);
+  while(nd.length<K&&games-->0) nd.push(needed(lv,n*1000+nd.length+1));
+  if(nd.length<K) return null;
+  lv.moves=movesFrom(nd,n);
+  finished.set(n,lv);
+  measuring.delete(n);
+  return levelCopy(lv);
+}
+function gen(n){
+  return n<FIRST?levelCopy(levels[order[n-1]]):genStep(n,K);
+}
+
 const api={W,H,WHISTLE,CONE,DASH_H,DASH_V,BARK,levels,order,rngNext,newState,legal,step,tally,moves,runs,bot,
-  selfTest:()=>traces(api)};
+  band,recipe,gen,genStep,selfTest:()=>traces(api)};
 return api;
 })();
 </script>
@@ -1017,6 +1277,43 @@ const text={
   "W8text":["Rana chce pamiątkę z całą paczką. Zbierz 120 dowolnych rzeczy.","Rana wants a keepsake of the whole gang. Collect 120 pieces of any kind.","Rana möchte ein Andenken mit der ganzen Bande. Sammle 120 beliebige Stücke."],
   "W80":["Zdjęcie całej czwórki wisi na ścianie! Jeż mrugnął, ale i tak wyszło pięknie.","The picture of all four of us is up on the wall! The hedgehog blinked, but it still came out lovely.","Das Foto von uns allen vieren hängt an der Wand! Der Igel hat geblinzelt, aber es ist trotzdem schön geworden."],
   "W81":["Troje budowniczych i jeden nocny stróż. Dobra ekipa.","Three builders and one night watchman. A good crew.","Drei Baumeister und ein Nachtwächter. Eine gute Truppe."],
+  "nextBuild":["Na mapie: {task} ({cost})","On the map: {task} ({cost})","Auf der Karte: {task} ({cost})"],
+  "B01":["Uprzątnij plac budowy","Clear the building site","Baustelle aufräumen"],
+  "B010":["Plac uprzątnięty! Znalazłem trzy gwoździe, starą rękawicę i drugi but.","The site is cleared! I found three nails, an old glove and a second boot.","Der Platz ist aufgeräumt! Ich habe drei Nägel, einen alten Handschuh und einen zweiten Stiefel gefunden."],
+  "B011":["Gwoździe do puszki. But dla Rany. Teraz ma parę i kapeć na zapas.","The nails go in the tin. The boot goes to Rana. Now she has a pair, and the slipper to spare.","Die Nägel kommen in die Dose. Der Stiefel ist für Rana. Jetzt hat sie ein Paar, und den Pantoffel in Reserve."],
+  "B02":["Napraw rusztowanie","Fix the scaffolding","Gerüst richten"],
+  "B020":["Rusztowanie stoi prosto. Można wchodzić.","The scaffolding stands straight. Safe to climb.","Das Gerüst steht gerade. Man kann rauf."],
+  "B021":["Rana weszła pierwsza. Mówi, że z góry lepiej widać, kto niesie kanapki.","Rana went up first. She says from up there you can see better who is carrying the sandwiches.","Rana ist als Erste hoch. Sie sagt, von oben sieht man besser, wer die Brote trägt."],
+  "B03":["Połóż pół dachu","Lay half the roof","Das halbe Dach decken"],
+  "B030":["Pół dachu gotowe! Widziałem w internecie, że druga połowa nie jest potrzebna, jeśli wiatr wieje z dobrej strony.","Half the roof is done! I saw online that you don't need the other half if the wind blows from the right side.","Das halbe Dach ist fertig! Ich hab im Internet gesehen, dass man die andere Hälfte nicht braucht, wenn der Wind von der richtigen Seite kommt."],
+  "B031":["Niech zgadnę… media społecznościowe? Kładziemy drugą połowę.","Let me guess… social media? We are laying the other half.","Lass mich raten … Social Media? Wir decken die andere Hälfte."],
+  "B04":["Dokończ dach","Finish the roof","Dach fertig decken"],
+  "B040":["Dach cały. Ani jedna kropla nie przejdzie.","The whole roof is on. Not a drop will get through.","Das Dach ist dicht. Da kommt kein Tropfen durch."],
+  "B041":["Sprawdziłem konewką. Sucho! No, w środku sucho.","I checked with the watering can. Dry! Well, dry inside.","Ich hab es mit der Gießkanne geprüft. Trocken! Na ja, drinnen trocken."],
+  "B05":["Postaw komin","Put up the chimney","Schornstein mauern"],
+  "B050":["Komin stoi! Zajrzałem do środka i teraz mam czarny nos.","The chimney is up! I looked down it and now my nose is black.","Der Schornstein steht! Ich hab reingeschaut und jetzt ist meine Nase schwarz."],
+  "B051":["Pasuje ci. Wyglądasz jak Rana.","It suits you. You look like Rana.","Steht dir. Du siehst aus wie Rana."],
+  "B06":["Wstaw okno w dachu","Fit the roof window","Dachfenster einbauen"],
+  "B060":["Okno w dachu wstawione. Będzie jasno przy robocie.","The roof window is in. There will be light to work by.","Das Dachfenster ist drin. So ist es hell bei der Arbeit."],
+  "B061":["I widać chmury! Ta jedna wygląda jak kość. Rana też tak uważa.","And you can see the clouds! That one looks like a bone. Rana thinks so too.","Und man sieht die Wolken! Die eine sieht aus wie ein Knochen. Das findet Rana auch."],
+  "B07":["Zawieś wrota","Hang the big doors","Das Tor einhängen"],
+  "B070":["Wrota wiszą! Są takie duże, że zmieści się przez nie niedźwiedź z szafą.","The big doors are up! They are so big that a bear with a wardrobe fits through.","Das Tor hängt! Es ist so groß, dass ein Bär mit Schrank durchpasst."],
+  "B071":["Sprawdzone. Ja niosłem szafę. Ty niosłeś instrukcję.","Tested. I carried the wardrobe. You carried the instructions.","Geprüft. Ich habe den Schrank getragen. Du die Anleitung."],
+  "B08":["Wybrukuj ścieżkę","Pave the path","Weg pflastern"],
+  "B080":["Ścieżka wybrukowana. Od domku do warsztatu suchą łapą.","The path is paved. From the cottage to the workshop with dry paws.","Der Weg ist gepflastert. Vom Häuschen zur Werkstatt mit trockenen Pfoten."],
+  "B081":["Rana przeszła po każdym kamieniu. Jeden się kiwał. Teraz na nim leży, żeby się nie kiwał.","Rana walked over every stone. One of them wobbled. Now she is lying on it so that it won't.","Rana ist über jeden Stein gelaufen. Einer hat gewackelt. Jetzt liegt sie drauf, damit er stillhält."],
+  "B09":["Zbuduj wiatę na deski","Build a shelter for the boards","Unterstand für die Bretter bauen"],
+  "B090":["Wiata gotowa! Deski leżą równo i mają własny dach.","The shelter is done! The boards lie straight and have a roof of their own.","Der Unterstand ist fertig! Die Bretter liegen gerade und haben ihr eigenes Dach."],
+  "B091":["Suche deski to połowa roboty. Druga połowa to nie siadać na mokrych.","Dry boards are half the job. The other half is not sitting on wet ones.","Trockene Bretter sind die halbe Arbeit. Die andere Hälfte: sich nicht auf nasse setzen."],
+  "B10":["Ustaw stół stolarski","Set up the workbench","Hobelbank aufstellen"],
+  "B100":["Stół stolarski stoi. Każde narzędzie ma swoje miejsce.","The workbench is set up. Every tool has its place.","Die Hobelbank steht. Jedes Werkzeug hat seinen Platz."],
+  "B101":["Młotek też miał. Rana zaniosła go na swoje legowisko. Mówi, że to patyk z głową.","So did the hammer. Rana carried it off to her bed. She says it is a stick with a head.","Der Hammer hatte auch einen. Rana hat ihn in ihr Körbchen getragen. Sie sagt, das ist ein Stock mit Kopf."],
+  "B11":["Ławka i latarnia","A bench and a lantern","Eine Bank und eine Laterne"],
+  "B110":["Ławka przed warsztatem! I latarnia, żeby wieczorem było widać, kto na niej siedzi.","A bench in front of the workshop! And a lantern, so that in the evening you can see who is sitting on it.","Eine Bank vor der Werkstatt! Und eine Laterne, damit man abends sieht, wer drauf sitzt."],
+  "B111":["Wieczorem siedzi na niej Rana. Od rana zresztą też.","In the evening Rana sits on it. In the morning too, come to that.","Abends sitzt Rana drauf. Morgens übrigens auch."],
+  "B12":["Zawieś szyld","Hang up the sign","Schild aufhängen"],
+  "B120":["Szyld wisi, rusztowanie zdjęte. Z zewnątrz gotowe. Środek urządzimy, jak przyjadą deski.","The sign is up and the scaffolding is down. Finished on the outside. We will fit out the inside when the boards arrive.","Das Schild hängt, das Gerüst ist ab. Von außen fertig. Innen richten wir ein, wenn die Bretter kommen."],
+  "B121":["Na razie w środku mieszka echo. Rana z nim rozmawia: „Hau!”, a echo też „Hau!”.","For now an echo lives inside. Rana talks to it: \"Woof!\", and the echo says \"Woof!\" too.","Im Moment wohnt drinnen ein Echo. Rana unterhält sich mit ihm: „Wuff!“, und das Echo sagt auch „Wuff!“."],
   "box":["Karton","Box","Karton"]
 };
 const langs=['pl','en','de'];
@@ -1034,7 +1331,7 @@ function paws(n){
 }
 function short(n){
   const [a,b]=tr('short').split(' + ');
-  return a.split(' / ')[n-1]+' '+b;
+  return a.split(' / ')[n===1?0:1].replace(/\d+/,n)+' '+b;
 }
 // CONTENT
 const tasks={},stories={intro:[['narrator','I1'],['rana','I2'],['teddy','I3'],['chief','I4']],endChapter:[['rana','End0'],['narrator','End1']]};
@@ -1056,15 +1353,36 @@ task('T11',2,['T10'],['white','wood','green'],'chief','teddy');
 task('T12',1,['T11'],['hollyhock','sunflower','marigold'],'teddy','chief');
 task('T13',1,['T11'],['red','green','blue'],'teddy','chief');
 task('T14',1,['T12','T13'],['white','cushions'],'chief','teddy',2);
+const pictureJobs=Object.keys(tasks);
+task('B01',2,['T14'],[],'teddy','chief');
+task('B02',2,['B01'],[],'chief','teddy');
+task('B03',3,['B02'],[],'teddy','chief');
+task('B04',3,['B03'],[],'chief','teddy');
+task('B05',3,['B04'],[],'teddy','chief');
+task('B06',4,['B05'],[],'chief','teddy');
+task('B07',4,['B06'],[],'teddy','chief');
+task('B08',4,['B07'],[],'chief','teddy');
+task('B09',5,['B08'],[],'teddy','chief');
+task('B10',5,['B09'],[],'chief','teddy');
+task('B11',5,['B10'],[],'teddy','chief');
+task('B12',6,['B11'],[],'chief','teddy',2);
 const jobs=Object.keys(tasks);
+const stages=jobs.slice(pictureJobs.length);
 const done=id=>!!save.tasks[id]?.done;
 function taskState(id){
   if(!jobs.includes(id)) return null;
   const {cost,needs}=tasks[id];
-  return {status:done(id)?'done':needs.every(done)?'open':'locked',cost,look:save.tasks[id]?.look??null};
+  return {status:done(id)?'done':needs.every(done)?'open':'locked',cost,look:stages.includes(id)?null:save.tasks[id]?.look??null};
 }
 const openJobs=()=>jobs.filter(id=>taskState(id).status==='open').sort((a,b)=>tasks[a].cost-tasks[b].cost);
-const nextLevel=()=>ids.find(id=>!save.levels[id]?.won);
+const knownLevel=id=>typeof id==='string'&&/^L[0-9]+$/.test(id)&&
+  (ids.includes(id)||(+id.slice(1)>=21&&Number.isSafeInteger(+id.slice(1))&&id[1]!=='0'));
+const levelData=id=>SIM.levels[id]||SIM.recipe(+id.slice(1));
+function nextLevel(){
+  let n=1;
+  while(save.levels[ids[n-1]||'L'+n]?.won) n++;
+  return ids[n-1]||'L'+n;
+}
 const mercy=id=>save.levels[id]?.lossStreak>=4?6:save.levels[id]?.lossStreak>=2?3:0;
 const wishes=[
   {id:'W1',type:'tile',kind:1,need:24},{id:'W2',type:'tile',kind:4,need:24},
@@ -1075,7 +1393,7 @@ const wishes=[
 for(const {id} of wishes) stories['beat'+id]=[['teddy',id+'0'],['chief',id+'1']];
 const claimed=id=>!!save.whims?.[id]?.done;
 function whim(){
-  if(ids.filter(id=>save.levels[id]?.won).length<3) return null;
+  if(Object.keys(save.levels).filter(id=>knownLevel(id)&&save.levels[id].won).length<3) return null;
   const w=wishes.find(w=>!claimed(w.id));
   if(!w) return null;
   const have=save.whims?.[w.id]?.have||0;
@@ -1093,8 +1411,8 @@ function fresh(){
 }
 const record=()=>({won:false,best:0,tries:0,lossStreak:0});
 function usableAttempt(a){
-  if(!a||!ids.includes(a.level)||!Number.isFinite(a.seed)) return false;
-  const s=a.state,def=SIM.levels[a.level];
+  if(!a||!knownLevel(a.level)||!Number.isFinite(a.seed)) return false;
+  const s=a.state,def=levelData(a.level);
   if(!s||s.lv!==a.level||s.seed!==a.seed||s.over!==null||s.kinds!==def.kinds||
      !Number.isInteger(s.moves)||s.moves<=0||!Number.isInteger(s.rs)||s.rs<0||s.rs>4294967295) return false;
   const array=(xs,n,ok)=>Array.isArray(xs)&&xs.length===n&&xs.every(ok);
@@ -1117,7 +1435,7 @@ function read(){
     const p=s.settings;
     if(![...langs,'auto'].includes(p.lang)||!count(p.volume)||p.volume>100||
       [p.sound,p.largeText,p.vibration].some(v=>typeof v!=='boolean')) return fresh();
-    for(const id of ids) if(id in s.levels){
+    for(const id of Object.keys(s.levels)) if(knownLevel(id)){
       if(!obj(s.levels[id])) return fresh();
       const l=s.levels[id]={...record(),...s.levels[id]};
       if(typeof l.won!=='boolean'||![l.tries,l.lossStreak,l.best].every(count)) return fresh();
@@ -2097,6 +2415,120 @@ function workshop(){
   },.37);
   rect(-80,-56,160,127,12,'#f4efe473');
 }
+// The site faces the garden. Coordinates are relative to the roof ridge.
+function building(){
+  const wood='#C89A5B',honey='#D9B37A',edge='#75432a',cream='#fff4d7';
+  const built=id=>done('B'+String(id).padStart(2,'0'));
+  const ready=built(2),pole=ready?wood:'#bdb5a8',tie=ready?edge:'#948b7d';
+  layer(()=>rect(-84,-73,168,155,17,'#E2D2AC'));
+  sew(rect(-80,-69,160,147,14),'#ae865b',1.4);
+  for(let i=0;i<42;i++) dot((i*37)%144-72,(i*i*17)%137-67,1,i%3?'#d1b98d':'#efdcb8');
+  // Stacked boards and, later, the sloping cover.
+  layer(()=>rect(-76,17,45,24,2,edge));
+  for(let i=0;i<4;i++) place(-76,15+i*6,1,()=>{
+    rect(0,0,45,6,1,wood,edge,.8);
+    stroke('M4 2H21 M30 4H42','#efc790',1);
+  });
+  if(built(9)){
+    layer(()=>rect(-79,10,51,23,2,honey,edge,1.5));
+    for(let i=0;i<6;i++) place(-76+i*8,12,1,()=>{
+      stroke('M0 0L-1 19','#9b653a',1.6);stroke('M2 0L1 19',cream,1);
+    });
+    rect(-80,8,53,5,2,wood,edge);
+  }
+  // Opposite courses of scalloped shingles, running down from the ridge.
+  for(const side of [-1,1]) place(4,-17,side,()=>{
+    const full=built(side<0?3:4);
+    layer(()=>rect(0,-35,46,74,3,full?'#4F7F55':'#867c6e',full?'#2d5239':'#625b50',2));
+    for(let i=0;i<4;i++) for(let j=0;j<6;j++)
+      place(2+i*10,-33+j*11.5,1,()=>{
+        stroke('M0 0H4Q14 5.75 4 11.5H0',full?'#7FB069':'#b9afa0',2);
+      });
+    sew('M3 -31H42V35H3',full?'#c3dda6':'#c4beb0');
+    if(!full) rect(-1,-36,48,76,3,'#f4efe473');
+  },0,1);
+  if(built(4)){
+    layer(()=>rect(0,-55,8,81,3,'#345e42','#254833',1.5));
+    sew('M4 -50V22','#bed894');
+  }
+  if(built(5)){
+    layer(()=>rect(18,-45,22,22,2,'#aa5541','#703529',2));
+    rect(23,-40,12,12,1,INK);
+    stroke('M28 -45V-40 M18 -34H23 M35 -34H40 M30 -28V-23','#f5b88a');
+    for(const [x,y,r] of [[30,-42,5],[36,-52,7],[30,-64,8]])
+      layer(()=>dot(x,y,r,cream,'#d7bfa1'));
+  }
+  if(built(6)) place(-21,-6,1,()=>{
+    layer(()=>rect(-13,-16,26,32,3,'#fffdf4','#335441',1.5));
+    rect(-10,-13,20,26,1,'#CFE3EA','#8eb1be');
+    stroke('M-7 -4L-2 -10 M3 8L8 2','#edfafa',2);
+    stroke('M0 -13V13 M-10 0H10','#fffdf4',2.5);
+  });
+  if(built(7)){
+    layer(()=>rect(-18,21,44,12,2,honey,edge,1.5));
+    stroke('M-13 25H21 M-13 29H21','#b17a44',1);
+    for(const side of [-1,1]) place(4+side*20,24,side,()=>{
+      layer(()=>paint('M-3 0L3 0L10 22L4 24Z',wood,edge,1.5));
+      stroke('M0 4L6 20',cream,1.2);dot(6,18,2,INK);
+    },0,1);
+  }
+  if(!built(12)){
+    // Rope lashings and rungs. The old timber leans until the second job.
+    place(4,-17,1,()=>{
+      for(const x of [-53,53]) rect(x-2,-44,5,90,2,pole,tie);
+      rect(-59,-43,118,5,2,pole,tie);
+      for(const x of [-53,53]){
+        dot(x,-41,5,pole,tie);
+        stroke('M'+(x-3)+' -44l6 6m-6 0l6 -6',ready?cream:'#e3ded2',1.5);
+        dot(x,43,4,pole,tie);
+      }
+    },ready?0:-.07);
+    place(61,-44,1,()=>{
+      for(let j=0;j<8;j++) rect(0,j*7,12,3,1,pole,tie);
+      for(const x of [-2,11]) rect(x,-5,4,62,1,pole,tie);
+    },ready?0:.18);
+  }
+  if(built(10)) place(-69,50,1,()=>{
+    layer(()=>rect(0,0,54,23,3,'#945535','#603620',1.5));
+    stroke('M3 7H51 M3 16H51','#763c25',1);
+    for(let x of [4,50]) dot(x,4,1.6,honey);
+    place(8,16,1,()=>{
+      paint('M0 -4L22 -3L22 4L19 2L17 5L14 3L12 6L9 4L7 6L5 4L0 5Z','#e7ece8',INK,1);
+      rect(-5,-5,8,12,2,'#d98842',INK);rect(-3,-2,4,6,1,INK);
+    },-.4);
+    place(41,7,1,()=>{
+      rect(-2,-2,4,16,1,honey,INK);rect(-7,-3,14,6,1,'#798488',INK);
+    },.45);
+  });
+  if(built(11)) place(7,55,1,()=>{
+    layer(()=>rect(0,0,37,15,2,edge));
+    for(const y of [0,6,12]) rect(-2,y,41,5,1,honey,edge);
+    for(const x of [3,34]) dot(x,8,1.3,edge);
+    dot(54,5,15,'#F29B3855');dot(54,5,12,'#ffc844');
+    layer(()=>rect(46,-5,16,20,4,INK));
+    rect(49,-2,10,14,2,'#F29B38');oval(54,6,3,5,'#fff2a1');
+    stroke('M47 4H61 M50 -5Q54 -15 58 -5',INK,2);
+  });
+  if(built(12)){
+    layer(()=>dot(4,9,16,cream,edge,2));
+    sew(dot(4,9,13),'#bd864b',1);
+    place(-7,-2, .22,()=>paw('#784621'));
+  }
+}
+function paving(gate,d){
+  // Sample the same quadratic stitch that joins the gate to the workshop.
+  const stones=[];
+  for(let i=0;i<6;i++){
+    const t=1-i*.11,u=1-t;
+    stones.push([91*u*u+272*t*u+182*t*t,gate*u*u+2*(d+42)*t*u+d*t*t]);
+  }
+  for(const [x,y] of stones.concat([[195,d],[208,d],[221,d]])){
+    place(x,y,1,()=>{
+      layer(()=>oval(0,0,6,5,'#B9B2A3','#877d6d',1));
+      stroke('M-4 -1Q-3 -4 1 -3','#e5dece',1.3);
+    },x*.63);
+  }
+}
 function hammerSign(){
   rect(-3,0,6,33,1,'#957044',INK);
   rect(-19,-14,38,29,3,'#D9B37A','#83502c',2);
@@ -2181,10 +2613,13 @@ function drawMap(){
   for(let i=0;i<3;i++) place(238+18*i,.1*h+9*Math.sin(i),.13,()=>paw('#938876'),1.1);
   sew('M91 '+a+'V'+gate+'Q136 '+(d+42)+' 182 '+d+'H272 M182 '+d+'L178 '+(.24*h),'#855e41',1.8);
   place(88,a,1,()=>layer(()=>roof(false)),0,sy);
-  place(269,d,1.05,()=>layer(workshop),0,sy*.86);
+  if(done('B01')) place(270,d,1,building,0,sy);
+  else place(269,d,1.05,()=>layer(workshop),0,sy*.86);
+  if(done('B08')) paving(gate,d);
   place(93,b,1,()=>layer(()=>plot(!done('T09'))),0,sy);
   place(314,.1*h,.92,()=>layer(hammerSign),.13);
-  place(328,d+14,.95,()=>layer(hammerSign),-.1);
+  if(done('B01')) place(335,d+31*sy,.78,()=>layer(hammerSign),-.1);
+  else place(328,d+14,.95,()=>layer(hammerSign),-.1);
   place(view()==='room'?5:173,(view()==='room'?a:b)-10,.39,()=>face('rana',true),-.09);
   for(let i=0;i<2100;i++) rect(i*71.37%360,i*i*.0763%h,1.7,.7,0,i%2?'#ffffff33':'#45250515');
 }
@@ -2613,12 +3048,26 @@ function tick(t){
   }
   requestAnimationFrame(tick);
 }
+// Only the idle home and result screens measure boards. Leaving cancels the timer.
+let measureTimer;
+function scheduleLevel(){
+  clearTimeout(measureTimer);
+  const idle=()=>motion&&!anim&&((screen()==='home'&&card()==='none')||card()==='result');
+  if(!idle()) return;
+  const n=+nextLevel().slice(1);
+  if(n<=ids.length||SIM.genStep(n,0)) return;
+  function slice(){
+    if(idle()&&!SIM.genStep(n,4)) measureTimer=setTimeout(slice,16);
+  }
+  measureTimer=setTimeout(slice,500);
+}
 function setAnim(on){
   motion=!!on;body.classList.toggle('motion',motion);
   if(!motion&&anim){
     if(anim.job) afterPay();
     else finishMove();
   }
+  scheduleLevel();
   if(screen()==='home') drawRoom(0);
   if(state) drawBoard(0);
 }
@@ -2633,6 +3082,11 @@ const panel=name=>$(name==='task'||name==='whim'?name+'-card':name);
 function show(which='none'){
   const old=panel(card());
   if(old){old.classList.remove('open');old.removeAttribute('open');}
+  // Leave the atlas under the stage card, with its controls out of the way.
+  const behind=(card()==='map'||$('map').classList.contains('behind'))&&
+    (which==='task'||which==='story');
+  $('map').classList.toggle('behind',behind);
+  $('map').inert=behind;
   body.dataset.card=which;
   const el=panel(which);
   if(el){
@@ -2642,6 +3096,7 @@ function show(which='none'){
   for(const screenEl of all('section')) screenEl.inert=which!=='none';
   $('home').style.paddingBottom=which==='looks'?$('looks').offsetHeight+'px':'';
   $('whim-note').hidden=which==='looks'||!whim();
+  scheduleLevel();
   resetHint();
   if(screen()==='home') buildRoom();
   if(state) drawBoard(0);
@@ -2689,6 +3144,27 @@ function openWhim(){
   count.replaceChildren();icon(count,54,()=>wishArt(w));count.append(w.have+'/'+w.need);
   show('whim');
 }
+function updateBadge(id){
+  const button=$('map-job'),map=$('btn-map');
+  map.querySelector('.job-dot')?.remove();
+  button.hidden=!id;
+  button.replaceChildren();
+  $('map').classList.toggle('build',done('T14'));
+  if(id){
+    map.dataset.job=button.dataset.task=id;
+    icon(map,18,paw).className='job-dot';
+    const cost=tasks[id].cost;
+    const badge=document.createElement('span');
+    badge.className='bob';
+    icon(badge,23,()=>paw('#784621'));
+    badge.append(String(cost));
+    button.append(badge);
+    label(button,tr(id)+' ('+paws(cost)+')');
+  }else{
+    delete map.dataset.job;
+    delete button.dataset.task;
+  }
+}
 function openMap(){
   for(const el of all('#atlas .place')) el.remove();
   for(const {id,state} of places()){
@@ -2728,14 +3204,16 @@ function updateHome(){
     b.hidden=$('tabs').hidden;
     b.setAttribute('aria-pressed',view()===name);
     b.querySelector('canvas')?.remove();
-    if(open.some(id=>(id>='T10')===(name==='garden'))) icon(b,18,paw);
+    if(open.some(id=>pictureJobs.includes(id)&&(id>='T10')===(name==='garden'))) icon(b,18,paw);
   }
   $('next-task').hidden=!job;
-  $('next-task').textContent=job?tr('nextTask',{task:tr(job),cost:paws(tasks[job].cost)}):'';
-  $('btn-level').dataset.level=next||'replay';
+  const build=stages.includes(job);
+  updateBadge(build?job:null);
+  $('next-task').textContent=job?tr(build?'nextBuild':'nextTask',{task:tr(job),cost:paws(tasks[job].cost)}):'';
+  $('btn-level').dataset.level=next;
   if(resume) $('btn-level').dataset.resume='1';
   else delete $('btn-level').dataset.resume;
-  named($('btn-level'),next?tr(resume?'resume':'playLevel',{n:+next.slice(1)}):tr('playAgain'));
+  named($('btn-level'),tr(resume?'resume':'playLevel',{n:+next.slice(1)}));
   if(screen()==='home') buildRoom();
 }
 function pending(){
@@ -2780,7 +3258,8 @@ function hud(){
 let tipKey,canAvailable=false;
 function startLevel(level,seed,opts={},tips=false){
   go('play');
-  real=typeof level==='string';definition=real?SIM.levels[level]:level;
+  real=typeof level==='string';
+  definition=real?SIM.gen(+level.slice(1)):level;
   const id=definition.id,options={...opts};
   if(real){
     const l=save.levels[id]||(save.levels[id]=record());
@@ -2809,7 +3288,7 @@ function resumeLevel(){
   canAvailable=false;
   state=save.attempt.state;
   state.cans=save.cans||0;
-  definition=SIM.levels[state.lv];
+  definition=levelData(state.lv);
   point=state.lv==='L01'&&(!state.ev.length||
     state.ev[0]!=='swap'&&state.moves===definition.moves+mercy(state.lv));
   sizeBoard();hud();resetHint();drawBoard(0);
@@ -2830,15 +3309,15 @@ function result(){
   art($('result-art'),120,120,()=>face(win?'rana':'teddy',win,!win));
   $('btn-result-home').className=afford?'primary bob':'';
   $('btn-next').className=afford?'':'primary';
+  $('btn-next').hidden=!win;
+  $('btn-again').hidden=win;
   $('btn-again').className=afford?'':'primary';
-  $('btn-next').hidden=!win||!nextLevel();
-  $('btn-again').hidden=!$('btn-next').hidden;
   if(win){vibrate(30);note(486,739,.3);note(740,960,.3,.13);}
   show('result');
 }
 let albumReplay=false;
 function album(){
-  const list=$('photos'),photos=jobs.filter(done).concat(wishes.map(w=>w.id).filter(claimed));
+  const list=$('photos'),photos=pictureJobs.filter(done).concat(wishes.map(w=>w.id).filter(claimed));
   list.replaceChildren();
   $('album-empty').hidden=photos.length>0;
   list.hidden=!photos.length;
@@ -2885,7 +3364,8 @@ function advance(){
   }
   if(beat==='endChapter') setView('room');
   write();
-  if(beat==='intro') startLevel('L01',undefined,{},true);
+  if($('map').classList.contains('behind')) openMap();
+  else if(beat==='intro') startLevel('L01',undefined,{},true);
   else {show();pending();}
 }
 function showTask(id){
@@ -2901,6 +3381,9 @@ function showTask(id){
 function buy(){
   const look=tasks[currentTask].looks[0]??null;
   if(!pay(currentTask,look,false).ok) return;
+  if(stages.includes(currentTask)){
+    hammer();updateHome();drawMap();story('beat'+currentTask);return;
+  }
   if(motion) anim={job:currentTask,begin:performance.now(),progress:0};
   hammer();show();updateHome();
   if(!motion) afterPay();
@@ -2945,14 +3428,7 @@ function choose(){
   if(!changing) pending();
 }
 function playNext(){
-  const id=nextLevel();
-  if(id){startLevel(id,undefined,{},true);return;}
-  $('levels').replaceChildren();
-  for(const key of ids) if(save.levels[key]?.won){
-    const b=document.createElement('button');named(b,tr('level',{n:+key.slice(1)}));
-    b.dataset.level=key;b.onclick=()=>startLevel(key,undefined,{},true);$('levels').append(b);
-  }
-  show('replay');
+  startLevel(nextLevel(),undefined,{},true);
 }
 function howto(){
   const ol=$('howto').querySelector('ol');ol.replaceChildren();
@@ -3006,6 +3482,10 @@ function settings(){
 function setting(k,v){
   save.settings[k]=v;write();settings();
 }
+function closeTask(){
+  if($('map').classList.contains('behind')) openMap();
+  else show();
+}
 function bind(){
   $('btn-play').onclick=()=>story('intro');
   for(const b of all('[id^=btn-gear]')) b.onclick=()=>show('settings');
@@ -3022,8 +3502,11 @@ function bind(){
   $('shade').onclick=e=>{
     if(e.target!==$('shade')) return;
     if(card()==='looks') choose();
-    else if(['task','whim','album','replay','settings','howto'].includes(card())) show();
+    else if(card()==='task') closeTask();
+    else if(['whim','album','replay','settings','howto'].includes(card())) show();
   };
+  $('task-close').onclick=closeTask;
+  $('map-job').onclick=()=>showTask($('map-job').dataset.task);
   $('btn-map').onclick=openMap;
   $('whim-note').onclick=openWhim;
   $('btn-album').onclick=album;
@@ -3046,19 +3529,19 @@ function bind(){
     if(card()==='looks') $('home').style.paddingBottom=$('looks').offsetHeight+'px';
     if(screen()==='home') buildRoom();
     if(state){sizeBoard();drawBoard(0);}
-    if(card()==='map') drawMap();
+    if(card()==='map'||$('map').classList.contains('behind')) drawMap();
     if(card()==='howto') fitHelp();
   };
 }
 // HOOK
-window.__game={step:3,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:4,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   places,whim,claimWhim,
   whimAdd(n){if(addWhim(whim(),n)){write();updateHome();}},
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
   cellCenter,cellSize,taskState,taskCenter,gain,selfTest:SIM.selfTest,
   doTask(id,look){
     const out=pay(id,look,true);
-    if(out.ok){updateHome();if(state) hud();}
+    if(out.ok){updateHome();if(state) hud();if(card()==='map') drawMap();}
     return out;
   },
   grant(obj){
