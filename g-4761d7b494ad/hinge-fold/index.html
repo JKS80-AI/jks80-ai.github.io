@@ -72,9 +72,13 @@ html.large{font-size:125%}
 .card .pri{background:var(--accent)}
 #yesReset,#resetProgress{color:#ffabbc}
 .settingsBody{overflow:auto;overscroll-behavior:contain;padding:12px 14px 14px;font-weight:650;font-size:.9375rem}
-.segments{display:grid;grid-template-columns:auto auto auto auto;background:var(--bg);border-radius:12px;padding:3px;margin:6px 0}
-.segments button{background:transparent;color:var(--ink);font:inherit;font-size:.8125rem;border:0;border-radius:9px;min-height:44px;cursor:pointer;padding:0 3px}
-.segments [aria-pressed=true]{color:#1a1400;background:var(--accent)}
+:is(.segments,#difficultyOptions){display:grid;background:var(--bg);border-radius:12px;padding:3px;margin:6px 0}
+.segments{grid-template-columns:auto auto auto auto}
+#difficultyLabel{margin-top:10px}
+#difficultyOptions{grid-template-columns:1fr 1fr}
+#difficultyNote{font:400 max(12px,.6875rem)/1.35 Calibri,system-ui,sans-serif;font-size-adjust:ch-width .5;color:#afb9ce;text-align:center;letter-spacing:-.028em;margin-inline:-8px}
+:is(.segments,#difficultyOptions) button{background:transparent;color:var(--ink);font:inherit;font-size:.8125rem;border:0;border-radius:9px;min-height:44px;cursor:pointer;padding:0 3px}
+:is(.segments,#difficultyOptions) [aria-pressed=true]{color:#1a1400;background:var(--accent)}
 .setting{display:flex;align-items:center;text-align:left;justify-content:space-between;width:100%;min-height:50px;gap:10px;font:inherit;color:inherit;border:0;border-bottom:1px solid #384158;padding:3px 0;background:none;cursor:pointer}
 .setting[role=switch]::after{content:"";flex:none;width:44px;height:26px;border-radius:20px;background:radial-gradient(circle at 13px center,var(--ink) 9px,transparent 10px),#505b74}
 .setting[aria-checked=true]::after{background:radial-gradient(circle at 31px center,#241b00 9px,transparent 10px),var(--accent)}
@@ -222,6 +226,12 @@ dialog h2{font-size:1.25rem;letter-spacing:.7px;font-weight:900;margin:0;color:v
         <span><span id="vibrationLabel"></span><small id="unsupported" hidden></small></span>
       </button>
       <button class="setting" role="switch" id="largeSwitch"><span id="largeLabel"></span></button>
+      <div id="difficultyLabel"></div>
+      <div id="difficultyOptions" role="group" aria-labelledby="difficultyLabel" aria-describedby="difficultyNote">
+        <button data-difficulty="relaxed" id="relaxedLabel"></button>
+        <button data-difficulty="normal" id="normalLabel"></button>
+      </div>
+      <div id="difficultyNote"></div>
       <button class="btn" id="settingsHelp" aria-haspopup="dialog" aria-controls="howto"></button>
       <button class="btn" id="resetProgress" aria-haspopup="dialog" aria-controls="confirmReset"></button>
     </div>
@@ -395,12 +405,13 @@ const sfx = {
 };
 
 // Save / load
-const save = {stars:{}, best:{}, muted:false, language:'auto', volume:100, vibration:false, largeText:false};
+const save = {stars:{}, best:{}, muted:false, language:'auto', volume:100, vibration:false, largeText:false, difficulty:'normal'};
 try {
   const raw = JSON.parse(localStorage.getItem(STORE_KEY)) || {};
   for (const key of ['muted','vibration','largeText']) save[key] = raw[key] === true;
   muted = save.muted;
   if (['auto','en','pl','de'].includes(raw.language)) save.language = raw.language;
+  if (raw.difficulty === 'relaxed') save.difficulty = 'relaxed';
   if (Number.isInteger(raw.volume) && raw.volume >= 0 && raw.volume <= 100) save.volume = raw.volume;
   for (const key of ['stars','best']){
     for (const [level, value] of Object.entries(raw[key] || {})){
@@ -835,6 +846,8 @@ const words = {
     settings:'Settings', language:'Language', auto:'Auto', phone:'Phone language',
     sound:'Sound', on:'On', off:'Off', volume:'Volume', vibration:'Vibration',
     unsupported:'Not supported on this device', large:'Large text',
+    difficulty:'Difficulty', relaxed:'Relaxed', normal:'Normal',
+    difficultyNote:'Relaxed: no move limit. Normal: solve within the move limit.',
     reset:'Reset progress', question:'Delete all progress?', note:'Your settings stay.',
     cancel:'Cancel', yes:'Yes, reset'
   },
@@ -850,6 +863,8 @@ const words = {
     settings:'Ustawienia', language:'Język', auto:'Auto', phone:'Język telefonu',
     sound:'Dźwięk', on:'włączony', off:'wyłączony', volume:'Głośność', vibration:'Wibracje',
     unsupported:'To urządzenie nie obsługuje wibracji', large:'Duży tekst',
+    difficulty:'Poziom trudności', relaxed:'Na luzie', normal:'Normalny',
+    difficultyNote:'Na luzie: graj bez limitu ruchów. Normalny: pilnuj limitu.',
     reset:'Usuń postępy', question:'Usunąć wszystkie postępy?', note:'Ustawienia zostaną bez zmian.',
     cancel:'Anuluj', yes:'Tak, usuń'
   },
@@ -865,6 +880,8 @@ const words = {
     settings:'Einstellungen', language:'Sprache', auto:'Auto', phone:'Gerätesprache',
     sound:'Ton', on:'An', off:'Aus', volume:'Lautstärke', vibration:'Vibration',
     unsupported:'Auf diesem Gerät nicht verfügbar', large:'Große Schrift',
+    difficulty:'Schwierigkeit', relaxed:'Entspannt', normal:'Normal',
+    difficultyNote:'Entspannt: Spiel ohne Zuglimit. Normal: Achte aufs Limit.',
     reset:'Fortschritt löschen', question:'Gesamten Fortschritt löschen?', note:'Deine Einstellungen bleiben erhalten.',
     cancel:'Abbrechen', yes:'Ja, löschen'
   }
@@ -968,6 +985,8 @@ function translate(){
     '#settingsTitle':ui.settings, '#languageLabel':ui.language, '#autoLabel':ui.auto,
     '#soundLabel':ui.sound, '#volumeLabel':ui.volume, '#vibrationLabel':ui.vibration,
     '#unsupported':ui.unsupported, '#largeLabel':ui.large, '#resetProgress':ui.reset,
+    '#difficultyLabel':ui.difficulty, '#relaxedLabel':ui.relaxed, '#normalLabel':ui.normal,
+    '#difficultyNote':ui.difficultyNote,
     '#resetQuestion':ui.question, '#resetNote':ui.note, '#cancelReset':ui.cancel, '#yesReset':ui.yes
   };
   for (const [selector, value] of Object.entries(text)) document.querySelector(selector).textContent = value;
@@ -996,6 +1015,9 @@ function openPanel(dialog){
 for (const dialog of document.querySelectorAll('dialog')){
   dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
   dialog.onclose = () => {
+    if (dialog === $('settings') && !dialog.open && screens.game.classList.contains('on') && !anim){
+      checkEnd();
+    }
     if (anim?.pausedAt != null && !document.querySelector('dialog[open]')){
       anim.t0 += performance.now() - anim.pausedAt;
       delete anim.pausedAt;
@@ -1005,6 +1027,9 @@ for (const dialog of document.querySelectorAll('dialog')){
 }
 function syncSettings(){
   document.documentElement.classList.toggle('large',save.largeText);
+  for (const button of document.querySelectorAll('[data-difficulty]')){
+    button.setAttribute('aria-pressed', button.dataset.difficulty === save.difficulty);
+  }
   $('largeSwitch').setAttribute('aria-checked',save.largeText);
   $('vibrationSwitch').disabled = !canVibrate;
   $('vibrationSwitch').setAttribute('aria-checked',canVibrate && save.vibration);
@@ -1015,11 +1040,20 @@ function syncSettings(){
 }
 for (const gear of [$('titleSettings'), $('gameSettings')]){
   gear.onclick = () => {
+    if ($('lose').classList.contains('on') || $('win').classList.contains('on')) return;
     openPanel($('settings'));
     document.querySelector('.settingsBody').scrollTop = 0;
   };
 }
 $('closeSettings').onclick = () => $('settings').close();
+for (const button of document.querySelectorAll('[data-difficulty]')){
+  button.onclick = () => {
+    save.difficulty = button.dataset.difficulty;
+    syncSettings();
+    persist();
+    if (screens.game.classList.contains('on')) updateHud();
+  };
+}
 for (const button of document.querySelectorAll('[data-lang]')){
   button.onclick = () => {
     save.language = button.dataset.lang;
@@ -1129,7 +1163,6 @@ function startLevel(idx){
   $('lose').classList.remove('on');
   updateLevelCopy();
   $('gPar').textContent = lv.par;
-  $('gBudget').textContent = lv.budget;
   updateHud();
   showScreen('game');
 }
@@ -1137,6 +1170,7 @@ function startLevel(idx){
 function updateHud(){
   const lv = LEVELS[current];
   $('gMoves').textContent = moves;
+  $('gBudget').textContent = save.difficulty === 'relaxed' ? '∞' : lv.budget;
   const sc = moves <= lv.par ? 3 : (moves <= lv.par + 2 ? 2 : 1);
   $('gStars').textContent = '★'.repeat(sc) + '☆'.repeat(3-sc);
   $('undoBtn').disabled = history.length === 0 || !!anim;
@@ -1329,6 +1363,10 @@ function draw(now){
   if (anim && anim.pausedAt == null) requestAnimationFrame(draw);
 }
 
+function outOfMoves(lv, count, difficulty){
+  return difficulty === 'normal' && count >= lv.budget;
+}
+
 function checkEnd(){
   const lv = LEVELS[current];
   if (isSolved(lv, state)){
@@ -1345,7 +1383,7 @@ function checkEnd(){
     $('win').classList.add('on');
     return;
   }
-  if (moves >= lv.budget){
+  if (outOfMoves(lv, moves, save.difficulty)){
     sfx.fail();
     pulse(40);
     $('loseMsg').textContent = ui.lose(lv.budget,lv.par);
@@ -1356,7 +1394,7 @@ function checkEnd(){
 function trySwing(sIdx, hIdx){
   if (anim) return;
   const lv = LEVELS[current];
-  if (moves >= lv.budget) return;
+  if (outOfMoves(lv, moves, save.difficulty)) return;
 
   // Tapping the same hinge again automatically reverses direction
   let dir = swingDir;
@@ -1434,8 +1472,59 @@ $('resetBtn').onclick = () => { sfx.click(); startLevel(current); };
 $('winRetry').onclick = () => { sfx.click(); startLevel(current); };
 $('winNext').onclick = () => { sfx.click(); startLevel(Math.min(LEVELS.length - 1, current + 1)); };
 $('loseRetry').onclick = () => { sfx.click(); startLevel(current); };
-$('loseLevels').onclick = () => { sfx.click(); showScreen('select'); };
+$('loseLevels').onclick = () => {
+  sfx.click();
+  $('lose').classList.remove('on');
+  showScreen('select');
+};
 window.addEventListener('resize', () => { if (screens.game.classList.contains('on')) layoutAndDraw(); });
+
+// Measurement uses a private board. Until load(), reads describe the player's position.
+// Each move index selects a direction and then taps a hinge, just like the direction buttons.
+let trial = null;
+function position(){
+  return trial || {level:current, board:state || LEVELS[current].start, moves, difficulty:save.difficulty};
+}
+function trialState(){
+  const {level, board, moves, difficulty} = position();
+  const lv = LEVELS[level], solved = isSolved(lv, board);
+  return {level, moves, par:lv.par, budget:lv.budget, difficulty, solved,
+          lost:!solved && outOfMoves(lv, moves, difficulty), key:stateKey(board),
+          stars:solved ? starCount(moves, lv.par) : 0};
+}
+function legalSwings(){
+  const {level, board} = position(), status = trialState(), swings = [];
+  if (status.solved || status.lost) return swings;
+  for (let s = 0; s < board.length; s++){
+    for (let h = 0; h < board[s].length - 1; h++){
+      for (const dir of [1, -1]){
+        const next = applyMove(LEVELS[level], board, s, h, dir);
+        if (next) swings.push({s, h, dir, next});
+      }
+    }
+  }
+  return swings;
+}
+window.__elbow = Object.freeze({
+  state:trialState,
+  load(level, difficulty){
+    if (!Number.isInteger(level) || !LEVELS[level] || !['relaxed','normal'].includes(difficulty)){
+      throw new RangeError('Invalid level or difficulty');
+    }
+    trial = {level, board:LEVELS[level].start, moves:0, difficulty};
+  },
+  moves(){
+    return legalSwings().map(({s,h,dir,next}) => ({s,h,dir,key:stateKey(next)}));
+  },
+  swing(i){
+    if (!trial) throw new Error('Call load before swing');
+    const swing = legalSwings()[i];
+    if (!Number.isInteger(i) || !swing) throw new RangeError('Invalid swing');
+    trial.board = swing.next;
+    trial.moves++;
+    return trialState();
+  }
+});
 
 syncSettings();
 translate();
