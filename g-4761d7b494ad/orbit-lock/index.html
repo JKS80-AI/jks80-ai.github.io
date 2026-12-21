@@ -329,6 +329,7 @@
   }
   .primary-btn {
     width: 100%;
+    min-height: 44px;
     padding: 13px 16px;
     border: none;
     border-radius: 10px;
@@ -378,15 +379,18 @@
     font-weight: 400;
   }
   #settingsOverlay [hidden] { display: none; }
-  #languageOptions {
+  .segments {
     display: grid;
-    grid-template-columns: .8fr 1.12fr .96fr 1.15fr;
+    grid-template-columns: repeat(3, 1fr);
     background: var(--bg);
     padding: 3px;
     border-radius: 11px;
+  }
+  #languageOptions {
+    grid-template-columns: .8fr 1.12fr .96fr 1.15fr;
     margin-bottom: 14px;
   }
-  #languageOptions button {
+  .segments button {
     border: 0;
     border-radius: 8px;
     background: transparent;
@@ -397,10 +401,26 @@
     font-weight: 600;
     cursor: pointer;
   }
-  #languageOptions [aria-pressed="true"] {
+  .segments [aria-pressed="true"] {
     background: var(--cyan);
     color: #051018;
   }
+  .difficulty-label {
+    display: flex;
+    justify-content: space-between;
+    margin: 16px 0 7px;
+    font-weight: 600;
+    font-size: .9375rem;
+  }
+  #startOverlay .difficulty-label { flex-wrap: wrap; gap: 4px 8px; }
+  #startOverlay .record, #goDifficulty { color: var(--cyan); }
+  #difficultyLabel {
+    margin-top: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  #difficultyNote { margin: 6px 0 12px; line-height: 1.25; }
+  #retryBtn { margin-top: 16px; }
   .setting-row input {
     appearance: none;
     flex-shrink: 0;
@@ -454,6 +474,16 @@
   #resetOverlay .card { padding-top: 24px; }
   #resetTitle { color: var(--text); }
   #confirmResetBtn { color: var(--amber); border-color: #ffab0066; }
+  @media (max-height: 740px) {
+    #settingsOverlay { padding: 8px 12px; }
+    #settingsOverlay .card { padding-bottom: 8px; }
+    #settingsOverlay .help-heading { padding: 5px 0; }
+    .language-label { padding: 5px 0 6px; gap: 4px; }
+    #languageOptions { margin-bottom: 6px; }
+    .setting-row { min-height: 46px; padding: 4px 0; }
+    .volume-label, #difficultyLabel, .settings-actions { padding-top: 6px; }
+    #difficultyNote { margin: 4px 0 7px; }
+  }
   :focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
 </style>
 </head>
@@ -512,6 +542,11 @@
     <div class="card">
       <h1>RINGBEAM</h1>
       <p data-copy="intro">Route every colored laser into the central core before you run out of moves.</p>
+      <div class="difficulty-label">
+        <span id="startDifficultyLabel" data-copy="difficulty"></span>
+        <span class="record"><span data-copy="best"></span> <span id="startBest"></span></span>
+      </div>
+      <div class="segments difficulty" role="group" aria-labelledby="startDifficultyLabel"></div>
       <div class="start-actions">
         <button class="primary-btn" id="startBtn" data-copy="play">PLAY</button>
         <button class="primary-btn" id="startHelpBtn" aria-controls="howToOverlay">? HOW TO PLAY</button>
@@ -532,7 +567,7 @@
         <span id="languageLabel" data-copy="language"></span>
         <small data-copy="autoInfo"></small>
       </div>
-      <div id="languageOptions" role="group" aria-labelledby="languageLabel">
+      <div id="languageOptions" class="segments" role="group" aria-labelledby="languageLabel">
         <button data-lang="auto">Auto</button>
         <button data-lang="en" lang="en">English</button>
         <button data-lang="pl" lang="pl">Polski</button>
@@ -557,6 +592,10 @@
         <span data-copy="largeText"></span>
         <input type="checkbox" role="switch" id="largeTextToggle">
       </label>
+      <div id="difficultyLabel" class="difficulty-label" data-copy="difficulty"></div>
+      <div class="segments difficulty" role="group" aria-labelledby="difficultyLabel"
+           aria-describedby="difficultyNote"></div>
+      <small id="difficultyNote" data-copy="difficultyNote"></small>
       <div class="settings-actions">
         <button class="icon-btn" id="settingsHelpBtn" aria-controls="howToOverlay"></button>
         <button class="icon-btn" id="resetBtn" data-copy="reset" aria-controls="resetOverlay"></button>
@@ -671,6 +710,7 @@
     <div class="card">
       <h2 data-copy="lost">OUT OF MOVES</h2>
       <p><span data-copy="lostLevel"></span> <span id="goLevel">1</span><span data-copy="lostEnd"></span></p>
+      <strong id="goDifficulty"></strong>
       <div class="final-stats">
         <div>
           <div class="stat-label" data-copy="score">Score</div>
@@ -681,6 +721,8 @@
           <div class="stat-val" id="goBest">0</div>
         </div>
       </div>
+      <div class="difficulty-label" id="retryDifficultyLabel" data-copy="difficulty"></div>
+      <div class="segments difficulty" role="group" aria-labelledby="retryDifficultyLabel"></div>
       <button class="primary-btn" id="retryBtn" data-copy="retry">PLAY AGAIN</button>
     </div>
   </div>
@@ -690,6 +732,13 @@
 (() => {
   'use strict';
 
+  const DIFFICULTY = {
+    easy:   { scrambleBase: 2, scrambleRate: 0.5, scrambleMax: 7,  buffer: [7, 6, 5], slack: [14, 12, 10], oneLinkFrom: 7, outerLinkFrom: 12, twoLinksFrom: 16, eightSlotsFrom: 13 },
+    normal: { scrambleBase: 3, scrambleRate: 0.7, scrambleMax: 10, buffer: [4, 3, 2], oneLinkFrom: 4, outerLinkFrom: 8,  twoLinksFrom: 11, eightSlotsFrom: 9 },
+    hard:   { scrambleBase: 4, scrambleRate: 0.8, scrambleMax: 12, buffer: [3, 2, 1], slack: [3, 2, 1], oneLinkFrom: 3, outerLinkFrom: 6,  twoLinksFrom: 9,  eightSlotsFrom: 7 }
+  };
+  const difficulties = Object.keys(DIFFICULTY);
+
   const COLORS = [
     { id: 1, hex: '#00e5ff', glow: 'rgba(0, 229, 255, 0.55)' },
     { id: 2, hex: '#ffab00', glow: 'rgba(255, 171, 0, 0.55)' },
@@ -698,6 +747,10 @@
   ];
   const BEST_KEY = 'orbit_lock_best_v1';
   const SETTINGS_KEY = 'ringbeam_settings_v1';
+
+  function bestKey(difficulty) {
+    return difficulty === 'normal' ? BEST_KEY : BEST_KEY + '_' + difficulty;
+  }
 
   function readStored(key) {
     try { return JSON.parse(localStorage.getItem(key)); }
@@ -713,6 +766,7 @@
 
   const saved = readStored(SETTINGS_KEY) || {};
   const settings = {
+    difficulty: difficulties.includes(saved.difficulty) ? saved.difficulty : 'normal',
     language: ['en', 'pl', 'de'].includes(saved.language) ? saved.language : 'auto',
     sound: saved.sound !== false,
     volume: Number.isInteger(saved.volume) && saved.volume >= 0 && saved.volume <= 100
@@ -763,6 +817,8 @@
       win: 'CORE LOCKED!', points: 'pts', lost: 'OUT OF MOVES',
       lostLevel: 'The core lost power on Level', lostEnd: '.', retry: 'PLAY AGAIN',
       settings: 'SETTINGS', language: 'Language', autoInfo: 'Auto = phone language',
+      difficulty: 'Difficulty', easy: 'Easy', normal: 'Normal', hard: 'Hard',
+      difficultyNote: 'Applies from your next game. Best scores are kept per level.',
       sound: 'Sound', volume: 'Volume', vibration: 'Vibration', largeText: 'Large text',
       unsupported: 'Not supported on this device', reset: 'Reset progress',
       question: 'Delete all progress?', keep: 'Your settings stay.',
@@ -786,6 +842,8 @@
       win: 'RDZEŃ NAŁADOWANY!', points: 'pkt', lost: 'KONIEC RUCHÓW',
       lostLevel: 'Rdzeń zgasł na poziomie', lostEnd: '.', retry: 'ZAGRAJ JESZCZE RAZ',
       settings: 'USTAWIENIA', language: 'Język', autoInfo: 'Auto = język telefonu',
+      difficulty: 'Poziom trudności', easy: 'Łatwy', normal: 'Normalny', hard: 'Trudny',
+      difficultyNote: 'Zmiana od następnej gry. Każdy poziom trudności ma swój rekord.',
       sound: 'Dźwięk', volume: 'Głośność', vibration: 'Wibracje', largeText: 'Duży tekst',
       unsupported: 'To urządzenie nie obsługuje wibracji', reset: 'Usuń postępy',
       question: 'Usunąć wszystkie postępy?', keep: 'Twoje ustawienia zostaną bez zmian.',
@@ -809,6 +867,8 @@
       win: 'KERN AKTIV!', points: 'Pkt.', lost: 'KEINE ZÜGE MEHR',
       lostLevel: 'In Level', lostEnd: ' ging dem Kern die Energie aus.', retry: 'NOCH MAL SPIELEN',
       settings: 'EINSTELLUNGEN', language: 'Sprache', autoInfo: 'Auto = Handysprache',
+      difficulty: 'Schwierigkeit', easy: 'Leicht', normal: 'Normal', hard: 'Schwer',
+      difficultyNote: 'Gilt ab dem nächsten Spiel. Jede Schwierigkeit hat ihren eigenen Rekord.',
       sound: 'Ton', volume: 'Lautstärke', vibration: 'Vibration', largeText: 'Große Schrift',
       unsupported: 'Auf diesem Gerät nicht verfügbar', reset: 'Fortschritt löschen',
       question: 'Gesamten Fortschritt löschen?', keep: 'Deine Einstellungen bleiben erhalten.',
@@ -852,6 +912,7 @@
     howToOverlay.querySelectorAll('.rules li > span').forEach((sentence, i) => {
       sentence.textContent = copy.steps[i];
     });
+    syncDifficulty();
     syncSound();
     updateHint();
   }
@@ -937,8 +998,12 @@
 
   let level = 1;
   let score = 0;
-  let best = readStored(BEST_KEY);
-  if (!Number.isSafeInteger(best) || best < 0) best = 0;
+  let runDifficulty = settings.difficulty;
+  const bests = {};
+  for (const difficulty of difficulties) {
+    const best = readStored(bestKey(difficulty));
+    bests[difficulty] = Number.isSafeInteger(best) && best >= 0 ? best : 0;
+  }
   let movesLeft = 0;
   let numSlots = 6;
   let rings = [];
@@ -963,7 +1028,32 @@
     accum: 0
   };
 
-  bestVal.textContent = best;
+  for (const group of document.querySelectorAll('.difficulty')) {
+    for (const difficulty of difficulties) {
+      const button = document.createElement('button');
+      button.dataset.difficulty = button.dataset.copy = difficulty;
+      button.addEventListener('click', () => chooseDifficulty(difficulty));
+      group.append(button);
+    }
+  }
+
+  function syncDifficulty() {
+    document.querySelectorAll('[data-difficulty]').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.difficulty === settings.difficulty);
+    });
+    document.getElementById('startBest').textContent = bests[settings.difficulty];
+    if (!startOverlay.classList.contains('hidden')) {
+      runDifficulty = settings.difficulty;
+      bestVal.textContent = bests[runDifficulty];
+    }
+    document.getElementById('goDifficulty').textContent = copy[runDifficulty];
+  }
+
+  function chooseDifficulty(difficulty) {
+    settings.difficulty = difficulties.includes(difficulty) ? difficulty : 'normal';
+    store(SETTINGS_KEY, settings);
+    syncDifficulty();
+  }
 
   function resize() {
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -1054,10 +1144,11 @@
     winAnim = 0;
     drag.active = false;
 
-    numSlots = lvl >= 9 ? 8 : 6;
+    const rules = DIFFICULTY[runDifficulty];
+    numSlots = lvl >= rules.eightSlotsFrom ? 8 : 6;
     const numEmitters = lvl <= 2 ? 2 : lvl <= 6 ? 3 : 4;
-    const scrambleSteps = Math.min(3 + Math.floor(lvl * 0.7), 10);
-    const buffer = lvl <= 3 ? 4 : lvl <= 7 ? 3 : 2;
+    const scrambleSteps = Math.min(rules.scrambleBase + Math.floor(lvl * rules.scrambleRate), rules.scrambleMax);
+    const buffer = rules.buffer[lvl <= 3 ? 0 : lvl <= 7 ? 1 : 2];
 
     // Pick emitter positions and colors
     const slotPool = shuffle(Array.from({ length: numSlots }, (_, i) => i));
@@ -1096,13 +1187,13 @@
       });
     }
 
-    // Coupled gear links from Level 4+
+    // Coupled gear links
     links = [];
-    if (lvl >= 4 && lvl <= 7) {
+    if (lvl >= rules.oneLinkFrom && lvl < rules.outerLinkFrom) {
       links.push({ from: 1, to: 0, dir: -1 });
-    } else if (lvl >= 8) {
+    } else if (lvl >= rules.outerLinkFrom) {
       links.push({ from: 2, to: 1, dir: -1 });
-      if (lvl >= 11) {
+      if (lvl >= rules.twoLinksFrom) {
         links.push({ from: 1, to: 0, dir: -1 });
       }
     }
@@ -1129,10 +1220,51 @@
       r.angle = r.targetAngle;
     }
 
-    movesLeft = scrambleSteps + buffer;
+    // Normal keeps the original count (scramble steps + buffer). Easy and Hard count from the real
+    // shortest solution plus `slack` spare moves, so the spare moves are exactly what the table says.
+    movesLeft = rules.slack
+      ? shortestSolution() + rules.slack[lvl <= 3 ? 0 : lvl <= 7 ? 1 : 2]
+      : scrambleSteps + buffer;
     updateHUD();
 
     updateHint();
+  }
+
+  // Fewest turns that solve the current position (breadth-first over the ring offsets, links included).
+  // Uses no random numbers and leaves the rings as it found them.
+  function shortestSolution() {
+    const start = rings.map(r => r.offset);
+    const place = o => { o.forEach((v, i) => { rings[i].offset = v; }); };
+    const seen = new Set([start.join(',')]);
+    let frontier = [start];
+    let depth = 0;
+    let found = -1;
+    while (frontier.length && found < 0) {
+      depth++;
+      const next = [];
+      for (const o of frontier) {
+        for (let r = 0; r < 3 && found < 0; r++) {
+          for (const d of [1, -1]) {
+            const n = o.slice();
+            n[r] = mod(n[r] + d, numSlots);
+            for (const link of links) {
+              if (link.from === r) n[link.to] = mod(n[link.to] + d * link.dir, numSlots);
+            }
+            const key = n.join(',');
+            if (seen.has(key)) continue;
+            seen.add(key);
+            place(n);
+            if (evaluateBeams()) { found = depth; break; }
+            next.push(n);
+          }
+        }
+        if (found >= 0) break;
+      }
+      frontier = next;
+    }
+    place(start);
+    evaluateBeams();
+    return found < 0 ? 0 : found;
   }
 
   function updateHUD() {
@@ -1140,11 +1272,11 @@
     movesVal.textContent = movesLeft;
     movesVal.classList.toggle('low', movesLeft <= 2);
     scoreVal.textContent = score;
-    if (score > best) {
-      best = score;
-      store(BEST_KEY, best);
+    if (score > bests[runDifficulty]) {
+      bests[runDifficulty] = score;
+      store(bestKey(runDifficulty), score);
     }
-    bestVal.textContent = best;
+    bestVal.textContent = bests[runDifficulty];
   }
 
   function spawnBurst(x, y, colorHex, count = 12) {
@@ -1165,11 +1297,15 @@
   function resumeTransition() {
     if (!isTransitioning || transitionTimer !== null || document.querySelector('dialog[open]')) return;
     transitionEnd = performance.now() + transitionLeft;
-    transitionTimer = setTimeout(() => {
-      transitionTimer = null;
-      level++;
-      generateLevel(level);
-    }, transitionLeft);
+    transitionTimer = setTimeout(finishTransition, transitionLeft);
+  }
+
+  function finishTransition() {
+    if (!isTransitioning) return;
+    clearTimeout(transitionTimer);
+    transitionTimer = null;
+    level++;
+    generateLevel(level);
   }
 
   function checkBoardState() {
@@ -1199,12 +1335,14 @@
       vibrate(38);
       goLevel.textContent = level;
       goScore.textContent = score;
-      goBest.textContent = best;
+      goBest.textContent = bests[runDifficulty];
+      document.getElementById('goDifficulty').textContent = copy[runDifficulty];
       gameOverOverlay.classList.remove('hidden');
     }
   }
 
   function startNewGame() {
+    runDifficulty = settings.difficulty;
     clearTimeout(transitionTimer);
     transitionTimer = null;
     level = 1;
@@ -1352,14 +1490,18 @@
   document.getElementById('cancelResetBtn').addEventListener('click', () => resetOverlay.close());
   document.getElementById('confirmResetBtn').addEventListener('click', () => {
     // Discard the current run too, so its score cannot immediately restore the record.
-    best = score = 0;
-    store(BEST_KEY, null);
+    score = 0;
+    for (const difficulty of difficulties) {
+      bests[difficulty] = 0;
+      store(bestKey(difficulty), null);
+    }
     level = 1;
     goScore.textContent = goBest.textContent = 0;
     goLevel.textContent = 1;
     particles = [];
-    generateLevel(1);
     startOverlay.classList.remove('hidden');
+    syncDifficulty();
+    generateLevel(1);
     resetOverlay.close();
     settingsOverlay.close();
   });
@@ -1571,6 +1713,30 @@
   document.documentElement.classList.toggle('large-text', settings.largeText);
   translate();
   generateLevel(1);
+  window.__ringbeam = Object.freeze({
+    state() {
+      return {
+        level, movesLeft, score, gameOver, transitioning: isTransitioning,
+        difficulty: runDifficulty, numSlots,
+        emitters: emitters.map(({ slot, color }) => ({ slot, color })),
+        rings: rings.map(({ slots, offset }) => ({ slots: slots.slice(), offset })),
+        links: links.map(link => ({ ...link }))
+      };
+    },
+    step(ring, dir) {
+      if (gameOver || isTransitioning || !startOverlay.classList.contains('hidden') ||
+          document.querySelector('dialog[open]')) return;
+      if (Number.isInteger(ring) && rings[ring] && (dir === 1 || dir === -1)) {
+        applyStep(ring, dir);
+      }
+    },
+    skipTransition: finishTransition,
+    start(difficulty) {
+      chooseDifficulty(difficulty);
+      initAudio();
+      startNewGame();
+    }
+  });
   requestAnimationFrame(draw);
 })();
 </script>
