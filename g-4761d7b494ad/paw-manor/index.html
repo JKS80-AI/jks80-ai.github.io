@@ -187,7 +187,15 @@ input[type=checkbox]:before{content:"";position:absolute;background:var(--milk);
  width:24px;height:24px;top:10px;left:4px;box-shadow:0 1px 3px #362a1e59}
 input:checked:before{left:26px}
 label:has(:disabled),#unsupported{opacity:.62}
-#btn-reset{color:#993929;margin-top:3px}
+#progress-row{display:flex;width:100%;gap:8px;margin-top:3px}
+#progress-row button{flex:1;min-width:120px;padding:4px 5px}
+#btn-reset{color:#993929}
+#move-field{width:100%;min-height:56px;padding:0 10px;resize:none;overflow:auto;word-break:break-all;
+ font:inherit;color:inherit;background:var(--paper);border:0;border-block:8px solid var(--paper);border-radius:12px;
+ box-shadow:0 0 0 1px var(--thread);-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#move-note{min-height:2.4em}
+.large-text #move-note{min-height:3.6em}
+#move h2{padding:0 34px;text-wrap:balance}
 #howto{padding:16px 13px;gap:12px}
 #howto ol{list-style:none;padding:0;width:100%;text-align:left;line-height:1.13}
 li{display:flex;gap:5px;align-items:center;min-height:56px;padding:6px 0}
@@ -205,6 +213,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
  #result{gap:10px}#result-art{width:98px;height:98px}
  #looks{gap:9px}
  #settings{padding:16px;gap:2px}
+ .large-text #unsupported{margin-top:1px}
  #settings:has(#unsupported:not([hidden])){padding-block:13px;gap:1px}
  #settings:has(#unsupported:not([hidden])) :is(h2,#languages){margin-bottom:1px}
  li{padding:3px 0}
@@ -289,8 +298,23 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
   <label><span data-t="largeText"></span><input id="set-large" type="checkbox"></label>
   <label><span data-t="relaxed"></span><input id="set-relaxed" type="checkbox"></label>
   <label><span data-t="dogName"></span><input id="set-dog" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
-  <button id="btn-open-howto" data-t="howto"></button><button class="plain" id="btn-reset" data-t="reset"></button>
+  <button id="btn-open-howto" data-t="howto"></button>
+  <div id="progress-row">
+   <button id="btn-move" data-t="moveCode"></button><button class="plain" id="btn-reset" data-t="reset"></button>
+  </div>
  </dialog>
+ <div class="panel" id="move">
+  <button id="move-close" class="icon close"></button><h2 data-t="moveTitle"></h2>
+  <p data-t="moveHelp"></p>
+  <button id="btn-move-copy" data-t="moveCopy"></button>
+  <textarea id="move-field" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <button id="btn-move-paste" data-t="movePaste"></button>
+  <p id="move-note" aria-live="polite"></p>
+ </div>
+ <div class="panel" id="moveask">
+  <h2 data-t="moveAsk"></h2><p id="move-info"></p>
+  <button class="primary" id="btn-move-no" data-t="cancel"></button><button id="btn-move-yes" data-t="moveYes"></button>
+ </div>
  <div class="panel" id="confirm">
   <h2 data-t="deleteAll"></h2><p data-t="keepSettings"></p>
   <button class="primary" id="btn-reset-no" data-t="cancel"></button><button id="btn-reset-yes" data-t="resetYes"></button>
@@ -1063,6 +1087,7 @@ return api;
 'use strict';
 // CONFIG
 const TITLE = 'Paw Manor', SAVE_KEY = 'tps.fixup.save';
+const CODE_TAG = 'TPC1', CODE_MAX = 1000000;
 const RANA_COLLAR = '#B5483A';
 const INK='#3B2A1A', PAPER='#F4EFE4', MILK='#fff9e8', GREEN='#285b4c', GOLD='#f6bd51',
   RED='#B5483A', BLUE='#3F6FA8', BLACK='#1F1F1F', THREAD='#f9edcdaf';
@@ -1076,6 +1101,19 @@ let anim=null, hint=null,point=false,lastInput=0,currentTask,preview,changing,be
 const ids=SIM.order;
 // TEXT
 const text={
+  "moveCode":["Kod postępów","Progress code","Fortschritts-Code"],
+  "moveTitle":["Przenieś postępy","Move your progress","Fortschritt mitnehmen"],
+  "moveHelp":["Skopiuj kod tutaj. Wklej go w grze, do której mają trafić postępy.","Copy the code here. Paste it in the game your progress should go to.","Kopiere den Code hier. Füge ihn in dem Spiel ein, in das dein Fortschritt umziehen soll."],
+  "moveCopy":["Kopiuj kod","Copy code","Code kopieren"],
+  "movePaste":["Wklej kod","Paste code","Code einfügen"],
+  "moveField":["Miejsce na kod","Room for the code","Platz für den Code"],
+  "moveCopied":["Kod skopiowany.","Code copied.","Code kopiert."],
+  "moveCopyFail":["Kopiowanie się nie udało. Kod jest w polu: zaznacz go i skopiuj.","Copying didn't work. The code is in the field: select it and copy it.","Kopieren hat nicht geklappt. Der Code steht im Feld: markiere und kopiere ihn."],
+  "movePasteHint":["Przytrzymaj palec na polu i wybierz Wklej. Potem dotknij: Wklej kod.","Press and hold the field and choose Paste. Then tap: Paste code.","Halte das Feld gedrückt und wähle Einfügen. Tippe dann auf: Code einfügen."],
+  "moveBad":["Ten kod nie pasuje. Skopiuj go jeszcze raz, w całości.","This code doesn't fit. Copy it again, all of it.","Dieser Code passt nicht. Kopiere ihn noch einmal vollständig."],
+  "moveAsk":["Wczytać postępy z kodu?","Load the progress from the code?","Fortschritt aus dem Code laden?"],
+  "moveInfo":["W kodzie: poziom {n}. Postępy zapisane tutaj zostaną zastąpione.","In the code: level {n}. The progress saved here will be replaced.","Im Code: Level {n}. Der hier gespeicherte Fortschritt wird ersetzt."],
+  "moveYes":["Tak, wczytaj","Yes, load it","Ja, laden"],
   "settings":["Ustawienia","Settings","Einstellungen"],
   "language":["Język","Language","Sprache"],
   "sound":["Dźwięk","Sound","Ton"],
@@ -1440,9 +1478,9 @@ const openJobs=()=>jobs.filter(id=>taskState(id).status==='open').sort((a,b)=>ta
 const knownLevel=id=>typeof id==='string'&&/^L[0-9]+$/.test(id)&&
   (ids.includes(id)||(+id.slice(1)>=21&&Number.isSafeInteger(+id.slice(1))&&id[1]!=='0'));
 const levelData=id=>SIM.levels[id]||SIM.recipe(+id.slice(1));
-function nextLevel(){
+function nextLevel(levels=save.levels){
   let n=1;
-  while(save.levels[ids[n-1]||'L'+n]?.won) n++;
+  while(levels[ids[n-1]||'L'+n]?.won) n++;
   return ids[n-1]||'L'+n;
 }
 const mercy=id=>save.levels[id]?.lossStreak>=4?6:save.levels[id]?.lossStreak>=2?3:0;
@@ -1487,32 +1525,31 @@ function usableAttempt(a){
      Number.isInteger(g.have)&&Number.isInteger(g.need)&&g.have>=0&&g.have<=g.need)) return false;
   return s.t.every((v,i)=>!!s.hole[i]===(def.map[i/7|0][i%7]==='#')&&(v===-1)===!!(s.box[i]||s.hole[i]));
 }
-function read(){
+function checked(raw){
   const base=fresh(),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
   const count=x=>Number.isSafeInteger(x)&&x>=0;
   try{
-    const raw=JSON.parse(localStorage.getItem(SAVE_KEY));
-    if(!obj(raw)) return base;
+    if(!obj(raw)) return null;
     const s={...base,...raw};
-    if(s.v!==1||!count(s.paws)||!count(s.brooms)||![s.settings,s.tasks,s.seen,s.levels].every(obj)) return base;
+    if(s.v!==1||!count(s.paws)||!count(s.brooms)||![s.settings,s.tasks,s.seen,s.levels].every(obj)) return null;
     s.settings={...base.settings,...s.settings};
     const p=s.settings;
     if(!p.dog||p.dog!==cleanDog(p.dog)) delete p.dog;
     if(p.relaxed!==true) delete p.relaxed;
     if(![...langs,'auto'].includes(p.lang)||!count(p.volume)||p.volume>100||
-      [p.sound,p.largeText,p.vibration].some(v=>typeof v!=='boolean')) return fresh();
+      [p.sound,p.largeText,p.vibration].some(v=>typeof v!=='boolean')) return null;
     for(const id of Object.keys(s.levels)) if(knownLevel(id)){
-      if(!obj(s.levels[id])) return fresh();
+      if(!obj(s.levels[id])) return null;
       const l=s.levels[id]={...record(),...s.levels[id]};
-      if(typeof l.won!=='boolean'||![l.tries,l.lossStreak,l.best].every(count)) return fresh();
+      if(typeof l.won!=='boolean'||![l.tries,l.lossStreak,l.best].every(count)) return null;
     }
     for(const id of jobs) if(id in s.tasks){
-      if(!obj(s.tasks[id])) return fresh();
+      if(!obj(s.tasks[id])) return null;
       const t=s.tasks[id]={done:false,look:tasks[id].looks[0]??null,...s.tasks[id]};
-      if(typeof t.done!=='boolean'||(t.look!==null&&typeof t.look!=='string')) return fresh();
+      if(typeof t.done!=='boolean'||(t.look!==null&&typeof t.look!=='string')) return null;
     }
     for(const k of ['garden',...Object.keys(stories).filter(k=>!k.startsWith('beatW')),...ids.map(id=>'tip'+id)])
-      if(k in s.seen&&typeof s.seen[k]!=='boolean') return fresh();
+      if(k in s.seen&&typeof s.seen[k]!=='boolean') return null;
     if(!count(s.cans)) delete s.cans;
     if(!obj(s.whims)) delete s.whims;
     else if(Object.keys(s.whims).length){
@@ -1530,15 +1567,122 @@ function read(){
     }
     else delete s.attempt;
     return s;
-  }catch(e){return fresh();}
+  }catch(e){return null;}
+}
+function read(){
+  try{return checked(JSON.parse(localStorage.getItem(SAVE_KEY)))||fresh();}
+  catch(e){return fresh();}
 }
 let save=read();
-function write(){
-  if(save.attempt){
-    save.attempt.state.brooms=save.brooms;
-    if('cans' in save) save.attempt.state.cans=save.cans;
+function syncAttempt(s){
+  if(s.attempt){
+    s.attempt.state.brooms=s.brooms;
+    if('cans' in s) s.attempt.state.cans=s.cans;
   }
+}
+function write(){
+  syncAttempt(save);
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}
+}
+function checksum(body){
+  let h=0x811c9dc5;
+  for(let i=0;i<body.length;i++) h=Math.imul(h^body.charCodeAt(i),0x01000193)>>>0;
+  return h.toString(16).padStart(8,'0');
+}
+function code(){
+  const snapshot=save.attempt?clone(save):save;
+  syncAttempt(snapshot);
+  const bytes=new TextEncoder().encode(JSON.stringify(snapshot));
+  let binary='';
+  for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  const body=btoa(binary).replace(/=+$/,'');
+  return CODE_TAG+'-'+checksum(body)+'-'+body;
+}
+function readCode(text){
+  if(typeof text!=='string'||text.length>CODE_MAX) return null;
+  try{
+    const line=text.replace(/[\s\u200b-\u200d\u2060\ufeff]/g,'');
+    const parts=/^TPC1-([0-9a-f]{8})-([A-Za-z0-9+\/]+)$/.exec(line);
+    if(!parts||checksum(parts[2])!==parts[1]||parts[2].length%4===1) return null;
+    const bytes=Uint8Array.from(atob(parts[2]),c=>c.charCodeAt(0));
+    return checked(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
+  }catch(e){return null;}
+}
+let pendingSave=null,clipRequest=0;
+function moveCard(clear){
+  clipRequest++;
+  pendingSave=null;
+  if(clear) $('move-field').value='';
+  $('move-note').textContent='';
+  show('move');
+}
+async function copyCode(){
+  const request=++clipRequest,field=$('move-field'),text=code();
+  let copied=false;
+  try{
+    const clip=window.TwoPawsClip;
+    if(typeof clip?.write==='function') copied=(await clip.write(text))!==false;
+  }catch(e){}
+  if(!copied&&request===clipRequest) try{
+    await navigator.clipboard.writeText(text);
+    copied=true;
+  }catch(e){}
+  if(request!==clipRequest) return copied;
+  if(!copied){
+    // Read-only while it holds the focus for the copy: a phone then keeps its keyboard down.
+    field.readOnly=true;
+    try{
+      field.value=text;
+      field.focus();
+      field.select();
+      field.setSelectionRange(0,text.length);
+      copied=!!(await document.execCommand('copy'));
+    }catch(e){}
+    field.readOnly=false;
+  }
+  if(request===clipRequest){
+    if(copied){field.value='';field.blur();}
+    else field.scrollTop=0;
+    $('move-note').textContent=tr(copied?'moveCopied':'moveCopyFail');
+  }
+  return copied;
+}
+async function pasteCode(){
+  const request=++clipRequest,field=$('move-field'),note=$('move-note');
+  const hasText=t=>typeof t==='string'&&t.trim()!=='';
+  let text=field.value;
+  if(!hasText(text)) try{text=await window.TwoPawsClip?.read();}catch(e){}
+  if(!hasText(text)&&request===clipRequest) try{text=await navigator.clipboard.readText();}catch(e){}
+  if(request!==clipRequest) return 'empty';
+  if(!hasText(text)){
+    field.focus();
+    note.textContent=tr('movePasteHint');
+    return 'empty';
+  }
+  pendingSave=readCode(text);
+  if(!pendingSave){
+    field.value='';
+    note.textContent=tr('moveBad');
+    return 'bad';
+  }
+  const n=+nextLevel(pendingSave.levels).slice(1);
+  $('move-info').textContent=tr('moveInfo',{n});
+  show('moveask');
+  return 'ask';
+}
+function takeSave(incoming){
+  if(!incoming) return false;
+  clipRequest++;
+  pendingSave=null;
+  save=incoming;
+  write();
+  body.dataset.view='room';
+  go(save.seen.intro||Object.keys(save.levels).length?'home':'title');
+  settings();
+  return true;
+}
+function useCode(text){
+  return takeSave(readCode(text));
 }
 function saveLevel(marked=save.attempt?.relaxed===true){
   if(state.over) delete save.attempt;
@@ -3554,6 +3698,8 @@ function settings(){
   $('set-relaxed').checked=relaxed();
   const field=$('set-dog');
   field.value=dogName();field.placeholder=DOG;label(field,tr('dogName'));
+  const area=$('move-field');
+  area.placeholder=tr('moveField');label(area,area.placeholder);
   $('set-volume').value=p.volume;
   $('set-vibration').disabled=!navigator.vibrate;
   $('set-vibration').checked=!!navigator.vibrate&&p.vibration;
@@ -3612,6 +3758,12 @@ function bind(){
     if(document.activeElement===field&&e.target!==field) field.blur();
   });
   $('set-volume').oninput=e=>setting('volume',+e.target.value);
+  $('btn-move').onclick=()=>moveCard(true);
+  $('move-close').onclick=()=>{clipRequest++;show('settings');};
+  $('btn-move-copy').onclick=copyCode;
+  $('btn-move-paste').onclick=pasteCode;
+  $('btn-move-no').onclick=()=>moveCard(false);
+  $('btn-move-yes').onclick=()=>takeSave(pendingSave);
   $('btn-reset').onclick=()=>show('confirm');
   $('btn-reset-no').onclick=()=>show('settings');
   $('btn-reset-yes').onclick=()=>{
@@ -3652,7 +3804,7 @@ function bind(){
   };
 }
 // HOOK
-window.__game={step:6,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:7,code,readCode,useCode,copyCode,pasteCode,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   places,whim,claimWhim,
   whimAdd(n){if(addWhim(whim(),n)){write();updateHome();}},
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
