@@ -50,6 +50,9 @@ header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
 #room{width:100%;position:relative;flex:1;min-height:0}
 #tabs{display:flex;justify-content:center;gap:8px;padding:3px 0 7px;flex:none}
 #tabs button{min-width:106px;padding:6px 21px}
+#tabs.three{gap:4px;padding-inline:3px}
+#tabs.three button{min-width:96px;padding-inline:6px;white-space:nowrap}
+#tabs.three #tab-workshop:has(canvas){padding-right:21px}
 #tabs [aria-pressed=true]{color:var(--milk);background:var(--green);box-shadow:inset 0 3px #153d33}
 #tabs canvas,#btn-map .job-dot{position:absolute;right:2px;top:3px;border-radius:50%;background:#ffcf74}
 #btn-map[data-job]{padding-right:22px}
@@ -72,8 +75,8 @@ header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
  background:none;box-shadow:none;padding:0;color:var(--ink);translate:none}
 #map .place[data-place=garden]{top:56%;height:43%}
 #map .place[data-place=path]{top:1%;height:30%;left:50.5%}
-#map .place[data-place=workshop]{top:33%;height:37%;left:50.5%}
-#map.build .place[data-place=workshop]{top:56%;height:21%}
+#map .place[data-place=workshop]{top:33%;height:auto;left:50.5%;min-height:64px}
+#map.build .place[data-place=workshop][aria-disabled=true]{top:51%}
 #map-job{position:absolute;top:calc(34% - 4px);left:51%;width:54px;height:58px;align-items:end}
 #map-job .bob{display:flex;align-items:center;justify-content:center;position:relative;
  width:54px;height:54px;pointer-events:none;
@@ -105,6 +108,7 @@ header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
 [data-card=looks] #room{overflow:hidden}
 [data-card=looks] #scene{min-height:116vw;top:0}
 [data-card=looks] #room.low #scene{top:auto;bottom:0}
+[data-card=looks] #room.middle #scene{top:50%;transform:translateY(-50%)}
 footer{width:100%;display:flex;flex-direction:column;align-items:end;gap:9px;min-height:104px;
  padding:10px 12px 13px;border-top:2px dashed #c3ad89}
 #next-task{font-weight:600;line-height:1.13;width:100%;text-align:right;letter-spacing:-.025em;text-wrap:balance}
@@ -152,6 +156,8 @@ footer{width:100%;display:flex;flex-direction:column;align-items:end;gap:9px;min
  font-weight:650;letter-spacing:-.035em;font-size:1rem;border:2px solid transparent;overflow-wrap:anywhere}
 #swatches button[aria-pressed=true]{border-color:var(--green);background:#dce6cc;box-shadow:0 3px var(--green)}
 #swatches canvas{width:100%;max-width:112px;aspect-ratio:1.28}
+[data-view=workshop] #task-name{padding-inline:46px;overflow-wrap:anywhere;text-wrap:balance}
+[data-view=workshop] :is(#swatches span,#task-name,#look-title,#story-speaker){padding-block:4px}
 #swatches span{display:grid;place-items:center;flex:1;text-wrap:balance;line-height:1.1}
 #swatches button[aria-pressed=true]:after{content:"";position:absolute;top:3px;right:4px;
  width:7px;height:13px;border:solid var(--green);border-width:0 3px 3px 0;transform:rotate(42deg)}
@@ -237,6 +243,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
  <div id="tabs" hidden>
   <button id="tab-room" data-t="tabRoom" hidden></button>
   <button id="tab-garden" data-t="tabGarden" hidden></button>
+  <button id="tab-workshop" data-t="placeWorkshop" hidden></button>
  </div>
  <div id="room"><canvas id="scene"></canvas><button id="whim-note" hidden></button></div>
  <footer><div id="next-task"></div><button id="btn-level" class="primary"></button></footer>
@@ -1404,7 +1411,85 @@ const text={
   "B081_dog":["{dog} sprawdza łapą każdy kamień. Jeden się kiwał. Teraz {dog} na nim leży, żeby się nie kiwał.","{dog} walked over every stone. One of them wobbled. Now {dog} is lying on it so that it won't.","{dog} ist über jeden Stein gelaufen. Einer hat gewackelt. Jetzt liegt {dog} drauf, damit er stillhält."],
   "B101_dog":["Młotek też miał. Teraz leży na psim legowisku. {dog} mówi, że to patyk z głową.","So did the hammer. {dog} carried it off to bed and says it is a stick with a head.","Der Hammer hatte auch einen. {dog} hat ihn ins Körbchen getragen und sagt, das ist ein Stock mit Kopf."],
   "B111_dog":["Wieczorem siedzi tam {dog}. Od świtu zresztą też.","In the evening {dog} sits on it. In the morning too, come to that.","Abends sitzt {dog} drauf. Morgens übrigens auch."],
-  "B121_dog":["Na razie w środku mieszka echo. {dog} z nim rozmawia: „Hau!”, a echo też „Hau!”.","For now an echo lives inside. {dog} talks to it: \"Woof!\", and the echo says \"Woof!\" too.","Im Moment wohnt drinnen ein Echo. {dog} unterhält sich mit ihm: „Wuff!“, und das Echo sagt auch „Wuff!“."]
+  "B121_dog":["Na razie w środku mieszka echo. {dog} z nim rozmawia: „Hau!”, a echo też „Hau!”.","For now an echo lives inside. {dog} talks to it: \"Woof!\", and the echo says \"Woof!\" too.","Im Moment wohnt drinnen ein Echo. {dog} unterhält sich mit ihm: „Wuff!“, und das Echo sagt auch „Wuff!“."],
+  "C01":["Rozładuj deski","Unload the boards","Bretter abladen"],
+  "C010":["Deski przyjechały! Policzyłem: sto dwanaście. Echo też policzyło i wyszło mu tyle samo.","The boards have arrived! I counted them: a hundred and twelve. The echo counted too and got the same.","Die Bretter sind da! Ich habe gezählt: hundertzwölf. Das Echo hat mitgezählt und kommt auf dasselbe."],
+  "C011":["Zgadza się co do deski. Dobrze mieć kogoś do sprawdzania.","Correct to the last board. It's good to have someone to check.","Stimmt aufs Brett genau. Gut, wenn jemand nachrechnet."],
+  "C02":["Podłoga w warsztacie","The workshop floor","Boden für die Werkstatt"],
+  "C02look0":["szerokie deski","wide boards","breite Dielen"],
+  "C02look1":["w jodełkę","herringbone","Fischgrät"],
+  "C02look2":["z cegły","brick","Ziegel"],
+  "C020":["Podłoga leży. Nic się nie ugina, nic nie skrzypi.","The floor is down. Nothing gives, nothing creaks.","Der Boden liegt. Nichts gibt nach, nichts knarrt."],
+  "C021":["Rana tupie i słucha. Echo tupie trochę ciszej niż przedtem.","Rana stamps and listens. The echo stamps a little more quietly than before.","Rana stampft und lauscht. Das Echo stampft ein bisschen leiser als vorher."],
+  "C03":["Obij ściany deskami","Panel the walls","Wände verkleiden"],
+  "C03look0":["jasna sosna","light pine","helle Kiefer"],
+  "C03look1":["niebieskie","blue","blau"],
+  "C03look2":["zielone","green","grün"],
+  "C030":["Widziałem w internecie, że echo mieszka w szparach między deskami.","I saw online that an echo lives in the gaps between the boards.","Ich hab im Internet gesehen, dass ein Echo in den Ritzen zwischen den Brettern wohnt."],
+  "C031":["Niech zgadnę… media społecznościowe? Echo mieszka tam, gdzie jest pusto.","Let me guess… social media? An echo lives where it's empty.","Lass mich raten … Social Media? Ein Echo wohnt da, wo es leer ist."],
+  "C04":["Nowe okno","A new window","Ein neues Fenster"],
+  "C04look0":["biała rama","white frame","weißer Rahmen"],
+  "C04look1":["zielona rama","green frame","grüner Rahmen"],
+  "C04look2":["czerwona rama","red frame","roter Rahmen"],
+  "C040":["Okno wstawione. Słońce od razu weszło do środka.","The window is in. The sun came straight inside.","Das Fenster ist drin. Die Sonne ist gleich mit reingekommen."],
+  "C041":["Rana już leży w słonecznej plamie. Kiedy plama się przesuwa, Rana też.","Rana is already lying in the patch of sun. When the patch moves, so does Rana.","Rana liegt schon im Sonnenfleck. Wenn der Fleck wandert, wandert Rana mit."],
+  "C05":["Powieś lampę","Hang the lamp","Lampe aufhängen"],
+  "C05look0":["zielona emalia","green enamel","grün emailliert"],
+  "C05look1":["wiklinowa","wicker","aus Weide"],
+  "C05look2":["miedziana","copper","aus Kupfer"],
+  "C050":["Lampa świeci! Wisi dokładnie na wysokości głowy. Nie mojej. Twojej.","The lamp works! It hangs exactly at head height. Not mine. Yours.","Die Lampe leuchtet! Sie hängt genau auf Kopfhöhe. Nicht auf meiner. Auf deiner."],
+  "C051":["Zauważyłem. Dwa razy.","I noticed. Twice.","Hab ich gemerkt. Zweimal."],
+  "C06":["Wielki stół","The big table","Der große Tisch"],
+  "C06look0":["dębowy","oak","aus Eiche"],
+  "C06look1":["zielone nogi","green legs","grüne Beine"],
+  "C06look2":["czerwone nogi","red legs","rote Beine"],
+  "C060":["Stół stoi na czterech nogach. Żadnej nie trzeba podkładać.","The table stands on four legs. None of them needs propping up.","Der Tisch steht auf vier Beinen. Unter keins muss man was legen."],
+  "C061":["A ja już miałem coś do podłożenia! Instrukcję. Przecież nikt jej nie czytał.","And I had something ready to prop it with! The instructions. Nobody read them anyway.","Dabei hatte ich schon was zum Unterlegen! Die Anleitung. Die hat ja eh keiner gelesen."],
+  "C07":["Tablica na narzędzia","A board for the tools","Eine Werkzeugwand"],
+  "C07look0":["jasne drewno","light wood","helles Holz"],
+  "C07look1":["żółta","yellow","gelb"],
+  "C07look2":["niebieska","blue","blau"],
+  "C070":["Każde narzędzie ma teraz swój obrys. Od razu widać, czego brakuje.","Every tool has its outline now. You can see at once what's missing.","Jedes Werkzeug hat jetzt seinen Umriss. Da sieht man gleich, was fehlt."],
+  "C071":["Brakuje młotka. Rana, na słówko.","The hammer is missing. Rana, a word with you.","Der Hammer fehlt. Rana, auf ein Wort."],
+  "C08":["Regał na słoiki","A rack for the jars","Ein Regal für die Gläser"],
+  "C08look0":["drewniany","wooden","aus Holz"],
+  "C08look1":["miętowy","mint","mintgrün"],
+  "C08look2":["czerwony","red","rot"],
+  "C080":["Śruby, gwoździe, nakrętki. Wszystko podpisane.","Screws, nails, nuts. Everything labelled.","Schrauben, Nägel, Muttern. Alles beschriftet."],
+  "C081":["Ostatni słoik podpisała Rana. Jest pusty, ale pachnie ciastkiem.","Rana labelled the last jar. It's empty, but it smells of biscuit.","Das letzte Glas hat Rana beschriftet. Es ist leer, riecht aber nach Keks."],
+  "C09":["Kącik z herbatą","A tea corner","Eine Teeecke"],
+  "C09look0":["czerwony czajnik","red kettle","roter Kessel"],
+  "C09look1":["niebieski czajnik","blue kettle","blauer Kessel"],
+  "C09look2":["miedziany czajnik","copper kettle","Kupferkessel"],
+  "C090":["Czajnik gwiżdże! A echo już prawie nie odpowiada.","The kettle whistles! And the echo hardly answers any more.","Der Kessel pfeift! Und das Echo antwortet fast nicht mehr."],
+  "C091":["Im więcej rzeczy, tym mniej miejsca dla echa.","The more things, the less room for an echo.","Je mehr Sachen, desto weniger Platz für ein Echo."],
+  "C10":["Dwa stołki","Two stools","Zwei Hocker"],
+  "C10look0":["w kratę","check","kariert"],
+  "C10look1":["zielone","green","grün"],
+  "C10look2":["musztardowe","mustard","senfgelb"],
+  "C100":["Dwa stołki: duży dla mnie, mały dla ciebie.","Two stools: a big one for me, a small one for you.","Zwei Hocker: ein großer für mich, ein kleiner für dich."],
+  "C101":["Na małym siedzi Rana. Na dużym stoją jej buty.","Rana is sitting on the small one. Her boots are on the big one.","Auf dem kleinen sitzt Rana. Auf dem großen stehen ihre Stiefel."],
+  "C11":["Psia poducha","A dog cushion","Ein Hundekissen"],
+  "C11look0":["czerwona kratka","red tartan","rot kariert"],
+  "C11look1":["w łapki","paw prints","mit Pfoten"],
+  "C11look2":["zielona","green","grün"],
+  "C110":["Poducha jest mięciutka, a Rana nie śpi. Szczeka i czeka na odpowiedź.","The cushion is as soft as can be, but Rana isn't sleeping. She barks and waits for an answer.","Das Kissen ist butterweich, aber Rana schläft nicht. Sie bellt und wartet auf Antwort."],
+  "C111":["W warsztacie zrobiło się za ciasno na echo. Trzeba coś wymyślić.","The workshop has got too full for an echo. We have to come up with something.","Für ein Echo ist es hier zu eng geworden. Da müssen wir uns was einfallen lassen."],
+  "C12":["Beczka dla echa","A barrel for the echo","Ein Fass fürs Echo"],
+  "C12look0":["dębowa","oak","aus Eiche"],
+  "C12look1":["czerwone obręcze","red hoops","rote Reifen"],
+  "C12look2":["niebieskie obręcze","blue hoops","blaue Reifen"],
+  "C120":["Duża, pusta beczka. Dokładnie taka, jaką lubi echo.","A big, empty barrel. Exactly the kind an echo likes.","Ein großes, leeres Fass. Genau so mag es ein Echo."],
+  "C121":["Rana, zajrzyj do środka i powiedz coś.","Rana, look inside and say something.","Rana, schau mal rein und sag was."],
+  "End2":["Hau!","Woof!","Wuff!"],
+  "End3":["„Hau!”, odpowiedziała beczka. Echo ma teraz własny domek.","\"Woof!\", answered the barrel. The echo has a home of its own now.","„Wuff!“, antwortete das Fass. Das Echo hat jetzt ein eigenes Häuschen."],
+  "C021_dog":["{dog} tupie i słucha. Echo tupie trochę ciszej niż przedtem.","{dog} stamps and listens. The echo stamps a little more quietly than before.","{dog} stampft und lauscht. Das Echo stampft ein bisschen leiser als vorher."],
+  "C041_dog":["{dog} już leży w słonecznej plamie. Kiedy plama się przesuwa, {dog} też.","{dog} is already lying in the patch of sun. When the patch moves, so does {dog}.","{dog} liegt schon im Sonnenfleck. Wenn der Fleck wandert, wandert {dog} mit."],
+  "C071_dog":["Brakuje młotka. {dog}, na słówko.","The hammer is missing. {dog}, a word with you.","Der Hammer fehlt. {dog}, auf ein Wort."],
+  "C081_dog":["Ostatni słoik podpisuje {dog} odciskiem łapy. Jest pusty, ale pachnie ciastkiem.","{dog} labelled the last jar. It's empty, but it smells of biscuit.","Das letzte Glas hat {dog} beschriftet. Es ist leer, riecht aber nach Keks."],
+  "C101_dog":["Na małym siedzi {dog}. Na dużym stoją dwa stare buty.","{dog} is sitting on the small one. The two old boots are on the big one.","Auf dem kleinen sitzt {dog}. Auf dem großen stehen die zwei alten Stiefel."],
+  "C110_dog":["Poducha jest mięciutka, a {dog} nie śpi. Szczeka i czeka na odpowiedź.","The cushion is as soft as can be, but {dog} isn't sleeping. A bark, and then a long wait for an answer.","Das Kissen ist butterweich, aber {dog} schläft nicht. Ein Wuff, und dann langes Warten auf Antwort."],
+  "C121_dog":["{dog}, zajrzyj do środka i powiedz coś.","{dog}, look inside and say something.","{dog}, schau mal rein und sag was."]
 };
 const langs=['pl','en','de'];
 function lang(){
@@ -1453,7 +1538,6 @@ task('T11',2,['T10'],['white','wood','green'],'chief','teddy');
 task('T12',1,['T11'],['hollyhock','sunflower','marigold'],'teddy','chief');
 task('T13',1,['T11'],['red','green','blue'],'teddy','chief');
 task('T14',1,['T12','T13'],['white','cushions'],'chief','teddy',2);
-const pictureJobs=Object.keys(tasks);
 task('B01',2,['T14'],[],'teddy','chief');
 task('B02',2,['B01'],[],'chief','teddy');
 task('B03',3,['B02'],[],'teddy','chief');
@@ -1466,8 +1550,23 @@ task('B09',5,['B08'],[],'teddy','chief');
 task('B10',5,['B09'],[],'chief','teddy');
 task('B11',5,['B10'],[],'teddy','chief');
 task('B12',6,['B11'],[],'chief','teddy',2);
+task('C01',3,['B12'],[],'teddy','chief');
+task('C02',4,['C01'],['planks','herring','brick'],'chief','teddy');
+task('C03',4,['C02'],['pine','blue','green'],'teddy','chief');
+task('C04',4,['C03'],['white','green','red'],'chief','teddy');
+task('C05',5,['C04'],['enamel','wicker','copper'],'teddy','chief');
+task('C06',5,['C04'],['oak','green','red'],'chief','teddy');
+task('C07',5,['C05','C06'],['wood','yellow','blue'],'teddy','chief');
+task('C08',5,['C07'],['wood','mint','red'],'chief','teddy');
+task('C09',5,['C08'],['red','blue','copper'],'teddy','chief');
+task('C10',5,['C08'],['plaid','green','mustard'],'chief','teddy');
+task('C11',6,['C09','C10'],['plaid','paws','moss'],'teddy','chief');
+task('C12',6,['C11'],['oak','red','blue'],'chief','teddy',2);
+stories.endWorkshop=[['rana','End2'],['narrator','End3']];
 const jobs=Object.keys(tasks);
-const stages=jobs.slice(pictureJobs.length);
+const stages=jobs.filter(id=>id[0]==='B');
+const pictureJobs=jobs.filter(id=>!stages.includes(id));
+const pictureOf=id=>id[0]==='C'?'workshop':id>='T10'?'garden':'room';
 const done=id=>!!save.tasks[id]?.done;
 function taskState(id){
   if(!jobs.includes(id)) return null;
@@ -1504,7 +1603,7 @@ function whim(){
 function places(){
   return [{id:'room',state:done('T09')?'done':'now'},
     {id:'garden',state:!done('T09')?'closed':done('T14')?'done':'now'},
-    {id:'workshop',state:'soon'},{id:'path',state:'soon'}];
+    {id:'workshop',state:!done('B12')?'soon':done('C12')?'done':'now'},{id:'path',state:'soon'}];
 }
 // SAVE
 function fresh(){
@@ -1676,7 +1775,7 @@ function takeSave(incoming){
   pendingSave=null;
   save=incoming;
   write();
-  body.dataset.view='room';
+  body.dataset.view=homeView();
   go(save.seen.intro||Object.keys(save.levels).length?'home':'title');
   settings();
   return true;
@@ -1707,6 +1806,7 @@ function pay(id,look,skip){
     save.seen['beat'+id]=true;
     if(id==='T09') save.seen.garden=true;
     if(id==='T14') save.seen.endChapter=true;
+    if(id==='C12') save.seen.endWorkshop=true;
     if(state&&real) state.brooms=save.brooms;
   }
   write();
@@ -1768,6 +1868,10 @@ function note(from,to,len,delay=0,volume=.13,kind='sine'){
 }
 function vibrate(n){if(save.settings.vibration&&navigator.vibrate) navigator.vibrate(n);}
 function woof(d){note(260,97,.17,d,.18,'triangle');note(580,170,.15,d,.28,'noise');}
+function barrelAnswer(){
+  woof(0);
+  note(260,97,.17,1/3,.18/3,'triangle');note(580,170,.15,1/3,.28/3,'noise');
+}
 function pop(w,n){
   if(w.water!=null) note(4200,360,.32,0,.4,'noise');
   note(330+n*65,170+n*60,.15);note(1450,270,.14,0,.24,'noise');
@@ -2430,6 +2534,556 @@ function garden(top,bottom){
   if(!mown) layer(weeds);
 }
 
+// The workshop
+const shopZones=[
+ ['C03',0,-600,360,600,164,-113],
+ ['C02',0,0,360,400,181,36],
+ ['C04',12,-215,116,120,70,-154],
+ ['C07',200,-180,145,85,272,-135],
+ ['C08',281,-88,71,120,316,-31],
+ ['C05',133,-221,64,64,165,-191],
+ ['C09',7,-79,81,96,46,-34],
+ ['C06',96,-91,172,108,182,-26],
+ ['C06',96,17,38,34],['C06',230,17,38,34],
+ ['C10',249,57,105,98,277,85],
+ ['C12',161,61,81,95,201,107],
+ ['C11',8,88,144,68,119,122],
+ ['C01',90,-27,170,121,171,36]
+];
+const timberEdge='#68422b',birch='#f8d494',iron='#555651';
+function grain(x,y,w,h,tone='#67381852'){
+  place(x,y,w/100,()=>{
+    stroke('M5 6Q24 3 48 6T92 6M22 16Q40 12 68 15M76 14L96 12',tone,1);
+    oval(65,7,6,2,null,tone,1);oval(65,7,2,.8,tone);
+  },0,h/20);
+}
+function tack(x,y,r=1.6){
+  dot(x,y,r,iron);dot(x-.3,y-.5,r*.46,'#d7c7a6');
+}
+function lining(look,top){
+  const tone=({pine:'#E3C18F',blue:'#A9C4D6',green:'#A9C2A0'})[look];
+  rect(0,-top,360,top,0,look?'#96734f':'#564f43');
+  if(look){
+    for(let i=0;i<12;i++){
+      const x=i*30;
+      rect(x,-top,29.3,top,1,tone);
+      rect(x,-top,3,top,0,'#fff8d448');
+      sew('M'+(x+26)+' 0v-'+top,'#66483066',.85);
+      for(let j=-((i*37)%85);j<top;j+=119) place(x+2,-j,1,()=>grain(0,0,115,22,'#67432531'),-Math.PI/2);
+      tack(x+15,-23,1.3);
+    }
+  }else{
+    for(let i=0;i*27<top;i++) place(-3,-(i+1)*27,1,()=>{
+      rect(0,0,370,25,2,i%2?'#9c9284':'#ada598');
+      grain(6,0,128,24);grain(190,1,156,22);
+      paint('M28 26L121 24L148 26Z M222 25L330 26L259 28Z','#fff2c6');
+      stroke('M142 24l16 -6l-4 -1l12 -3','#726554',1);
+    },.009*Math.sin(i*12));
+    for(let x=28;x<360;x+=74){
+      layer(()=>rect(x,-top,14,top,1,'#80766a','#584c3e'));
+      for(let j=-20;j>-top;j-=54) tack(x+6,j);
+    }
+  }
+  rect(0,-14,360,15,2,'#765036');sew('M0 -9H360');
+  for(const x of [0,346]){
+    layer(()=>rect(x,-top,14,top,1,'#765235',timberEdge));
+    sew('M'+(x+4)+' 0v-'+top,'#c3976d');
+  }
+  place(0,-top,1,()=>{
+    layer(()=>rect(0,0,360,22,2,'#684329',timberEdge));
+    sew(rect(4,4,352,14,1));
+    for(const x of [9,350]) tack(x,11,3);
+    if(!look){
+      stroke('M8 22L67 67M9 22L36 86M8 22L86 42M8 54Q19 51 24 60Q28 46 43 48Q40 39 56 34M8 72Q24 66 31 74Q40 55 58 60Q57 44 74 39','#ede4d6',1.25);
+    }
+  });
+}
+function shopFloor(look,h){
+  c.save();c.clip(rect(0,0,360,h,0));
+  rect(0,0,360,h,0,look==='brick'?'#f0d7b4':'#94714f');
+  if(!look){
+    rect(0,0,360,h,0,'#a1937e');
+    for(let i=0;i<2;i++) place(i*77,0,1,()=>{
+      const rut='M37 0Q91 32 102 87T205 260';
+      stroke(rut,'#766853',13);stroke(rut,'#867760',9);sew(rut,'#95856e',7);
+    });
+    for(let i=0;i<57;i++){
+      const x=i*113%360,y=(i*i*31+9)%239;
+      oval(x,y,2+i%4,1+i%3,'#796a57');oval(x,y-1,1+i%4,i%3+.5,i%2?'#c3b5a1':'#a79c8c');
+    }
+    for(const [x,y] of [[48,29],[294,52]]) place(x,y,1,()=>{
+      paint('M0 0C0 -10 28 -3 32 -9S65 -11 56 -4Q77 9 44 10C27 7 0 16 0 0','#9eb1ab','#776858',2);
+      stroke('M9 2h13m2 -2h4M36 -4h11','#e3e1cb');
+    });
+  }else if(look==='herring'){
+    place(180,0,1,()=>{
+      for(let j=-4;j<=6;j++) for(let i=-21;i<=21;i++){
+        const x=52*j-13*i,y=52*j+13*i;
+        rect(x,y,52,13,1,'#e5b57a',timberEdge,.75);
+        rect(x+52,y,13,52,1,'#bb814e',timberEdge,.75);
+        stroke('M'+(x+6)+' '+(y+5)+'h32m19 4v34','#7e49274d',1);
+      }
+    },Math.PI/4);
+  }else{
+    const brick=look==='brick',w=brick?58:142,r=brick?24:40;
+    for(let j=0;j*r<h;j++) for(let i=0;i<=Math.ceil(360/w);i++)
+      place(i*w-j%2*w/2,j*r,1,()=>{
+        if(brick){
+          rect(1,1,w-2,r-2,3,['#bf6d4a','#c57d55','#b96247'][(i+j*j)%3]);
+          stroke('M6 4H49','#da9874',1.5);
+          for(let t=0;t<6;t++) dot(5+t*9,8+(i*j+7*t)%10,.8,'#89423287');
+        }else{
+          rect(0,0,w,r,2,j%2?'#dca465':'#e5b576',timberEdge);
+          grain(0,0,w,r);for(const x of [6,w-6]) tack(x,30,1.3);
+        }
+      });
+  }
+  c.restore();
+}
+function shopWindow(look){
+  const tone=({white:'#F3F0E8',red:'#B5483A',green:'#4F8A5B'})[look];
+  layer(()=>rect(0,0,114,114,3,'#57412f',timberEdge,2));
+  rect(4,4,106,106,1,'#c8e3e5');
+  dot(84,26,12,'#ffe598');
+  paint('M4 71Q48 48 110 67V110H4Z','#91b092');
+  rect(88,45,8,19,1,'#7f5235');
+  paint('M38 84L58 57H94L110 77V110H38Z','#885032',timberEdge);
+  for(let y=64;y<87;y+=8) sew('M56 '+y+'h44','#d48b5e',2);
+  rect(55,85,55,25,0,'#efc892');
+  rect(75,90,16,19,1,timberEdge);rect(78,93,10,12,1,'#ffe596');
+  for(const [x,y,k] of [[48,57,.56],[25,24,.94]]) place(x,y,k,()=>{
+    paint('M0 0L-16 32L-9 29L-22 55L-14 52L-23 84H26L12 53L20 55L9 29L16 32Z','#295844');
+    sew('M-2 14L-9 28M4 39L12 49M-6 55L-14 72','#99b787');
+  });
+  if(!look){
+    rect(4,4,106,106,1,'#594e3f77');
+    for(const [y,a] of [[13,.56],[84,-.35]]) place(-3,y,.92,()=>{
+      layer(()=>rect(0,0,139,20,2,'#90735a','#594430',1.5));
+      grain(0,0,139,20);tack(10,9,2.4);tack(129,9,2.4);
+      stroke('M0 15l17 -1l-4 3l15 -2','#584638',1);
+    },a);
+    layer(()=>paint('M81 0H114L111 22L118 38L108 35L103 41L91 36L95 20Z','#a96a5d',timberEdge));
+    sew('M90 5L101 19L97 33L112 30','#edb78f');
+    return;
+  }
+  stroke('M16 33L26 14M21 37L26 28M48 51L60 23M86 78L93 65','#fffefa99',3);
+  layer(()=>{
+    for(const x of [38,76]) rect(x-3,3,6,109,0,tone);
+    rect(5,53,104,6,0,tone);
+    stroke(rect(4,4,106,106,1),tone,9);
+  });
+  sew(rect(4,4,106,106,2),look==='white'?'#b59870':'#f3d09d');
+  layer(()=>rect(-3,110,120,10,2,tone,timberEdge,1.3));
+  stroke('M0 112H114','#fff8e597',1.4);
+  dot(56,56,2.7,'#edb452',timberEdge);
+}
+function ripples(n){
+  for(let i=0;i<n;i++) place(147+i*10,-128,1,()=>{
+    const arc='M0 -21Q19 -4 5 19Q2 23 3 26';
+    stroke(arc,'#7e492433',2.4);sew(arc,'#fff5cf',1.85);
+  },.16,.65+i*.12);
+}
+function toolBoard(look){
+  const tone=({wood:'#D9B37A',yellow:'#E9C04A',blue:'#6E95B8'})[look];
+  const saw=rust=>{
+    let teeth='M2 3H51V17';
+    for(let i=0;i<10;i++) teeth+='l-2 -3l-3 3';
+    paint(teeth+'Z',rust?'#ab603a':'#bdc4bd','#52473e',1.2);
+    stroke('M6 6h37',rust?'#ca9167':'#f3efe0',1.5);
+    rect(47,0,17,20,4,rust?'#754130':'#ad4532',INK);
+    rect(53,4,7,12,2,tone||'#907862',INK);
+    tack(50,9);
+  };
+  if(!look){
+    rect(0,0,145,84,5,'#74644840');
+    for(let i=0;i<12;i++) place(12+i%4*36,12+Math.floor(i/4)*30,1,()=>{
+      stroke('M0 0l-2 5l2 5',iron,2);tack(0,10,2.4);
+    },Math.sin(i*18)*.9);
+    place(57,43,1.22,()=>layer(()=>saw(true)),-.5);
+    return;
+  }
+  layer(()=>rect(0,0,145,84,5,tone,timberEdge,2));
+  sew(rect(4,4,137,76,3),'#fff1c1');
+  for(let y=10;y<80;y+=9) for(let x=10;x<140;x+=9) dot(x,y,.95,'#543b2e69');
+  for(const x of [6,139]) for(const y of [6,78]) tack(x,y,2);
+  const chalk=p=>paint(p,'#fffae138','#fff8dc',1.8);
+  chalk('M10 15H54V11H79V38H54V35H10Z');
+  place(13,15,1,()=>layer(()=>saw(false)));
+  chalk('M11 56H21L28 43H39L42 56H64V72H11Z');
+  layer(()=>{
+    paint('M21 61L29 46H36L39 61Z',iron,INK);
+    rect(14,59,48,10,3,'#9b5736',INK);rect(14,66,48,3,1,iron);
+    dot(51,55,5,timberEdge);stroke('M29 51l-3 5','#ece1c7');
+  });
+  chalk('M86 10H107L104 21L109 43H83L88 23Z');
+  layer(()=>{
+    stroke('M90 13L96 26L102 13M96 26L88 39M96 26L104 39',iron,5);
+    stroke('M92 31l-4 9M100 31l4 9','#b94737',5);tack(96,25,4);
+  });
+  chalk('M117 11H129V28H135V54H111V28H117Z');
+  rect(120,13,6,23,3,'#844526',INK);tack(123,17);
+  rect(114,34,18,16,2,'#fff2c9',timberEdge);
+  for(let x=117;x<132;x+=4) rect(x,42,1,8,0,'#d7ad75');
+  rect(114,30,18,8,1,iron);rect(115,34,16,2,0,'#aab0a9');
+  chalk('M69 45H82V64H96V76H69Z');
+  paint('M72 48H79V67H93V73H72Z','#858987',INK);
+  for(let y=50;y<70;y+=4) rect(73,y,3,1,0,MILK);
+  // One conspicuously empty hook.
+  chalk('M101 62H124Q125 56 136 56L132 62V72H135V77H122V72H125V69H101Z');
+  tack(115,60,2);
+}
+function jarRack(look){
+  const tone=({wood:'#A9774A',mint:'#9CCBB4',red:'#B5483A'})[look]||'#927759';
+  const shelf=()=>{
+    layer(()=>rect(0,0,66,8,1,tone,timberEdge,1.3));
+    stroke('M2 2H64','#ffebbd91',1);
+    tack(4,4);tack(62,4);
+  };
+  place(look?0:6,0,1,()=>{
+    if(look) rect(0,3,66,104,1,'#75503a');
+    for(let x of [0,58]){
+      layer(()=>rect(x,0,8,117,1,tone,timberEdge));
+      sew('M'+(x+4)+' 3v109','#f6d5aa');
+    }
+    shelf();
+    for(let row=0;row<3;row++){
+      const y=34+row*34;
+      if(look||row!==1) place(0,y,1,shelf);
+      if(!look) continue;
+      for(let j=0;j<3;j++) place(9+16.5*j,y-23,1,()=>{
+        const last=row===2&&j===2;
+        layer(()=>rect(0,3,15,20,4,'#afd6ca','#453729'));
+        if(!last) for(let t=0;t<3;t++) place(4+t*3.4,18,1,()=>{
+          if(row===2){
+            dot(0,-1,3,iron);dot(0,-1,1.2,'#b3c5bf');
+          }else{
+            stroke('M0 2v-11m-2 0h4',row?'#505250':'#896032',1.8);
+            if(!row) stroke('M-1 -5l2 -1M-1 -2l2 -1','#f6bf66',1);
+          }
+        },t*.46-.55);
+        rect(1,0,13,5,1,['#daaa46','#b5483a','#749465'][j],timberEdge);
+        stroke('M3 7v9M4 20h6M11 7h1','#ecfff3',1.3);
+        rect(2,8,11,8,1,'#fff6d8');
+        if(last) place(3.2,8,.084,()=>paw('#703d2e'));
+        else stroke('M4 11h7M4 13h4','#927057',.9);
+      });
+    }
+    if(!look) place(2,49,.92,shelf,.65);
+  },look?0:.065);
+}
+function pendant(look){
+  stroke('M0 -360V4',INK,3.8);sew('M0 -360V4','#b99363');
+  if(!look){
+    stroke('M0 0Q1 12 -6 15',iron,4);
+    place(-5,12,1,()=>{
+      layer(()=>rect(-9,0,18,24,4,iron,INK));
+      for(let y=5;y<21;y+=5) rect(-10,y,20,2,1,'#968872');
+      oval(0,24,9,4,INK,'#bc9665',2);
+      dot(0,23,1.8,'#be8742');
+    },.45);
+    return;
+  }
+  const tone=({enamel:'#37795a',wicker:'#a66732',copper:'#c47b48'})[look];
+  rect(-7,0,14,16,3,iron,INK);rect(-9,6,18,5,2,GOLD,timberEdge);
+  const shade=look==='copper'?'M-8 9C-24 13 -14 29 -29 36H29C14 29 24 13 8 9Z':
+    look==='wicker'?'M-22 11Q0 5 22 11L28 37H-28Z':'M-29 36Q-25 16 -9 14V10H9V14Q25 16 29 36Z';
+  layer(()=>paint(shade,tone,timberEdge,1.7));
+  if(look==='wicker'){
+    textile(path(shade),'wicker',-29,9,58,28);
+    stroke('M-17 11l-4 23M-7 11l-2 23M7 11l2 23M17 11l4 23','#844c28',1.2);
+  }else{
+    stroke('M-8 16Q-14 21 -15 26','#fef2c1aa',3);
+    sew('M-21 32Q0 29 21 32','#ffe6ab');
+  }
+  layer(()=>oval(0,37,30,6,'#ffd57e',timberEdge,2));
+  for(let r=38;r>=16;r-=11) oval(0,49,r,r*.75,'#ffe79232');
+  dot(0,42,10,'#fffadc','#ffcc65',2);
+  stroke('M-16 47l-4 4M16 47l4 4M0 57v4','#fff4ba',2);
+}
+function teaCorner(look){
+  const tone=({red:'#B5483A',blue:'#3F6FA8',copper:'#C07A46'})[look]||'#88847d';
+  if(!look){
+    stroke('M22 57C8 107 69 102 58 57',iron,2.4);
+    layer(()=>paint('M21 43H59L65 86H15Z','#8a8477',iron,2));
+    stroke('M28 52L24 79','#b9ac92',3);stroke('M16 85H64M21 46H59',iron,5);
+    sew('M20 75H60','#746759');
+  }else{
+    for(const x of [6,64]) rect(x,82,10,12,2,timberEdge);
+    layer(()=>rect(3,43,73,44,3,'#417366',timberEdge,1.8));
+    rect(8,50,31,32,2,'#638e72',timberEdge);sew(rect(11,53,25,26,2));
+    dot(32,66,2.7,GOLD,timberEdge);
+    rect(43,50,28,32,2,'#513424');
+    rect(46,57,22,24,3,'#db943e',timberEdge);
+    rect(45,55,24,5,2,'#a34431',timberEdge);
+    dot(57,70,7,'#fff0c8');dot(57,70,5,'#c68641');
+    for(let i=0;i<5;i++) dot(57+3*Math.sin(5*i),70+3*Math.cos(5*i),.8,timberEdge);
+    layer(()=>rect(0,39,79,8,2,'#cb9059',timberEdge,1.5));
+    grain(4,39,70,7);
+    for(const [x,k] of [[45,1],[63,.73]]) place(x,39-16*k,k,()=>{
+      dot(13,7,5,null,MILK,3);
+      layer(()=>rect(0,0,13,16,3,MILK,timberEdge));
+      oval(6.5,1,6.2,2,timberEdge);
+      rect(1,10,11,3,1,x===45?'#44775b':'#447fa1');
+    });
+    stroke('M6 17Q-1 13 5 8T5 -6M12 14Q8 10 13 6','#fff9de',1.8);
+  }
+  place(look?3:16,look?1:4,1,()=>{
+    stroke('M14 25C3 -2 48 -2 35 26',INK,4);
+    layer(()=>paint('M13 25L4 16L0 18L9 34H18Z',tone,timberEdge,1.3));
+    layer(()=>paint(look?'M10 31Q10 14 25 14Q40 14 40 31Q40 38 34 38H16Q10 38 10 31Z':
+      'M9 33L14 17L33 13L40 25L35 28L38 35L28 38H12Z',tone,timberEdge,1.4));
+    if(look==='red') for(let j=0;j<2;j++) for(let i=0;i<3;i++) dot(16+i*8+j*2,24+j*7,1.8,MILK);
+    else stroke(look?'M16 28Q16 24 19 22':'M22 26L26 31L32 27','#fbe5be99',2);
+    rect(15,13,20,5,2,tone,timberEdge);
+    dot(25,11,3,INK);
+  },look?0:-.07);
+}
+function joinery(look){
+  const tone=({oak:'#af7041',green:'#4F8A5B',red:'#B5483A'})[look];
+  if(!look){
+    for(const x of [25,139]) place(x,20,1,()=>{
+      for(let d of [-1,1]) place(0,0,1,()=>{
+        layer(()=>rect(-6,-3,12,76,1,'#946948',timberEdge));
+        stroke('M-3 10V56','#c59b70',1.4);
+      },d*.23);
+      rect(-14,38,28,8,2,'#ac8155',timberEdge);
+      tack(8,42);tack(-8,42);
+    },x===25?.084:-.052);
+    layer(()=>paint('M1 8Q35 2 82 14T171 7V26Q132 42 79 32T1 27Z','#b0865d',timberEdge,1.8));
+    stroke('M4 13Q36 9 72 18T160 17','#e1b080',1.2);
+    stroke('M64 30l15 -8l-3 6l12 -7L93 15M83 25l9 3',timberEdge,2);
+    for(const x of [24,139]) tack(x,18,3);
+    return;
+  }
+  for(const x of [9,136]) place(x,14,1,()=>{
+    rect(13,0,16,67,2,tone,timberEdge,2);rect(13,0,16,67,2,'#49260d55');
+    layer(()=>rect(0,0,19,84,2,tone,timberEdge,2));
+    sew('M4 6V80M15 6V80','#f3d9a1');
+    rect(1,73,17,5,0,'#59331e67');
+    tack(10,55,2.4);
+  });
+  rect(29,13,97,32,1,'#915533',timberEdge);
+  for(const x of [32,79]){
+    rect(x,22,44,20,2,'#b87747',timberEdge);grain(x,23,42,19);
+    dot(x+22,32,4,iron,INK);dot(x+21,31,2,GOLD);
+  }
+  layer(()=>rect(0,0,172,21,3,'#b87842',timberEdge,2));
+  rect(0,-5,172,17,3,'#e3ac6f',timberEdge,1.5);
+  grain(1,-5,168,17);
+  for(const x of [7,158]) tack(x,17,2.2);
+  // A screw vice with a sliding tommy bar.
+  layer(()=>paint('M12 5H36V27H29V41H16V28H8V16H12Z','#537082',INK,1.4));
+  rect(11,4,26,6,1,iron,INK);stroke('M14 6H34','#bbc5bb');
+  dot(22,25,6,iron,INK);
+  stroke('M11 41L32 10','#bab6a6',3);
+  dot(11,41,3,iron,INK);dot(32,10,3,iron,INK);
+  // The drawing and a sharpened pencil.
+  place(45,-13,1,()=>{
+    layer(()=>rect(0,0,58,18,2,'#fff5cd',timberEdge));
+    stroke('M17 14V8L24 3L31 8V14ZM23 9h2M37 4h12M37 8h7M37 12h10','#66869a',1.2);
+    rect(1,-2,10,22,4,'#eed6ab',timberEdge);
+    oval(6,18,4,2,iron);
+  },-.052);
+  place(84,4,1,()=>{
+    rect(0,0,27,4,1,'#ffc540',timberEdge);rect(0,0,5,4,1,'#c45a44');
+    paint('M27 0L34 2L27 4Z',birch,timberEdge);
+  },-.22);
+  place(117,-36,1,()=>{
+    layer(()=>paint('M0 37V13L16 0L32 13V37Z',birch,timberEdge,1.5));
+    rect(32,14,10,23,0,'#a8663b',timberEdge);
+    grain(0,15,32,21);dot(16,19,6,INK,timberEdge);dot(16,29,2.5,'#c28248',timberEdge);
+    paint('M16 0H26L46 14H32Z','#bd5740',timberEdge);
+    stroke('M-3 15L16 0L34 15','#86422d',5);
+    tack(16,2);
+    stroke('M38 9V2m-2 0h4',iron,1.6);
+  });
+}
+function stools(look){
+  if(!look){
+    layer(()=>paint('M4 13H49L51 62Q27 73 1 62Z','#815237',timberEdge,1.8));
+    for(let i=0;i<6;i++) place(6+8*i,21,1,()=>{
+      stroke('M0 0L-1 16L2 21V40',i%2?'#5c3a27':'#ad7745',3);
+    });
+    oval(26,14,23,11,'#d7ad76',timberEdge,1.8);
+    for(let i=1;i<=3;i++) oval(23+i,14,6*i,2*i,null,'#97693c');
+    stroke('M38 5L31 12L37 10L32 16',timberEdge,1.6);
+    place(50,53,1,()=>{
+      layer(()=>rect(0,0,50,37,2,'#554031'));
+      for(let j=0;j<3;j++) rect(0,j*13,50,11,1,'#a98760',timberEdge);
+      for(let x of [1,41]){
+        rect(x,0,8,37,1,'#bb9768',timberEdge);
+        tack(x+4,4);tack(x+4,32);
+      }
+      stroke('M12 32L38 4','#7b593c',7);
+      stroke('M11 30L37 2','#bd9668',5);
+    },-.08);
+    return;
+  }
+  for(const [x,y,k] of [[28,14,1],[84,48,.74]]) place(x,y,k,()=>{
+    for(const d of [-1,1]) place(d*14,9,1,()=>{
+      layer(()=>rect(-5,0,11,47,2,'#a06c3a',timberEdge,1.7));
+      stroke('M-2 7V39','#d89654');
+      tack(1,28,2);
+    },-.16*d);
+    rect(-16,34,32,6,2,'#cb9055',timberEdge);
+    layer(()=>oval(0,10,26,12,'#85502f',timberEdge,2));
+    const tone=({plaid:'#fff2d6',green:'#4F7F55',mustard:'#C9A23A'})[look];
+    const p=oval(0,3,27,15,tone,timberEdge,1.8);
+    if(look==='plaid') textile(p,'gingham',-27,-12,54,30);
+    sew(oval(0,2,23,11),'#fff0c1',1.25);
+    for(const x of [-9,9]){
+      stroke('M'+(x-3)+' -1l6 6m-6 0l6 -6','#60231660',1.5);
+      dot(x,2,2.1,GOLD,timberEdge);
+    }
+  });
+}
+function echoBarrel(look){
+  if(!look){
+    for(let i=0;i<5;i++) place(-5,38,.96,()=>{
+      layer(()=>paint('M-6 0Q-10 -33 -7 -76L7 -76Q4 -44 6 0Z',i%2?'#b47a48':'#d19759',timberEdge));
+      stroke('M-3 -7Q-5 -44 -3 -70','#8a582c');
+      tack(0,-68);
+    },-.36+i*.215);
+    for(const [x,y,a] of [[6,13,-.65],[1,30,.09]]) place(x,y,1,()=>{
+      layer(()=>oval(0,0,33,12,null,iron,5));
+      sew(oval(0,0,33,12),'#d0bfa5');
+    },a);
+    return;
+  }
+  const tone=({oak:'#585552',red:'#B5483A',blue:'#3F6FA8'})[look];
+  place(0,0,1,()=>{
+    layer(()=>paint('M-31 -28Q-43 5 -31 36Q0 57 31 36Q43 5 31 -28Z','#c08246',timberEdge,2));
+    for(let i=-2;i<=2;i++){
+      const x=i*12;
+      place(x,-25,1,()=>{
+        const d='M0 0q'+i*4+' 30 0 '+(71-i*i*1.6);
+        stroke(d,timberEdge,1.3);
+        place(2,0,1,()=>stroke(d,'#f2ba6e',1.8));
+        oval(6,30+i*3,1.8,5,null,'#8a5227');
+      });
+    }
+    for(const y of [-20,19]) place(0,y,1,()=>{
+      layer(()=>paint('M-33 0Q0 18 33 0L34 10Q0 29 -34 10Z',tone,INK,1.2));
+      sew('M-31 4Q0 20 31 4','#f8d098',.9);
+      for(const x of [-27,-13,13,27]) tack(x,14-x*x/120,2);
+    });
+    oval(0,-28,31,13,'#edbc7d',timberEdge,2);
+    oval(0,-28,26,9,'#301f1b',timberEdge,1.4);
+    stroke('M-21 -31Q-5 -38 17 -33','#6b4432',2);
+    layer(()=>dot(0,10,14,'#fff0cc',timberEdge,1.6));
+    sew(dot(0,10,11),'#ba8445',.9);
+    place(-9,1,.18,()=>paw('#85432c'),-.07);
+    for(let j=0;j<2;j++) place(-12,-38-j*9,1,()=>{
+      stroke('M0 0Q9 -9 24 -1','#7f53293d',3);
+      sew('M0 0Q9 -9 24 -1','#fff5d5',2);
+    },-.12);
+  },-.095);
+}
+function dogPillow(look){
+  if(!look){
+    for(let i=0;i<19;i++) place(81+i*37%55,47-i*7%34+8*Math.sin(i),.66+i%3*.15,()=>{
+      const curl='M-11 0C-8 -15 12 -9 6 1C3 8 -6 5 -3 0S5 -1 1 1';
+      layer(()=>stroke(curl,'#95572f',5));
+      stroke(curl,i%3?'#f4c578':'#dfa057',3.3);
+      stroke('M-8 -6Q-3 -10 3 -8','#fff0bc',1.2);
+    },i*2);
+    return;
+  }
+  const tone=({plaid:'#c86955',paws:'#fff1d2',moss:'#6F8F5A'})[look];
+  const pillow='M9 33Q-1 15 8 5Q17 -2 31 6Q74 -2 116 6Q143 -4 139 18L136 33Q153 68 117 62Q69 73 28 62Q-6 71 9 33Z';
+  layer(()=>paint(pillow,tone,timberEdge,2));
+  if(look==='plaid') textile(path(pillow),'plaid',0,0,145,69);
+  if(look==='paws') for(let j=0;j<4;j++) for(let i=0;i<7;i++)
+    place(10+i*18+j%2*4,9+j*14,.115,()=>paw('#91562f'),(i%2-.5)*.54);
+  stroke('M7 47Q60 65 139 47','#502c2459',2);
+  sew('M12 32Q1 3 30 10Q66 3 117 10Q142 0 132 32Q148 66 117 58Q70 69 29 58Q0 66 12 32Z',look==='paws'?'#ad7653':'#ffdfaa',1.3);
+  for(const x of [19,123]){
+    stroke('M'+(x-5)+' 13l10 10m-9 -1l8 -8','#64392471',2);
+    dot(x,18,3,GOLD,timberEdge);
+  }
+}
+function freshPlank(w,h,tone){
+  layer(()=>rect(0,0,w,h,2,tone,timberEdge,1.35));
+  grain(1,1,w-2,h-2);
+  stroke('M3 2H'+(w-3),'#ffedb69c',1);
+  stroke('M3 6l4 4m-4 0l4 -4','#925633',1);
+}
+function delivery(){
+  const rope=p=>{stroke(p,'#805735',7);stroke(p,'#e3b669',4.6);sew(p,'#a16a37',3);};
+  function bundle(burst){
+    for(let i=0;i<4;i++) place((i%3)*-4,14*i,1,()=>{
+      freshPlank(149,17,[birch,'#db924e','#f3bf78','#deac6e'][i]);
+    },burst?.028*i:0);
+    rope('M27 -1Q20 38 26 60');
+    if(burst){
+      rope('M110 3Q130 -13 144 6T166 4');
+      rope('M92 68Q97 92 130 78T161 90');
+    }else{
+      rope('M119 1Q125 30 117 61');
+      rope('M125 0Q131 35 123 61');
+    }
+  }
+  place(8,28,1,()=>bundle(false),-.22);
+  place(5,74,1,()=>freshPlank(161,16,'#f1bc72'),-.42);
+  place(16,43,1,()=>bundle(true),.07);
+  place(7,101,1,()=>freshPlank(176,19,birch),-.35);
+  place(8,34,1,()=>freshPlank(154,18,'#ebb773'),.5);
+  place(29,100,1,()=>freshPlank(133,16,'#e9a962'),-.04);
+  place(113,44,1,()=>{
+    layer(()=>paint('M0 0H43V46L33 56H0Z','#fff2c9','#ad844b'));
+    paint('M33 56V46H43Z','#deac69');
+    stroke('M7 12H32M7 17H27M7 22H18','#ad8054',1.3);
+    dot(21,37,11,null,'#ba4d39',1.4);
+    place(12,28,.18,()=>paw('#ba4d39'));
+    dot(21,3,4,'#c24b3b',timberEdge);dot(20,2,1.5,MILK);
+  },.16);
+}
+// Workshop cut-outs
+const shopPieces={
+ C01:[94,-19,delivery,-8,-24,196,156],
+ C11:[8,88,dogPillow,-2,-3,149,74],
+ C12:[201,105,echoBarrel,-41,-55,82,107],
+ C10:[249,60,stools,-1,-2,107,95],
+ C06:[96,-49,joinery,-2,-42,178,143],
+ C09:[8,-78,teaCorner,-1,-5,83,102],
+ C05:[165,-216,pendant,-34,-10,68,70],
+ C08:[282,-88,jarRack,-2,-2,72,123],
+ C07:[200,-179,toolBoard,-2,-2,149,89],
+ C04:[13,-215,shopWindow,-3,-1,122,123],
+ C02:[0,0,shopFloor,0,0,176,125],
+ C03:[0,0,look=>lining(look,350),0,-180,170,115],
+};
+function workshopInside(top,bottom){
+  lining(lookFor('C03'),top);
+  const heap=!done('C01')||anim?.job==='C01'&&anim.progress<.52;
+  for(const [id,,,,,cx] of shopZones){
+    if(!cx) continue;
+    const p=shopPieces[id];
+    if(id==='C03'||id==='C01'&&!heap) continue;
+    const [x,y,draw]=p;
+    place(x,y,id==='C01'?.91:1,()=>draw(lookFor(id),bottom));
+    if(id==='C11'){
+      const lying=!!lookFor(id);
+      place(lying?22:1,lying?99:41,lying?.88:.81,()=>layer(()=>dog(lying)));
+    }
+    if(id==='C02'){
+      if(!heap){
+        place(99,-86,1,()=>freshPlank(92,12,birch),1.49);
+        place(114,-86,1,()=>freshPlank(93,12,'#e3a15c'),1.43);
+      }
+      if(lookFor('C04')) paint('M33 1H131L225 98H101Z','#fff2ab6b');
+      const fixed=id=>!!lookFor(id);
+      ripples(fixed('C09')&&fixed('C10')?0:fixed('C08')?1:fixed('C05')&&fixed('C06')?2:fixed('C02')?3:4);
+    }
+  }
+}
+function shopPhoto(id,look){
+  const [x,y,draw,a,b,w,h]=shopPieces[id],k=Math.min(132/w,98/h);
+  c.save();c.clip(rect(5,5,134,102,7));
+  place(72-(a+w/2)*k,55-(b+h/2)*k,k,()=>draw(look,240));
+  c.restore();
+}
+
 // Back to front, in the coordinates used to draw each picture.
 const roomZones=[
  ['T07',0,-500,360,500,204,-36],
@@ -2449,6 +3103,7 @@ const gardenZones=[
  ['T10',0,-9,360,400,202,157]
 ];
 function zones(){
+  if(view()==='workshop') return shopZones;
   if(view()==='garden') return gardenZones;
   const seat=lookFor('T09')?['T09',208,-31,109,110,261,23]:['T09',240,4,81,69,279,36];
   return [...roomZones.slice(0,5),seat,...roomZones.slice(5)];
@@ -2457,8 +3112,10 @@ const baseline=()=>view()==='garden' ? .5 : .61;
 const zone=id=>zones().find(z=>z[0]===id);
 function taskCenter(id){
   const z=zone(id),r=$('scene').getBoundingClientRect();
-  if(!z||id>'T10'&&!done('T10')) return null;
-  return {x:r.x+z[5]*r.width/360,y:r.y+r.height*baseline()+z[6]*roomScale};
+  if(!z||view()==='garden'&&id!=='T10'&&!done('T10')) return null;
+  const free=view()==='workshop'&&!done('C01')&&({C02:[274,43],C06:[116,-32],C11:[118,132],C10:[287,85],C12:[201,135]})[id];
+  const [x,y]=free||z.slice(5);
+  return {x:r.x+x*r.width/360,y:r.y+r.height*baseline()+y*roomScale};
 }
 function lookFor(id){
   if(anim?.job===id&&anim.progress<.52) return null;
@@ -2469,6 +3126,7 @@ function lookFor(id){
 }
 function swatch(cv,id,look){
   art(cv,144,112,()=>{
+    if(id[0]==='C') shopPhoto(id,look);
     if(id==='T01') place(11,40,2.95,()=>layer(slipper),-.22);
     if(id==='T02') place(43,5,.51,()=>layer(()=>door(look)));
     if(id==='T03'){
@@ -2496,15 +3154,22 @@ function swatch(cv,id,look){
   },144);
 }
 const roomBase=document.createElement('canvas');
+let shopFrame;
 function buildRoom(){
   const el=$('scene'),w=el.clientWidth,h=el.clientHeight;
   if(!w||!h) return;
+  // Story lines and badges can change without recutting the workshop underneath.
+  const frame=view()==='workshop'?[w,h,lookFor('T07'),done('C01')&&!(anim?.job==='C01'&&anim.progress<.52),
+    ...Object.keys(shopPieces).map(lookFor)].join('|'):null;
+  if(frame&&shopFrame===frame){drawRoom(0);return;}
+  shopFrame=frame;
   setup(el,w,h);setup(roomBase,w,h,360);
   const k=w/360;
   roomScale=Math.min(h/418,k*1.22);
   const ry=roomScale/k,top=h*baseline()/roomScale,bottom=h/roomScale-top;
   c.scale(1,ry);c.translate(0,top);
   if(view()==='garden') garden(top,bottom);
+  else if(view()==='workshop') workshopInside(top,bottom);
   else interior(top,bottom);
   // Tiny cut fibres break up the large flat paper pieces.
   for(let i=0;i<1800;i++) rect((i*71.37)%360,((i*i*.0763)% (top+bottom))-top,1.6,.65,0,i%2?'#fffffd33':'#4525051b');
@@ -2801,6 +3466,11 @@ function drawMap(){
   setup(el,el.clientWidth,el.clientHeight,360);
   const h=360*el.height/el.width,sy=Math.min(1.13,h/526);
   const a=.258*h,b=.727*h,d=.468*h,gate=b-65*sy;
+  const site=el.parentNode.querySelector('[data-place=workshop]');
+  if(site){
+    const chip=site.querySelector('.place-chip');
+    site.style.bottom=((h-d-82*sy)*el.clientWidth/360-7-chip.offsetHeight)+'px';
+  }
   rect(0,0,360,h,0,PAPER);
   paint('M0 25H360V'+h+'H0Z','#e7e7cb');
   // A scalloped verge along the forest, with a second layer of lighter felt.
@@ -2831,9 +3501,12 @@ function drawMap(){
   if(done('B08')) paving(gate,d);
   place(93,b,1,()=>layer(()=>plot(!done('T09'))),0,sy);
   place(314,.1*h,.92,()=>layer(hammerSign),.13);
-  if(done('B01')) place(335,d+31*sy,.78,()=>layer(hammerSign),-.1);
-  else place(328,d+14,.95,()=>layer(hammerSign),-.1);
-  place(view()==='room'?5:173,(view()==='room'?a:b)-10,.39,()=>face('rana',true),-.09);
+  if(!done('B12')){
+    if(done('B01')) place(335,d+31*sy,.78,()=>layer(hammerSign),-.1);
+    else place(328,d+14,.95,()=>layer(hammerSign),-.1);
+  }
+  if(view()==='workshop') place(156,d-16,.39,()=>face('rana',true),-.09);
+  else place(view()==='room'?5:173,(view()==='room'?a:b)-10,.39,()=>face('rana',true),-.09);
   for(let i=0;i<2100;i++) rect(i*71.37%360,i*i*.0763%h,1.7,.7,0,i%2?'#ffffff33':'#45250515');
 }
 function bone(color='#fff1cd'){
@@ -3151,12 +3824,19 @@ board.onpointerup=e=>{
 $('scene').onclick=e=>{
   if(card()!=='none'||anim) return;
   const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.x)*360/r.width,y=(e.clientY-r.y-r.height*baseline())/roomScale;
+  if(view()==='workshop') for(const id of openJobs()){
+    const z=zone(id);
+    if(z&&Math.hypot(x-z[5],(y-z[6])*roomScale*360/r.width)<=28){showTask(id);return;}
+  }
   for(const [id,a,b,w,h] of [...zones()].reverse()){
-    if((id==='T01'||id==='T10')&&done(id)) continue;
+    if((id==='T01'||id==='T10'||id==='C01')&&done(id)) continue;
     if(x<a||x>a+w||y<b||y>b+h) continue;
     const t=taskState(id);
     if(t?.status==='open') showTask(id);
-    else if(t?.status==='done'&&tasks[id].looks.length) showLooks(id,true);
+    else if(t?.status==='done'&&tasks[id].looks.length){
+      if(id==='C12') barrelAnswer();
+      showLooks(id,true);
+    }
     return;
   }
 };
@@ -3321,7 +4001,7 @@ function go(where){
 }
 const view=()=>body.dataset.view;
 function setView(name){
-  if(name==='room'||name==='garden'&&done('T09')){
+  if(name==='room'||name==='garden'&&done('T09')||name==='workshop'&&done('B12')){
     body.dataset.view=name;
     updateHome();
   }
@@ -3413,12 +4093,13 @@ function updateHome(){
   label(wallet,tr('wallet')+' '+save.paws);
   const open=openJobs(),job=open[0],resume=save.attempt?.level,next=resume||nextLevel();
   $('tabs').hidden=!done('T09');
-  for(const name of ['room','garden']){
+  $('tabs').classList.toggle('three',done('B12'));
+  for(const name of ['room','garden','workshop']){
     const b=$('tab-'+name);
-    b.hidden=$('tabs').hidden;
+    b.hidden=name==='workshop'?!done('B12'):$('tabs').hidden;
     b.setAttribute('aria-pressed',view()===name);
     b.querySelector('canvas')?.remove();
-    if(open.some(id=>pictureJobs.includes(id)&&(id>='T10')===(name==='garden'))) icon(b,18,paw);
+    if(open.some(id=>pictureJobs.includes(id)&&pictureOf(id)===name)) icon(b,18,paw);
   }
   $('next-task').hidden=!job;
   const build=stages.includes(job);
@@ -3433,9 +4114,13 @@ function updateHome(){
 function pending(){
   for(const id of jobs) if(done(id)&&!save.seen['beat'+id]){story('beat'+id);return;}
   if(done('T14')&&!save.seen.endChapter) story('endChapter');
+  else if(done('C12')&&!save.seen.endWorkshop) story('endWorkshop');
+}
+function homeView(){
+  return done('B12')&&openJobs().some(id=>id[0]==='C')?'workshop':'room';
 }
 function home(){
-  go('home');setView('room');pending();
+  go('home');setView(homeView());pending();
 }
 function hud(){
   $('level').textContent=tr('level',{n:+state.lv.slice(1)||state.lv});
@@ -3586,7 +4271,9 @@ function advance(){
   }
   if(beat==='endChapter') setView('room');
   write();
-  if($('map').classList.contains('behind')) openMap();
+  if(beat==='beatB12'||beat==='beatC12'||beat==='endWorkshop'){
+    show();setView('workshop');pending();
+  } else if($('map').classList.contains('behind')) openMap();
   else if(beat==='intro') startLevel('L01',undefined,{},true);
   else {show();pending();}
 }
@@ -3618,7 +4305,8 @@ function afterPay(){
 }
 function showLooks(id,free){
   currentTask=id;changing=free;preview=lookFor(id);
-  $('room').classList.toggle('low',!['T02','T04','T07','T08'].includes(id));
+  $('room').classList.toggle('middle',['C06','C08','C09'].includes(id));
+  $('room').classList.toggle('low',!['T02','T04','T07','T08','C03','C04','C05','C07'].includes(id));
   $('look-title').textContent=tr(free?'changeLook':'pickLook');
   const group=$('swatches');group.replaceChildren();
   tasks[id].looks.forEach((value,i)=>{
@@ -3782,6 +4470,7 @@ function bind(){
   $('btn-album').onclick=album;
   $('tab-room').onclick=()=>setView('room');
   $('tab-garden').onclick=()=>setView('garden');
+  $('tab-workshop').onclick=()=>setView('workshop');
   $('btn-level').onclick=()=>save.attempt?resumeLevel():playNext();
   $('btn-next').onclick=playNext;
   $('btn-again').onclick=()=>startLevel(real?state.lv:definition,real?undefined:state.seed+1);
@@ -3804,7 +4493,7 @@ function bind(){
   };
 }
 // HOOK
-window.__game={step:7,code,readCode,useCode,copyCode,pasteCode,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:8,code,readCode,useCode,copyCode,pasteCode,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   places,whim,claimWhim,
   whimAdd(n){if(addWhim(whim(),n)){write();updateHome();}},
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
