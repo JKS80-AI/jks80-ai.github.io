@@ -226,6 +226,29 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
  #title{gap:12px;padding-bottom:38px}
  #title-art{width:38vh}
 }
+#orders{padding:18px 15px 20px;gap:12px}
+#orders-title{padding-inline:42px;width:100%;color:var(--green);text-wrap:balance;min-height:32px;display:grid;align-items:center}
+#order-shelf{width:100%;display:grid;grid-template-columns:repeat(4,1fr);padding:4px 5px 0;
+ background:#f2e3c9;border-radius:15px 15px 4px 4px;box-shadow:inset 0 2px 6px #63391924}
+#order-shelf .order{background:none;box-shadow:none;padding:2px 0 3px;min-width:64px;height:clamp(68px,10vh,84px)}
+.order[aria-disabled=true]{cursor:default;translate:none}
+.order canvas{width:100%;height:100%;object-fit:contain}
+.rail{grid-column:1/-1;width:calc(100% + 10px);height:12px;margin:-7px -5px 0;pointer-events:none}
+#order-note{width:100%;padding:12px 9px 14px;position:relative;background:#fff2cb;box-shadow:0 2px 4px #54280d38;
+ border-radius:4px;display:grid;grid-template-columns:66px 1fr;align-items:center;gap:4px 5px}
+#order-note:before{content:"";position:absolute;top:-3px;left:48%;background:#c75440;
+ border-radius:50%;width:11px;height:10px;box-shadow:0 2px #773221}
+#order-face{width:66px;height:66px;grid-row:1/3;border-radius:50%;background:#fffaf0}
+#order-name{padding-block:3px;font-weight:780;line-height:1.13;text-wrap:balance;overflow-wrap:anywhere;letter-spacing:-.025em;align-self:end}
+#order-cost{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--green);font-weight:700;align-self:start}
+#order-short,#btn-order-go{grid-column:1/-1}
+#order-short{margin-top:4px;text-wrap:balance}
+#btn-order-go{margin-top:6px}
+@media(max-height:700px){
+ #orders{gap:9px;padding-block:12px 15px}
+ #order-note{padding-block:10px 12px}
+ #btn-order-go{min-height:52px}
+}
 </style>
 </head>
 <body data-view="room" data-screen="title" data-card="none" class="motion">
@@ -260,6 +283,14 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
   <button class="icon close" id="map-close"></button>
   <h2 id="map-title" data-t="map"></h2><p id="map-chapter" data-t="mapChapter"></p>
   <div id="atlas"><canvas id="map-art"></canvas><button id="map-job" class="plain" hidden></button></div>
+ </div>
+ <div class="panel" id="orders">
+  <button class="icon close" id="orders-close"></button><h2 id="orders-title" data-t="orders"></h2>
+  <div id="order-shelf"></div>
+  <div id="order-note">
+   <canvas id="order-face"></canvas><p id="order-name"></p><div id="order-cost"></div>
+   <p id="order-short"></p><button class="primary" id="btn-order-go" data-t="go"></button>
+  </div>
  </div>
  <div id="whim-card" class="panel">
   <button class="icon close" id="whim-close"></button><h2 id="whim-title" data-t="whim"></h2>
@@ -1489,7 +1520,127 @@ const text={
   "C081_dog":["Ostatni słoik podpisuje {dog} odciskiem łapy. Jest pusty, ale pachnie ciastkiem.","{dog} labelled the last jar. It's empty, but it smells of biscuit.","Das letzte Glas hat {dog} beschriftet. Es ist leer, riecht aber nach Keks."],
   "C101_dog":["Na małym siedzi {dog}. Na dużym stoją dwa stare buty.","{dog} is sitting on the small one. The two old boots are on the big one.","Auf dem kleinen sitzt {dog}. Auf dem großen stehen die zwei alten Stiefel."],
   "C110_dog":["Poducha jest mięciutka, a {dog} nie śpi. Szczeka i czeka na odpowiedź.","The cushion is as soft as can be, but {dog} isn't sleeping. A bark, and then a long wait for an answer.","Das Kissen ist butterweich, aber {dog} schläft nicht. Ein Wuff, und dann langes Warten auf Antwort."],
-  "C121_dog":["{dog}, zajrzyj do środka i powiedz coś.","{dog}, look inside and say something.","{dog}, schau mal rein und sag was."]
+  "C121_dog":["{dog}, zajrzyj do środka i powiedz coś.","{dog}, look inside and say something.","{dog}, schau mal rein und sag was."],
+  "orders":["Zamówienia z lasu","Orders from the forest","Aufträge aus dem Wald"],
+  "nextOrder":["Zamówienie: {task} ({cost})","Order: {task} ({cost})","Auftrag: {task} ({cost})"],
+  "orderFree":["Wolne miejsce","Empty place","Freier Platz"],
+  "Start0":["Chief, ktoś wsunął pod wrota kartkę. To zamówienie! Z lasu!","Chief, somebody pushed a note under the door. It's an order! From the forest!","Chief, jemand hat einen Zettel unter dem Tor durchgeschoben. Ein Auftrag! Aus dem Wald!"],
+  "Start1":["Szyld wisi, stół stoi, warsztat otwarty. Kto pierwszy?","The sign is up, the table stands, the workshop is open. Who's first?","Das Schild hängt, der Tisch steht, die Werkstatt ist offen. Wer ist der Erste?"],
+  "End4":["Hau!","Woof!","Wuff!"],
+  "End5":["„Hau!”, odpowiedział cały las. Tak się tu wita sąsiadów.","\"Woof!\", answered the whole forest. That's how neighbours say hello here.","„Wuff!“, antwortete der ganze Wald. So begrüßt man hier Nachbarn."],
+  "hedgehog":["Jeż","Hedgehog","Igel"],
+  "squirrel":["Wiewiórka","Squirrel","Eichhörnchen"],
+  "hare":["Zając","Hare","Hase"],
+  "woodpecker":["Dzięcioł","Woodpecker","Specht"],
+  "beaver":["Bóbr","Beaver","Biber"],
+  "mouse":["Mysz","Mouse","Maus"],
+  "frog":["Żaba","Frog","Frosch"],
+  "mole":["Kret","Mole","Maulwurf"],
+  "fox":["Lis","Fox","Fuchs"],
+  "badger":["Borsuk","Badger","Dachs"],
+  "moose":["Łoś","Moose","Elch"],
+  "owl":["Sowa","Owl","Eule"],
+  "O01":["Taczka dla jeża","A wheelbarrow for the hedgehog","Eine Schubkarre für den Igel"],
+  "O01look0":["czerwona","red","rot"],
+  "O01look1":["zielona","green","grün"],
+  "O01look2":["niebieska","blue","blau"],
+  "O010":["Taczka w sam raz na liście! Opowiem o was w całym lesie.","Just the right wheelbarrow for leaves! I'll tell the whole forest about you.","Genau die richtige Schubkarre für Laub! Ich erzähle im ganzen Wald von euch."],
+  "O011":["Rana sprawdziła ją pierwsza. Jako pasażerka.","Rana tested it first. As a passenger.","Rana hat sie zuerst getestet. Als Beifahrerin."],
+  "O012":["Tamtą pożyczyli sąsiedzi i jeździ teraz po całym lesie. Poproszę jeszcze jedną.","The neighbours borrowed that one and now it's driving all over the forest. One more, please.","Die andere haben sich die Nachbarn geliehen, jetzt fährt sie durch den ganzen Wald. Noch eine, bitte."],
+  "O013":["Kółko nasmarowane. Nocą nikogo nie obudzi.","The wheel is greased. It won't wake anyone at night.","Das Rad ist geschmiert. Nachts weckt es keinen."],
+  "O02":["Skrzynka dla wiewiórki","A box for the squirrel","Eine Kiste für das Eichhörnchen"],
+  "O02look0":["żółta","yellow","gelb"],
+  "O02look1":["zielona","green","grün"],
+  "O02look2":["czerwona","red","rot"],
+  "O020":["Zmieści się sto orzechów! Schowam ją tak, że nikt jej nie znajdzie.","A hundred nuts will fit! I'll hide it where nobody will find it.","Da passen hundert Nüsse rein! Ich verstecke sie so, dass keiner sie findet."],
+  "O021":["Ty też nie. Dlatego ma chorągiewkę.","Not even you. That's why it has a little flag.","Du auch nicht. Deshalb hat sie ein Fähnchen."],
+  "O022":["Schowałam ją naprawdę dobrze. Za dobrze. Poproszę drugą.","I hid it really well. Too well. Another one, please.","Ich hab sie richtig gut versteckt. Zu gut. Noch eine, bitte."],
+  "O023":["Razem z chorągiewką? To dopiero talent!","Flag and all? Now that's talent!","Samt Fähnchen? Das ist echtes Talent!"],
+  "O03":["Sanki dla zająca","A sledge for the hare","Ein Schlitten für den Hasen"],
+  "O03look0":["czerwone","red","rot"],
+  "O03look1":["niebieskie","blue","blau"],
+  "O03look2":["zielone","green","grün"],
+  "O030":["Szybkie są? Bo ja na własnych nogach jestem bardzo szybki.","Is it fast? Because on my own legs I'm very fast.","Ist er schnell? Zu Fuß bin ich nämlich sehr schnell."],
+  "O031":["Z górki szybkie. Pod górkę ciągniesz ty.","Downhill it's fast. Uphill you do the pulling.","Bergab ist er schnell. Bergauf ziehst du."],
+  "O032":["Sanki wyprzedziły mnie na górce i pojechały dalej. Do dziś ich szukam.","The sledge overtook me on the hill and kept going. I'm still looking for it.","Der Schlitten hat mich am Hang überholt und ist weitergefahren. Ich suche ihn bis heute."],
+  "O033":["Te mają sznurek. Trzymaj mocno!","This one has a rope. Hold on tight!","Der hier hat ein Seil. Gut festhalten!"],
+  "O04":["Budka dla dzięcioła","A nesting box for the woodpecker","Ein Nistkasten für den Specht"],
+  "O04look0":["czerwony dach","red roof","rotes Dach"],
+  "O04look1":["zielony dach","green roof","grünes Dach"],
+  "O04look2":["niebieski dach","blue roof","blaues Dach"],
+  "O040":["Puk, puk! Dziuplę umiem wykuć sam, ale ta ma daszek.","Knock, knock! I can carve a hole myself, but this one has a roof.","Klopf, klopf! Eine Höhle kann ich selbst zimmern, aber die hier hat ein Dach."],
+  "O041":["Chciałem dorobić dzwonek. Chief mówi, że dzięcioł i tak zapuka.","I wanted to add a doorbell. Chief says a woodpecker will knock anyway.","Ich wollte eine Klingel dranbauen. Chief sagt, ein Specht klopft sowieso."],
+  "O042":["Puk, puk! Budka ma już cztery wejścia. Poniosło mnie. Poproszę nową.","Knock, knock! The box has four doors by now. I got carried away. A new one, please.","Klopf, klopf! Der Kasten hat schon vier Eingänge. Ich war zu eifrig. Einen neuen, bitte."],
+  "O043":["Ta jest z dębu. Na trochę wystarczy.","This one is oak. That should last a while.","Der ist aus Eiche. Das hält eine Weile."],
+  "O05":["Chochla dla bobra","A ladle for the beaver","Eine Suppenkelle für den Biber"],
+  "O05look0":["czerwona rączka","red handle","roter Griff"],
+  "O05look1":["zielona rączka","green handle","grüner Griff"],
+  "O05look2":["niebieska rączka","blue handle","blauer Griff"],
+  "O050":["Ładna chochla. Lipowa? Pachnie lipą. Bardzo lubię lipę.","A fine ladle. Is it limewood? It smells of limewood. I love limewood.","Schöne Kelle. Lindenholz? Riecht nach Linde. Linde mag ich sehr."],
+  "O051":["To do zupy, nie do gryzienia! Rana, powiedz mu. Chociaż ty też lubisz patyki.","It's for soup, not for gnawing! Rana, tell him. Although you like sticks too.","Die ist für Suppe, nicht zum Nagen! Rana, sag du es ihm. Obwohl, du magst ja auch Stöcke."],
+  "O052":["Tamta chochla była pyszna. To znaczy wygodna. Poproszę jeszcze jedną.","That ladle was delicious. I mean, handy. One more, please.","Die Kelle war köstlich. Ich meine: praktisch. Noch eine, bitte."],
+  "O053":["Proszę. Najpierw zupa, potem chochla. Nie odwrotnie.","Here you are. First the soup, then the ladle. Not the other way round.","Bitte sehr. Erst die Suppe, dann die Kelle. Nicht umgekehrt."],
+  "O06":["Łóżeczko dla myszy","A little bed for the mouse","Ein Bettchen für die Maus"],
+  "O06look0":["w kratkę","check","kariert"],
+  "O06look1":["w groszki","dotted","gepunktet"],
+  "O06look2":["w paski","striped","gestreift"],
+  "O060":["Jakie wielkie! Zmieścimy się wszyscy, cała rodzina. Dwadzieścia trzy myszy.","How huge! We'll all fit, the whole family. Twenty-three mice.","Ist das riesig! Da passen wir alle rein, die ganze Familie. Dreiundzwanzig Mäuse."],
+  "O061":["Materac sprawdził Teddy. Jedną łapą, bo reszta się nie zmieściła.","Teddy tested the mattress. With one paw, because the rest of him didn't fit.","Die Matratze hat Teddy getestet. Mit einer Pfote, der Rest hat nicht reingepasst."],
+  "O062":["Rodzina się powiększyła. Jest nas teraz czterdzieści jeden. Poproszę drugie.","The family has grown. There are forty-one of us now. Another one, please.","Die Familie ist gewachsen. Wir sind jetzt einundvierzig. Noch eins, bitte."],
+  "O063":["A może piętrowe? Chief, nie patrz tak, ja tylko pytam.","How about a bunk bed? Chief, don't look at me like that, I'm only asking.","Vielleicht ein Etagenbett? Chief, guck nicht so, ich frag ja nur."],
+  "O07":["Łódka dla żaby","A boat for the frog","Ein Boot für den Frosch"],
+  "O07look0":["czerwony żagiel","red sail","rotes Segel"],
+  "O07look1":["żółty żagiel","yellow sail","gelbes Segel"],
+  "O07look2":["niebieski żagiel","blue sail","blaues Segel"],
+  "O070":["Łódka! Nareszcie przepłynę staw i nie zamoczę nóg.","A boat! At last I can cross the pond without getting my feet wet.","Ein Boot! Endlich komme ich über den Teich, ohne nasse Füße zu kriegen."],
+  "O071":["Żaba, która nie chce zamoczyć nóg. Nie pytam.","A frog that doesn't want wet feet. I'm not asking.","Ein Frosch, der keine nassen Füße will. Ich frage nicht."],
+  "O072":["Do łódki wsiadły kaczki i nie chcą wysiąść. Poproszę drugą.","The ducks got into the boat and won't get out. Another one, please.","Die Enten sind ins Boot gestiegen und wollen nicht mehr raus. Noch eins, bitte."],
+  "O073":["Kaczki też już coś zamówiły. Wiosła.","The ducks have ordered something too. Oars.","Die Enten haben auch schon was bestellt. Ruder."],
+  "O08":["Drogowskaz dla kreta","A signpost for the mole","Ein Wegweiser für den Maulwurf"],
+  "O08look0":["żółte strzałki","yellow arrows","gelbe Pfeile"],
+  "O08look1":["czerwone strzałki","red arrows","rote Pfeile"],
+  "O08look2":["niebieskie strzałki","blue arrows","blaue Pfeile"],
+  "O080":["Zawsze wychodzę spod ziemi nie tam, gdzie trzeba. Teraz przynajmniej się dowiem gdzie.","I always come up in the wrong place. Now at least I'll know which one.","Ich komme immer an der falschen Stelle raus. Jetzt weiß ich wenigstens, an welcher."],
+  "O081":["Na wszelki wypadek każda strzałka inaczej pachnie. To pomysł Rany.","Just in case, every arrow smells different. That was Rana's idea.","Sicherheitshalber riecht jeder Pfeil anders. Das war Ranas Idee."],
+  "O082":["Drogowskaz działa! Tylko raz wyszedłem spod ziemi dokładnie pod nim. Poproszę nowy.","The signpost works! Only once I came up right underneath it. A new one, please.","Der Wegweiser funktioniert! Nur bin ich einmal genau darunter rausgekommen. Einen neuen, bitte."],
+  "O083":["Ten postawimy na kamieniu. Od spodu się nie da.","This one will stand on a rock. No way in from below.","Den stellen wir auf einen Stein. Von unten geht da nichts."],
+  "O09":["Latawiec dla lisa","A kite for the fox","Ein Drachen für den Fuchs"],
+  "O09look0":["czerwony","red","rot"],
+  "O09look1":["żółty","yellow","gelb"],
+  "O09look2":["zielony","green","grün"],
+  "O090":["Widziałem w internecie, że dobry latawiec sam wraca do domu.","I saw online that a good kite finds its own way home.","Ich hab im Internet gesehen, dass ein guter Drachen von allein nach Hause kommt."],
+  "O091":["Niech zgadnę… media społecznościowe? Trzymaj sznurek.","Let me guess… social media? Hold on to the string.","Lass mich raten … Social Media? Halt die Schnur fest."],
+  "O092":["Latawiec nie wrócił. Może znalazł sobie nowy dom. Poproszę drugi.","The kite didn't come back. Maybe it has found a new home. Another one, please.","Der Drachen ist nicht zurückgekommen. Vielleicht hat er ein neues Zuhause. Noch einen, bitte."],
+  "O093":["Widać go z okna! Siedzi na sośnie i macha ogonem. Rana mu odmachuje.","You can see it from the window! It's sitting in a pine, wagging its tail. Rana is wagging back.","Man sieht ihn vom Fenster aus! Er sitzt auf einer Kiefer und wedelt mit dem Schwanz. Rana wedelt zurück."],
+  "O10":["Bujany fotel dla borsuka","A rocking chair for the badger","Ein Schaukelstuhl für den Dachs"],
+  "O10look0":["zielona poduszka","green cushion","grünes Kissen"],
+  "O10look1":["czerwona poduszka","red cushion","rotes Kissen"],
+  "O10look2":["poduszka w kratę","check cushion","kariertes Kissen"],
+  "O100":["Usiądę tylko na chwilę. Sprawdzę, czy wygodny.","I'll just sit down for a moment. To check if it's comfortable.","Ich setze mich nur kurz. Mal sehen, ob er bequem ist."],
+  "O101":["To było przed obiadem. Borsuk dalej sprawdza.","That was before lunch. The badger is still checking.","Das war vor dem Mittagessen. Der Dachs prüft immer noch."],
+  "O102":["Wygodny. Tylko że teraz sprawdza go żona i nie chce wstać. Poproszę drugi.","It is comfortable. Only now my wife is checking it and won't get up. Another one, please.","Er ist bequem. Nur prüft ihn jetzt meine Frau und steht nicht mehr auf. Noch einen, bitte."],
+  "O103":["Dwa fotele, święty spokój. Rozsądnie.","Two chairs, peace at home. Sensible.","Zwei Stühle, ein Hausfrieden. Vernünftig."],
+  "O11":["Wieszak dla łosia","A coat stand for the moose","Eine Garderobe für den Elch"],
+  "O11look0":["dębowy","oak","aus Eiche"],
+  "O11look1":["zielony","green","grün"],
+  "O11look2":["czerwony","red","rot"],
+  "O110":["Goście zawsze wieszali czapki na mnie. Nareszcie mam wieszak!","Guests always hung their hats on me. At last I have a coat stand!","Die Gäste haben ihre Mützen immer an mich gehängt. Endlich hab ich eine Garderobe!"],
+  "O111":["Przepraszam. Ta niebieska czapka jest moja.","Sorry. The blue hat is mine.","Entschuldigung. Die blaue Mütze ist meine."],
+  "O112":["Wieszak stoi, a goście dalej wieszają wszystko na mnie. Może drugi pomoże.","The stand is up, and guests still hang everything on me. Maybe a second one will help.","Die Garderobe steht, und die Gäste hängen trotzdem alles an mich. Vielleicht hilft eine zweite."],
+  "O113":["Postawimy go bliżej drzwi. A ty stań trochę dalej.","We'll put it closer to the door. And you stand a little further off.","Die stellen wir näher an die Tür. Und du stellst dich ein Stück weiter weg."],
+  "O12":["Tabliczka dla sowy","A sign for the owl","Ein Schild für die Eule"],
+  "O12look0":["zielona ramka","green frame","grüner Rahmen"],
+  "O12look1":["czerwona ramka","red frame","roter Rahmen"],
+  "O12look2":["niebieska ramka","blue frame","blauer Rahmen"],
+  "O120":["Tabliczka nie jest dla mnie. Cały las głosował: od dziś jesteście nasi.","The sign isn't for me. The whole forest has voted: from today you are one of us.","Das Schild ist nicht für mich. Der ganze Wald hat abgestimmt: Ab heute gehört ihr zu uns."],
+  "O121":["Łapa na tabliczce. Czyli mamy sąsiadów.","A paw on the sign. So we have neighbours.","Eine Pfote auf dem Schild. Dann haben wir jetzt Nachbarn."],
+  "O122":["Tabliczkę przy drodze widać z daleka. Przyda się druga, od strony stawu.","You can see the sign by the road from far away. We could use a second one, on the pond side.","Das Schild am Weg sieht man von Weitem. Wir könnten ein zweites brauchen, auf der Teichseite."],
+  "O123":["Rana już tam siedzi i pilnuje miejsca.","Rana is already sitting there, keeping the spot.","Rana sitzt schon dort und hält den Platz frei."],
+  "O011_dog":["Jazda próbna zaliczona. Pasażer: {dog}.","{dog} tested it first. As a passenger.","{dog} hat die Probefahrt gemacht. Auf dem Beifahrersitz."],
+  "O051_dog":["To do zupy, nie do gryzienia! {dog}, powiedz mu. Chociaż ty też lubisz patyki.","It's for soup, not for gnawing! {dog}, tell him. Although you like sticks too.","Die ist für Suppe, nicht zum Nagen! {dog}, sag du es ihm. Obwohl, du magst ja auch Stöcke."],
+  "O081_dog":["Na wszelki wypadek każda strzałka inaczej pachnie. Na taki pomysł wpada tylko {dog}.","Just in case, every arrow smells different. That was {dog}'s idea.","Sicherheitshalber riecht jeder Pfeil anders. Auf so was kommt nur {dog}."],
+  "O093_dog":["Widać go z okna! Siedzi na sośnie i macha ogonem. {dog} mu odmachuje.","You can see it from the window! It's sitting in a pine, wagging its tail. {dog} is wagging back.","Man sieht ihn vom Fenster aus! Er sitzt auf einer Kiefer und wedelt mit dem Schwanz. {dog} wedelt zurück."],
+  "O123_dog":["{dog} już tam siedzi i pilnuje miejsca.","{dog} is already sitting there, keeping the spot.","{dog} sitzt schon dort und hält den Platz frei."]
 };
 const langs=['pl','en','de'];
 function lang(){
@@ -1566,14 +1717,59 @@ stories.endWorkshop=[['rana','End2'],['narrator','End3']];
 const jobs=Object.keys(tasks);
 const stages=jobs.filter(id=>id[0]==='B');
 const pictureJobs=jobs.filter(id=>!stages.includes(id));
-const pictureOf=id=>id[0]==='C'?'workshop':id>='T10'?'garden':'room';
+stories.startOrders=[['teddy','Start0'],['chief','Start1']];
+stories.endOrders=[['rana','End4'],['narrator','End5']];
+// Keep the permanent jobs (including album photos) separate from repeating orders.
+const orderIds=[];
+function order(id,cost,looks,guest,bear,reward=1){
+  orderIds.push(id);
+  tasks[id]={cost,looks,guest,reward};
+  stories['visit'+id]=[[guest,id+'0'],[bear,id+'1']];
+  stories['again'+id]=[[guest,id+'2'],[bear==='chief'?'teddy':'chief',id+'3']];
+}
+order('O01',3,['red','green','blue'],'hedgehog','teddy');
+order('O02',3,['yellow','green','red'],'squirrel','chief');
+order('O03',4,['red','blue','green'],'hare','chief');
+order('O04',4,['red','green','blue'],'woodpecker','teddy');
+order('O05',4,['red','green','blue'],'beaver','teddy');
+order('O06',4,['check','dots','stripes'],'mouse','chief');
+order('O07',4,['red','yellow','blue'],'frog','chief');
+order('O08',4,['yellow','red','blue'],'mole','teddy');
+order('O09',4,['red','yellow','green'],'fox','chief');
+order('O10',4,['green','red','plaid'],'badger','teddy');
+order('O11',5,['oak','green','red'],'moose','teddy');
+order('O12',5,['green','red','blue'],'owl','chief',2);
+const isOrder=id=>orderIds.includes(id);
+function orders(){
+  if(!done('C12')) return null;
+  const n=save.orders?.n||0;
+  return {n,round:Math.floor(n/12)+1,id:orderIds[n%12]};
+}
+function lastOrder(){
+  const n=orders()?.n;
+  return n?orderIds[(n-1)%12]:null;
+}
+function visit(id,replay=false){
+  const later=orders().n>=12+Number(id.slice(1));
+  story((later?'again':'visit')+id,replay);
+}
+const pictureOf=id=>id[0]==='C'||isOrder(id)?'workshop':id>='T10'?'garden':'room';
 const done=id=>!!save.tasks[id]?.done;
 function taskState(id){
+  if(isOrder(id)){
+    const o=orders(),{cost,looks}=tasks[id],made=o&&o.n>=Number(id.slice(1));
+    const look=save.tasks[id]?.look;
+    return {status:o?.id===id?'open':made?'done':'locked',cost,look:made?(looks.includes(look)?look:looks[0]):null};
+  }
   if(!jobs.includes(id)) return null;
   const {cost,needs}=tasks[id];
   return {status:done(id)?'done':needs.every(done)?'open':'locked',cost,look:stages.includes(id)?null:save.tasks[id]?.look??null};
 }
-const openJobs=()=>jobs.filter(id=>taskState(id).status==='open').sort((a,b)=>tasks[a].cost-tasks[b].cost);
+function openJobs(){
+  const open=jobs.filter(id=>taskState(id).status==='open'),o=orders();
+  if(o) open.push(o.id);
+  return open.sort((a,b)=>tasks[a].cost-tasks[b].cost);
+}
 const knownLevel=id=>typeof id==='string'&&/^L[0-9]+$/.test(id)&&
   (ids.includes(id)||(+id.slice(1)>=21&&Number.isSafeInteger(+id.slice(1))&&id[1]!=='0'));
 const levelData=id=>SIM.levels[id]||SIM.recipe(+id.slice(1));
@@ -1642,12 +1838,14 @@ function checked(raw){
       const l=s.levels[id]={...record(),...s.levels[id]};
       if(typeof l.won!=='boolean'||![l.tries,l.lossStreak,l.best].every(count)) return null;
     }
-    for(const id of jobs) if(id in s.tasks){
+    const o=s.orders;
+    if(!obj(o)||!count(o.n)||!count(o.told)||!(o.told===o.n||o.told===o.n-1)) delete s.orders;
+    for(const id of [...jobs,...orderIds]) if(id in s.tasks){
       if(!obj(s.tasks[id])) return null;
       const t=s.tasks[id]={done:false,look:tasks[id].looks[0]??null,...s.tasks[id]};
       if(typeof t.done!=='boolean'||(t.look!==null&&typeof t.look!=='string')) return null;
     }
-    for(const k of ['garden',...Object.keys(stories).filter(k=>!k.startsWith('beatW')),...ids.map(id=>'tip'+id)])
+    for(const k of ['garden',...Object.keys(stories).filter(k=>!/^(beatW|visit|again)/.test(k)),...ids.map(id=>'tip'+id)])
       if(k in s.seen&&typeof s.seen[k]!=='boolean') return null;
     if(!count(s.cans)) delete s.cans;
     if(!obj(s.whims)) delete s.whims;
@@ -1778,6 +1976,8 @@ function takeSave(incoming){
   body.dataset.view=homeView();
   go(save.seen.intro||Object.keys(save.levels).length?'home':'title');
   settings();
+  // Finish an imported visit before the next order can replace it.
+  if(screen()==='home'&&done('C12')) pending();
   return true;
 }
 function useCode(text){
@@ -1802,13 +2002,17 @@ function pay(id,look,skip){
   save.paws-=t.cost;
   save.tasks[id]={...save.tasks[id],done:true,look};
   save.brooms+=reward;
-  if(skip){
+  if(isOrder(id)){
+    const n=orders().n+1;
+    save.orders={n,told:skip?n:n-1};
+    if(skip&&n===12) save.seen.endOrders=true;
+  } else if(skip){
     save.seen['beat'+id]=true;
     if(id==='T09') save.seen.garden=true;
     if(id==='T14') save.seen.endChapter=true;
-    if(id==='C12') save.seen.endWorkshop=true;
-    if(state&&real) state.brooms=save.brooms;
+    if(id==='C12') save.seen.endWorkshop=save.seen.startOrders=true;
   }
+  if(skip&&state&&real) state.brooms=save.brooms;
   write();
   return {ok:true,reason:null};
 }
@@ -1941,6 +2145,7 @@ function flower(x,y,k,color){
   });
 }
 function face(who,happy,shrug=false){
+  if(who!=='rana'&&who!=='teddy'&&who!=='chief') return neighbour(who);
   if(who==='rana'){
     layer(()=>paint('M14 99 Q14 77 32 68 L69 68 Q87 78 87 99Z',BLACK));
     rect(23,74,55,14,7,RANA_COLLAR);
@@ -3053,6 +3258,529 @@ const shopPieces={
  C02:[0,0,shopFloor,0,0,176,125],
  C03:[0,0,look=>lining(look,350),0,-180,170,115],
 };
+// The same patterns cut the shelf miniatures and the larger look samples.
+const dye={red:RED,green:'#4F8A5B',blue:BLUE,yellow:'#E9C04A',oak:'#A9774A'};
+function thing(id,look){
+  const tone=dye[look],oak=dye.oak,honey='#e5a962',edge='#58331f';
+  const cut=(d,f=honey,w=2.3)=>paint(d,f,edge,w);
+  const wood=(d,w=6,f=honey)=>{
+    stroke(d,edge,w+3.6);stroke(d,f,w);
+  };
+  const seam=(d,col=THREAD)=>sew(d,col,1.7);
+  const empty=d=>{
+    if(look) return false;
+    sew(d,'#a37e58',2.2);return true;
+  };
+  const heart='M0 7Q-12 -1 -7 -6Q-3 -9 0 -4Q4 -9 8 -6Q12 -1 0 7Z';
+  if(id==='O01'){
+    if(empty('M5 38L21 62A16 16 0 1 0 36 73L56 61L68 92H74L71 53L96 39L94 35L69 46L89 30L86 26L74 35L5 38M10 78H31M21 68V88M15 37Q8 9 37 29Q39 5 54 16L52 38')) return;
+    wood('M57 63L86 29M51 62L41 84H51L61 62',5,oak);
+    wood('M20 78L94 40M52 62L68 90H74L68 55',5);
+    stroke('M85 45L95 40M79 37L86 29',edge,6);
+    stroke('M61 69L69 86M86 43L93 40M81 36L85 31',birch,1.4);
+    layer(()=>dot(21,78,16,iron,edge,2));dot(21,78,11,birch);
+    stroke('M11 78H31M21 68V88M14 71L28 85M14 85L28 71',oak,2.4);tack(21,78,5);
+    for(const [x,y,a,f] of [[36,44,-.91,'#de862a'],[38,40,.34,dye.green],[43,45,.98,GOLD]]){
+      place(x,y,1,()=>{
+        cut('M0 0Q-16 -14 0 -33Q18 -15 0 0',f,1.4);
+        stroke('M0 1V-25M0 -8L6 -15M0 -15L-5 -19',edge,1.4);
+      },a);
+    }
+    layer(()=>cut('M6 38L76 35L61 62L24 65Z',tone));
+    seam('M16 45L27 60L59 57L68 43');
+    rect(4,34,74,7,3,tone,edge,2);stroke('M8 36H74',THREAD);
+    grain(28,43,29,12);tack(26,50,2);tack(58,50,2);
+  }
+  if(id==='O02'){
+    if(empty('M11 92V48L19 43L12 20L69 14L74 44L90 49V85L78 93ZM12 50L78 51L89 47M78 52V92M80 47V5L98 12L80 20')) return;
+    layer(()=>cut('M22 51L12 17L68 12L78 45Z',tone));
+    cut('M26 44L20 23L63 19L69 40Z',honey);grain(23,23,42,18);
+    for(const x of [26,59]) rect(x,37,8,15,2,iron,edge);
+    wood('M80 61V7',3);cut('M81 7L97 12L91 16L96 23L81 20Z',RED,1.5);
+    cut('M10 51L23 40H84L90 47L77 71Z',edge);
+    for(const [x,y,a] of [[41,39,-.35],[68,40,.4],[25,46,.42],[50,51,-.5]]){
+      place(x,y,1,()=>{
+        cut('M-9 -5H9Q12 8 0 15Q-11 9 -9 -5',birch,1.6);
+        stroke('M-5 0Q-5 6 -1 8',oak);
+        stroke('M0 -9L4 -17',edge,3);
+        cut('M-11 -3Q-11 -15 0 -13Q12 -14 11 -3Z',oak,1.5);
+        stroke('M-6 -6l2 -3M1 -6l2 -3',birch,1.3);
+      },a);
+    }
+    cut('M76 53L91 44V84L76 93Z',tone);paint('M76 53L91 44V84L76 93Z','#44211450');
+    layer(()=>rect(9,52,68,41,3,tone,edge,2.4));
+    grain(12,55,61,24);stroke('M11 72H76',edge);
+    seam('M15 57H71V87H15Z');rect(34,59,18,7,3,edge);stroke('M37 65H49',birch);
+    for(const x of [14,71]) tack(x,81,2.6);
+  }
+  if(id==='O03'){
+    const runners='M7 92H77Q99 92 94 71Q90 62 84 70';
+    if(empty('M6 38L19 29H79L72 52H8ZM13 44H73M21 52V91M64 52V91M79 30Q83 5 92 14Q96 17 89 43L85 58'+runners+'M14 80H74Q91 82 90 60')) return;
+    stroke('M69 48C90 32 88 1 77 13Q70 21 86 43T88 73',edge,3.8);
+    sew('M69 48C90 32 88 1 77 13Q70 21 86 43T88 73',birch,1.9);
+    wood('M16 79H75Q91 79 90 60Q89 53 83 57',5,oak);
+    wood('M27 79V44M69 79V43',6,oak);
+    wood('M20 92V49M60 92V49M18 77L58 57',6);
+    wood(runners,6);stroke('M7 91H77Q98 90 92 70',birch,1.6);
+    wood('M20 91L28 80M60 91L69 80',4,oak);
+    for(let i=0;i<3;i++) place(19-6*i,28+9*i,1,()=>{
+      layer(()=>rect(0,0,66,10,3,tone,edge,2));
+      grain(12,1,39,9);seam('M11 4H54');tack(6,5,2);tack(60,5,2);
+    });
+    stroke('M24 73L51 59M18 60V69M58 67V79',birch,1.3);
+    for(const x of [20,60]) tack(x,90,2);
+  }
+  if(id==='O04'){
+    if(empty('M18 37L43 4H59L84 36H75V81H56V95H45V81H20V37ZM31 44A11 11 0 1 1 53 44A11 11 0 1 1 31 44M32 65H44')) return;
+    wood('M50 94V67',10,oak);
+    layer(()=>cut('M21 31L43 11L75 31V79L58 83H21Z'));
+    cut('M61 29H75V79L61 83Z',oak);
+    for(const x of [25,38,53,64]) place(x,78,.75,()=>grain(0,0,58,11),-1.57);
+    seam('M25 35V78H56V37');
+    dot(41,45,13,birch,edge,2);dot(41,45,11,edge);
+    paint('M32 50Q39 35 51 46Q49 34 40 34Q25 37 32 50','#321e14');
+    for(const x of [39,46]){dot(x,47,2.4,MILK);dot(x+1,46,1.3,INK);}
+    layer(()=>wood('M41 66L30 71',5));dot(30,71,3.8,birch,edge);
+    cut('M41 5H61L86 35L62 38Z',tone);paint('M41 5H61L86 35L62 38Z','#53281844');
+    layer(()=>cut('M10 35L38 4Q42 1 46 5L70 36L62 42L42 17L18 42Z',tone));
+    seam('M16 36L42 9L65 37M54 10L78 33');
+    tack(42,10,2.4);tack(69,72,2);
+  }
+  if(id==='O05'){
+    if(empty('M10 60H20Q13 34 44 43L76 5Q91 0 91 14L60 57L75 61V91Q44 100 13 91Z M13 66Q45 74 70 66')) return;
+    layer(()=>oval(42,62,35,9,oak,edge,2));oval(42,62,30,6,edge);
+    layer(()=>cut('M38 52L74 7Q76 3 81 5Q79 11 85 8L89 11Q82 13 86 17L49 62Z',tone));
+    seam('M47 48L72 17');dot(76,17,3,birch,edge);
+    cut('M13 44Q31 32 52 47Q57 69 37 75Q16 74 13 44');
+    oval(33,46,19,8,birch,edge,1.7);
+    oval(33,46,15,5,oak);stroke('M21 45Q35 38 46 46',edge,2);
+    stroke('M20 53Q25 62 32 62',birch,2);
+    cut('M8 62Q41 71 76 62L72 89Q47 100 12 90Z',honey);
+    grain(16,71,52,21);
+    stroke('M22 69L25 90M57 69L55 91',oak);
+    for(const y of [65,85]) place(0,y,1,()=>{
+      stroke('M11 0Q41 8 73 0',edge,6);stroke('M11 0Q41 8 73 0',iron,3.8);
+      for(const x of [19,60]) tack(x,2,1.8);
+    });
+    place(35,71,.16,()=>paw(edge));
+  }
+  if(id==='O06'){
+    if(empty('M6 94V24Q16 5 26 24V52Q30 34 47 48H85V37Q93 30 95 39V94H85V77H15V94ZM40 52V84H78V52')) return;
+    layer(()=>cut('M6 92V22Q16 4 28 21V59H89V77H14V92Z'));
+    place(17,30,.9,()=>paint(heart,edge));
+    seam('M10 60V23Q17 12 24 22V42');
+    rect(17,54,69,13,5,MILK,oak,2);
+    layer(()=>paint('M19 54Q19 37 36 41Q50 42 46 56Q30 60 19 54',MILK,edge,2));
+    seam('M24 50Q28 40 40 47','#d6996a');
+    rect(6,64,86,13,2,honey,edge,2);
+    grain(12,65,26,12,'#8e4a27aa');stroke('M10 80V88M88 51V64M92 55V61',oak,1.3);
+    layer(()=>rect(84,42,10,50,2,honey,edge,2));dot(89,41,6,honey,edge,2);
+    for(const x of [12,89]) tack(x,70,2.4);
+    const d='M38 81V54Q38 46 46 46H74Q82 46 82 56V81Q72 86 60 82T38 81Z';
+    layer(()=>cut(d,look==='check'?MILK:look==='dots'?BLUE:dye.green));
+    c.save();c.clip(path(d));
+    if(look==='check') textile(path(d),'gingham',35,45,54,42);
+    else if(look==='dots'){
+      for(let y=52;y<82;y+=10) for(let x=44;x<80;x+=12) dot(x+(y%20>10?0:5),y,2.6,MILK);
+    }else for(let x=44;x<82;x+=13) rect(x,44,6,42,0,MILK);
+    c.restore();stroke(d,edge,2);seam('M42 55H78M42 54V78Q51 76 60 78T78 78V54');
+  }
+  if(id==='O07'){
+    if(empty('M5 68Q48 76 95 65Q88 95 49 95Q14 95 5 68ZM38 70V5L12 12L37 19L80 57L38 64')) return;
+    wood('M37 73V7',4);
+    cut('M34 7Q22 4 9 14L34 19Z',GREEN,1.8);
+    dot(37,6,3.8,honey,edge,2);
+    layer(()=>cut('M41 12Q74 33 83 61L40 65Q50 42 41 12',tone));
+    seam('M47 22Q69 37 77 57L46 61Q53 37 47 22');
+    place(51,39,.2,()=>paw(MILK),-.2);
+    stroke('M34 22H40M34 27H40M34 58H40',edge,1.3);
+    dot(22,62,7,GOLD,edge,1.6);dot(24,60,1.4,INK);
+    paint('M28 61L34 63L28 65Z',RED);oval(18,70,10,5,GOLD,edge);
+    layer(()=>cut('M4 66Q55 74 96 63Q89 93 54 95Q16 98 4 66'));
+    stroke('M9 72Q55 79 92 69',oak,4);stroke('M7 68Q57 76 94 65',birch,2);
+    grain(12,75,71,16,'#87422299');seam('M14 77Q43 107 85 76');
+    for(const x of [30,51,72]){
+      dot(x,x===51?84:81,5.4,birch,edge,1.6);dot(x,x===51?84:81,3.7,BLUE);
+    }
+  }
+  if(id==='O08'){
+    if(empty('M43 92V74H27V55H43V51H22L5 40L22 30H43V26H22V8H43V4H55V8H76L91 17L76 26H55V31H77V50H55V55H81L95 65L81 75H55V90Q79 84 80 95H19Q22 84 43 92')) return;
+    wood('M49 86V6',9);
+    stroke('M48 5V86',oak,1.3);
+    const sign='M-26 -10H24L38 0L24 10H-26Z';
+    for(let i=0;i<3;i++) place(49,17+i*24,1,()=>{
+      place(0,0,i===1?-1:1,()=>{
+        layer(()=>cut(sign,tone));
+        grain(-24,-8,45,17);
+        seam('M3 -6H-22V6H3M25 -4L31 0L25 4');
+      },0,1);
+      tack(0,0,2.4);
+      const ink=look==='yellow'?edge:MILK;
+      if(!i) stroke('M6 3Q10 -2 14 2T23 1M7 -2Q10 -7 15 -3T22 -4',ink,2.6);
+      if(i===1) paint('M-16 -8L-22 -1H-19L-24 5H-17V8H-14V5H-8L-13 -1H-10Z',ink);
+      if(i===2) place(15,0,1,()=>{
+        stroke('M0 -4V7',ink,3);rect(-6,-7,13,5,1,ink);
+      },.56);
+    },[-.12,.08,-.06][i]);
+    cut('M17 94Q22 84 35 87Q42 79 56 85Q71 82 80 94Z',oak);
+    dot(37,89,2,edge);dot(66,90,1.8,birch);
+    stroke('M30 92L24 81M30 92L32 80',dye.green,3);
+  }
+  if(id==='O09'){
+    const kite='M39 4L76 30L39 73L4 30Z',tail='M39 72Q55 101 84 87Q102 74 87 57Q75 49 75 61Q75 70 84 66';
+    if(empty(kite+'M39 4V72M4 30H76'+tail+'M41 88L53 75M61 94L71 84M83 74L95 83')) return;
+    stroke(tail,edge,2.4);
+    stroke('M38 31Q92 43 90 22Q88 9 81 16Q76 23 86 23',oak,1.8);
+    layer(()=>cut(kite,tone));
+    paint('M39 5L75 30H39ZM5 30H39V72Z','#fff2c63d');
+    stroke('M4 30H75M39 5V73',edge,2.7);
+    seam('M5 30H74M39 5V73',birch);
+    seam('M34 14L15 26M45 14L64 26M14 35L34 58M44 60L65 35');
+    dot(39,30,4.6,honey,edge,2);tack(39,30,2);
+    stroke('M9 28L9 33M71 28L71 33M36 8L42 8',birch,2);
+    for(const [x,y,a,f] of [[47,81,.8,BLUE],[66,89,0,RED],[89,79,-1.2,dye.green]]){
+      place(x,y,1,()=>{
+        cut('M0 0L-5 -9Q0 -12 6 -9L0 0L5 9Q0 12 -5 9Z',f,1.6);
+        dot(0,0,3,GOLD,edge);
+      },a);
+    }
+  }
+  if(id==='O10'){
+    if(empty('M11 7H31L48 44H81V58H38L11 7M30 61L22 89M67 58L75 91M8 79Q41 110 93 81M22 33H75V51M16 71Q44 95 87 70')) return;
+    wood('M20 71Q55 92 94 67M49 49L40 77M79 51L85 72',5,oak);
+    wood('M51 54L30 8M46 32L83 31L80 50',5,oak);
+    cut('M8 11Q12 4 31 5L49 39L23 43Z');
+    seam('M16 14H29L39 35');grain(15,17,20,20);
+    wood('M35 55L24 87M64 54L75 89M27 77L71 67',6);
+    wood('M8 81Q49 107 92 79',6);stroke('M8 80Q49 105 91 78',birch,1.8);
+    cut('M28 52L74 50L83 46V56L72 62H29Z');
+    const d='M26 50Q22 35 34 35L73 34Q85 34 82 48L72 54L32 55Z';
+    layer(()=>cut(d,tone||MILK));
+    if(look==='plaid'){
+      textile(path(d),look,20,34,64,23);stroke(d,edge,2);
+    }
+    seam('M33 48L71 48L79 44');
+    wood('M10 10L32 57M29 32H66V54',5);
+    wood('M21 31H71',5);
+    for(const x of [30,66]) tack(x,56,2.4);
+    grain(28,55,43,7,'#8e4a27aa');dot(10,9,5,honey,edge,2);
+  }
+  if(id==='O11'){
+    if(empty('M49 85V6M50 29Q20 28 20 9M49 46Q29 45 26 29M50 61Q25 61 24 48M51 29Q80 28 80 9M51 46Q71 45 74 29M50 61Q75 61 76 48M20 93Q50 73 80 93M9 29Q17 2 38 18L41 31ZM63 42L83 38L88 78L68 85Z')) return;
+    layer(()=>wood('M50 90V8M22 92Q50 73 78 92',7,tone));
+    for(const dir of [-1,1]) place(50,0,dir,()=>{
+      for(let j=0;j<3;j++) place(0,30+j*17,1-j*.1,()=>{
+        wood('M0 0Q24 1 27 -18M16 -3L15 -13',5,tone);
+        dot(27,-18,4,tone,edge,2);dot(15,-13,3,tone,edge,1.6);
+        stroke('M5 -1L13 -3',birch,1.1);
+      });
+    },0,1);
+    stroke('M48 22V54M52 56V76','#502b2180',1.2);seam('M50 14V81');dot(50,8,5.5,tone,edge,2);tack(50,8,2);
+    for(const x of [22,78]) dot(x,92,4,tone,edge,1.6);
+    place(25,21,1,()=>{
+      layer(()=>cut('M-16 5Q-16 -13 -3 -13Q13 -16 16 6Z',BLUE));
+      dot(-6,-13,5,MILK,oak,1.5);
+      rect(-19,3,38,9,3,BLUE,edge,2);seam('M-15 7H15');
+    },-.36);
+    layer(()=>cut('M65 36Q82 28 83 44L91 70L82 73L79 59L78 80L64 78Z',dye.green));
+    seam('M69 41L68 73M75 41L74 75');
+    stroke('M65 70L78 72M82 66L89 64M65 64L77 66',birch,3);
+    stroke('M65 79L64 83M70 80L70 84M75 80L74 85',GREEN,2);
+  }
+  if(id==='O12'){
+    const sign='M8 87V56C8 8 92 8 92 56V87Q92 94 85 94H15Q8 94 8 87Z';
+    if(empty(sign+'M21 31L50 5L79 31')) return;
+    for(const dir of [-1,1]) place(50,0,dir,()=>{
+      for(let i=0;i<5;i++) place(3+i*6,7+i*5,1,()=>{
+        oval(0,0,5,i%2?1.8:3.3,null,iron,2.4);
+        stroke('M-3 -2H1',birch,1.1);
+      },.72);
+    },0,1);
+    tack(50,6,4);
+    layer(()=>cut(sign,tone));
+    seam('M13 85V56C13 15 87 15 87 56V89H13Z');
+    cut('M18 84V57C18 23 82 23 82 57V84Z',birch,2);
+    grain(20,47,63,18,'#8e4a2780');grain(19,67,61,17,'#8e4a27aa');
+    stroke('M19 59H81M19 73H81','#bc803f85',1.5);
+    place(29,38,.42,()=>paw(edge));
+    for(const dir of [-1,1]) place(50,0,dir,()=>{
+      tack(31,35,2.3);tack(36,88,2.3);
+      stroke('M7 81Q24 78 28 57',edge,2);
+      for(let i=0;i<4;i++) place(11+i*5,80-i*i*1.6,1,()=>{
+        stroke('M0 0L1 -8M0 0L8 3',GREEN,2.7);
+      },-.3-i*.23);
+      dot(11,76,2.8,RED);dot(6,80,2.3,RED);
+    },0,1);
+  }
+}
+function neighbour(who){
+  const cream='#ffebc5',pink='#ed9b87',dark='#271a16',coal='#332f30',rust='#be572a';
+  const patch=(d,f)=>layer(()=>paint(d,f));
+  const eye=(x,y,r=5)=>{
+    dot(x,y,r,dark);dot(x+r*.27,y-r*.36,r*.34,MILK);
+  };
+  const pair=(x,y,r)=>{eye(x,y,r);eye(100-x,y,r);};
+  const nose=(x,y,k=1,f=dark)=>place(x,y,k,()=>{
+    paint('M-8 -3Q0 -7 8 -3Q10 1 1 6Q-5 5 -8 -3',f);
+    stroke('M-4 -1L0 -2','#fff6db99',1.6);
+  });
+  const blush=(x,y)=>{for(const a of [x,100-x]) oval(a,y,5.3,2.7,'#e98972aa');};
+  const bib=(fur,front)=>{
+    layer(()=>rect(14,64,72,48,25,fur));
+    oval(50,99,21,24,front);
+    sew('M23 97Q23 88 30 82M77 97Q77 88 70 82');
+  };
+  const smile=(x,y,k=1)=>place(x,y,k,()=>stroke('M0 0V4Q-4 9 -9 4M0 4Q4 9 9 4',dark,2));
+  if(who==='hedgehog'){
+    patch('M14 88L4 79L11 72L0 62L9 58L1 45L11 44L5 29L17 30L15 16L28 20L30 6L41 13L50 1L58 12L71 6L72 18L86 14L83 28L96 26L90 39L99 44L91 56L98 64L86 70L91 79L74 96L32 100Z','#5a4330');
+    oval(48,57,38,38,'#8a6a4b');
+    for(let i=0;i<13;i++) place(48,56,1,()=>stroke('M0 -34L-2 -41M5 -28L8 -34','#d8b27f',2.2),i*.36-2.15);
+    oval(52,88,22,22,cream);
+    patch('M20 62Q20 27 41 30Q49 30 55 38Q69 22 78 39L85 58L94 63Q81 84 47 80Q23 77 20 62',cream);
+    dot(25,41,9,'#b88359');dot(25,42,5,'#e6a079');
+    sew('M25 57Q31 20 55 44Q68 29 74 40','#ba805b');
+    eye(43,52);eye(73,49,4.4);oval(37,62,7,3,pink);
+    stroke('M55 66Q62 75 71 65',dark,2);nose(88,62,1.26);
+    for(const x of [30,69]) oval(x,89,9,7,'#b68b61');
+    place(27,16,.68,()=>flower(0,0,1,MILK));
+    stroke('M29 90l-1 3M33 90l-1 3M66 90l1 3M70 90l1 3','#794836',1.2);
+  }
+  if(who==='squirrel'){
+    patch('M54 94Q35 86 37 63C42 37 96 53 73 32Q62 24 60 39C44 6 92 0 97 36Q105 76 75 91Z','#a54424');
+    paint('M61 35C58 12 96 13 92 46Q90 74 66 84Q104 28 61 35', '#f09450');
+    sew('M80 77Q109 20 73 17');
+    bib(rust,cream);
+    place(5,2,.94,()=>{
+      patch('M12 47L7 16L16 23L14 10Q26 13 30 31H48L64 6L65 14L71 9L63 48Z',rust);
+      paint('M15 41L13 20L26 36M51 34L63 18L60 42',pink);
+      patch('M9 49Q12 27 36 28Q66 27 68 49L75 55L71 57L76 62Q74 81 40 81Q7 82 2 65L7 61L2 60Z','#cf632f');
+      sew('M14 48Q24 22 56 39');
+      paint('M6 62Q16 66 30 57Q41 52 54 59Q63 65 73 61Q70 81 39 81Q11 79 6 62',cream);
+      eye(24,49,5.6);eye(54,48,5.6);
+      stroke('M17 43L21 46M61 42L57 45',dark,2);
+      rect(36,67,7,7,2,MILK,'#ca946a');smile(39,61);nose(39,59,.86);
+      oval(16,56,5,2.4,pink);oval(63,55,5,2.4,pink);
+      flower(59,29,.91,'#ffe7a0');
+    });
+  }
+  if(who==='hare'){
+    const fur='#a08874';
+    bib(fur,cream);
+    place(4,5,.92,()=>{
+      patch('M26 50C-15 -12 54 -4 45 45L53 42C51 -7 76 -9 83 20C90 55 71 52 69 27L65 47Z',fur);
+      paint('M32 43Q14 5 28 9Q41 13 39 43M56 42Q59 7 70 11L66 16Q63 30 63 42',pink);
+      sew('M21 21Q14 6 27 5Q44 7 42 39M55 36Q59 1 70 7Q81 13 81 32');
+      stroke('M69 18Q71 42 79 40','#755747',1.8);
+    });
+    patch('M16 63Q18 34 47 33Q77 32 82 61L89 70L82 69L85 74Q51 93 16 75L9 68L16 68L11 62Z',fur);
+    sew('M23 52Q40 26 70 46');
+    pair(33,55,5);blush(23,64);
+    paint('M32 67Q49 50 68 67Q77 80 50 83Q24 82 32 67',cream);
+    rect(46,74,8,7,1,MILK,'#a0826a');stroke('M50 75V81','#b9957d');
+    nose(50,65,.82,'#a9554b');smile(50,69);
+    stroke('M34 67L5 61M30 71L5 75M66 67L95 61M70 71L97 75',dark,1.2);
+    paint('M50 88Q25 72 35 97L50 90Q75 72 65 97Z',BLUE);
+    sew('M37 89L63 89');dot(50,89,4,'#649ac3');
+  }
+  if(who==='woodpecker'){
+    bib(coal,MILK);
+    for(const x of [19,69]) for(const y of [81,90]) oval(x,y,6,2.5,MILK);
+    patch('M9 69L18 56Q9 23 37 16Q73 8 77 48L72 61L63 79L28 80L16 76L22 69Z',coal);
+    paint('M23 52Q28 24 61 32Q74 34 75 54L62 58L57 76L46 72L41 58Z',MILK);
+    paint('M19 48L45 51Q42 69 70 67L68 76Q44 77 37 59L20 56',coal);
+    patch('M20 33L9 28L24 21L17 17L34 14L26 7Q64 -3 74 35Q57 24 20 33',RED);
+    sew('M27 10Q53 6 67 27M18 28Q46 21 59 25');
+    dot(56,44,9,'#f8ce72');eye(56,44,6);
+    patch('M65 48L100 54L67 65L58 59Z','#df9638');
+    paint('M60 57L65 48L99 54Z',GOLD);
+    stroke('M60 57L97 54',dark,1.8);
+    oval(45,55,5,2.4,pink);
+    paint('M32 79Q49 87 66 78L51 94Z',RED);
+    sew('M23 62Q28 72 41 74');
+  }
+  if(who==='beaver'){
+    const fur='#744631';
+    bib(fur,'#c28a55');
+    for(const x of [20,80]){
+      dot(x,25,11,fur);dot(x,25,6,'#ad7050');
+    }
+    patch('M9 49Q8 14 48 13Q88 11 91 49Q108 78 71 79H29Q-5 78 9 49',fur);
+    sew('M13 50Q11 19 47 17Q87 16 87 49');
+    stroke('M39 21L35 11L46 19L49 8L53 19',fur,4);
+    pair(32,42,5.6);
+    stroke('M25 33Q31 29 36 32M64 32Q69 29 75 33','#c18a61',2.5);
+    blush(19,54);
+    oval(50,66,21,13,dark);
+    for(const x of [39,50]) rect(x,62,11,20,2,MILK,'#a6734e');
+    for(const x of [37,63]){
+      layer(()=>oval(x,59,15,10,'#d59b60'));
+      for(const [a,b] of [[-4,-2],[3,0],[-2,4]]) dot(x+a,59+b,1.3,fur);
+    }
+    stroke('M39 79H42M58 76H61','#be915c',1);
+    stroke('M26 86L21 99M74 86L79 99',BLUE,7);
+    for(const x of [26,74]) dot(x,87,2,GOLD);
+    nose(50,52,1.44);
+    stroke('M50 58V64M16 59L3 55M18 64L5 67M84 59L97 55M82 64L95 67',dark);
+  }
+  if(who==='mouse'){
+    const fur='#908b89';
+    bib(fur,'#e1d7c9');
+    for(const x of [25,75]){
+      layer(()=>dot(x,33,22,fur));dot(x,33,16,pink);dot(x,35,12,'#f3b2a0');
+      sew(dot(x,33,19));
+    }
+    patch('M19 54C22 14 78 14 81 54Q84 73 50 85Q16 74 19 54',fur);
+    sew('M27 43Q47 15 73 43');
+    pair(35,51,5.6);blush(27,61);
+    oval(50,69,14,12,'#ede0cf');
+    nose(50,62,.9,'#c96160');smile(50,67,.85);
+    stroke('M33 62L5 53M32 66L3 65M33 70L8 78M67 62L95 53M68 66L97 65M67 70L92 78',dark,1.3);
+    layer(()=>paint('M37 99L49 82L68 93L65 104Z',GOLD,'#bb6a22',1.3));
+    stroke('M38 61L39 61M61 61L62 61',cream,2);
+    dot(51,91,2.6,'#cf8032');dot(58,98,3,'#cf8032');
+    for(const x of [36,68]) oval(x,94,7,5,pink);
+  }
+  if(who==='frog'){
+    const leaf='#669448',lime='#d5da78';
+    bib(leaf,lime);
+    patch('M5 59Q2 33 50 31Q98 31 95 59Q94 80 50 83Q6 80 5 59',leaf);
+    for(const x of [27,73]){
+      dot(x,34,21,leaf);sew(dot(x,34,18));dot(x,34,15,MILK);
+      eye(x+(x<50?4:-4),31,9);
+    }
+    paint('M8 61Q46 73 92 61Q86 82 50 83Q16 82 8 61',lime);
+    blush(17,56);
+    dot(46,52,1.8,GREEN);dot(54,52,1.8,GREEN);
+    stroke('M14 61Q49 77 86 60M15 59L13 63M85 58L87 62',dark,2.1);
+    sew('M20 71Q50 86 80 70',GREEN);
+    for(const x of [24,76]){
+      oval(x,94,12,10,leaf);
+      for(const i of [-1,0,1]) dot(x+i*7,89+Math.abs(i)*2,4.4,'#aaba54');
+    }
+    place(49,17,1,()=>{
+      paint('M-1 0Q-10 -10 -3 -12Q4 -13 1 -2Q10 -15 12 -8Q14 -2 1 1','#94c4c9');
+      dot(0,0,3,coal);dot(-4,1,2.2,coal);dot(-4,0,1,MILK);
+    },-.45);
+  }
+  if(who==='mole'){
+    const fur='#353039';
+    bib(fur,'#59515a');
+    patch('M13 68Q9 16 44 14Q77 9 86 55L97 73Q76 86 51 84Q20 88 6 76Z',fur);
+    sew('M18 53Q22 18 46 18Q71 17 79 47','#93838a');
+    paint('M38 23L32 10L45 17L49 6L53 21Z',fur);
+    for(const x of [30,70]){
+      oval(x,46,5.6,4.7,'#705a58');eye(x,46,3.8);
+      stroke('M'+(x-4)+' 38q3 -3 8 -1','#847572',2);
+    }
+    oval(50,63,23,15,'#605561');
+    stroke('M40 69Q51 78 61 68',MILK,1.7);
+    layer(()=>oval(50,56,17,11,'#eb8990'));
+    oval(44,57,2,3,'#9b434a');oval(56,57,2,3,'#9b434a');
+    stroke('M40 53Q44 48 52 49','#ffd1bd',2);
+    for(const x of [23,77]) place(x,74,.92,()=>{
+      layer(()=>oval(0,0,14,11,pink));
+      for(let i=-1;i<=1;i++) place(i*8,6,1,()=>{
+        paint('M-3 1L0 11L4 2',cream);
+        oval(0,0,4.5,6,'#ed968a','#b8695d');
+      },-i*.15);
+    },x===23?.32:-.32);
+    stroke('M24 55L10 51M25 59L9 60M75 55L90 51M74 59L91 60','#b7a59a',1);
+    dot(56,17,4,'#995b32');dot(63,20,2,'#b67e47');dot(72,28,2.7,'#bc8956');
+  }
+  if(who==='fox'){
+    const fur='#d56326';
+    bib(fur,MILK);
+    patch('M13 51Q12 33 21 10Q30 15 38 29Q50 25 62 29Q70 15 79 10Q88 33 87 51Z',fur);
+    paint('M22 18L32 31L17 43ZM78 18L68 31L83 43Z',coal);
+    paint('M21 10L32 22L26 21L23 24L21 19L16 24ZM79 10L68 22L74 21L77 24L79 19L84 24Z',coal);
+    patch('M13 46Q50 7 87 46L99 53L91 56L97 63Q81 64 53 83H47Q18 64 3 63L9 56L1 53Z',fur);
+    paint('M3 53Q25 43 50 71Q76 43 97 53L89 56L96 63Q84 71 50 83Q18 73 4 63L11 56Z',MILK);
+    sew('M21 45Q50 16 79 45M21 25L19 35M79 25L81 35');
+    for(const x of [30,70]) place(x,48,1,()=>{
+      oval(0,0,6,5,'#ffb434');eye(0,0,4.4);stroke(x===30?'M-8 -4L-3 -1':'M8 -4L3 -1',dark,2.4);
+    });
+    nose(50,67,1.14);smile(50,71,.8);blush(20,59);
+    stroke('M33 87Q50 94 67 87',GREEN,8);
+    sew('M33 87Q50 94 67 87');
+  }
+  if(who==='badger'){
+    bib('#5f5752',MILK);
+    for(const x of [21,79]){
+      dot(x,25,11,coal,MILK,3);dot(x,25,6,'#a68875');
+    }
+    patch('M8 55Q13 13 50 13Q85 13 93 55L98 64L89 62L92 70Q74 73 58 83L42 83Q24 72 8 70L11 62L2 64Z','#fff9e8');
+    paint('M21 24Q6 48 20 62L37 73L45 69Q40 37 21 24M79 24Q94 48 80 62L63 73L55 69Q60 37 79 24',coal);
+    sew('M32 22Q50 12 68 22M50 24V52','#ac8c68');
+    sew('M18 53Q16 41 22 31M82 53Q84 41 78 31','#88827c');
+    for(const x of [29,71]){
+      stroke('M'+(x-6)+' 48q6 6 12 0',MILK,2.6);
+      oval(x,57,5,2.4,'#c57362');
+    }
+    oval(50,72,16,12,cream);smile(50,73,.8);
+    nose(50,67,1.36);
+    layer(()=>paint('M20 75Q50 93 79 75L81 84Q49 101 19 84Z','#91433a'));
+    sew('M25 81Q50 94 75 81');
+    dot(64,86,5,GOLD);stroke('M63 84L65 88',dark,1.3);
+  }
+  if(who==='moose'){
+    const fur='#955430',horn='#d59c54';
+    bib(fur,'#c5824b');
+    for(const dir of [-1,1]) place(50,0,dir,()=>{
+      place(2,7,.86,()=>{
+        patch('M8 37L9 28Q24 32 17 10Q19 3 23 10L27 19L31 12Q37 10 34 22Q30 30 39 22Q44 19 43 26Q42 36 29 36Q15 34 8 37',horn);
+        sew('M15 32Q34 32 39 27');
+      });
+      paint('M20 50Q39 29 49 40Q44 58 22 58',fur);
+      paint('M28 52Q37 40 45 42Q37 53 28 52',pink);
+    },0,1);
+    patch('M25 67Q18 34 40 29L34 20L47 24L52 16L57 25L67 22L61 30Q83 35 74 66Z',fur);
+    sew('M28 49Q30 32 49 33Q70 33 72 49');
+    stroke('M22 18Q16 9 23 5',BLUE,1.3);dot(23,7,4.2,BLUE);
+    pair(35,47,5.2);
+    layer(()=>rect(20,54,60,35,16,'#c88753'));
+    for(const x of [32,68]) oval(x,66,4,5,'#613a2a');
+    stroke('M40 77Q51 84 62 74',dark,2.4);
+    sew('M26 74Q30 85 43 85M74 74Q70 85 57 85');
+  }
+  if(who==='owl'){
+    const fur='#895039',tan='#c08049';
+    bib(fur,'#e7b670');
+    for(let i=0;i<3;i++) for(const x of [37,50,63]) place(x,80+9*i,1,()=>{
+      stroke('M-4 0Q0 8 4 0','#a76a38',2);
+    });
+    patch('M13 38L15 17L22 23L23 12L33 23Q50 17 67 23L77 12L78 23L85 17L87 38Q104 77 53 81Q-4 81 13 38Z',fur);
+    sew('M15 52Q10 71 38 75M85 52Q90 71 62 75M25 21L31 28Q50 20 69 28L75 21');
+    paint('M50 39C26 9 -2 48 24 65L50 78L76 65C100 48 74 9 50 39',cream);
+    for(const x of [31,69]){
+      layer(()=>dot(x,48,17,tan));dot(x,48,14,GOLD);
+      eye(x,47,11);dot(x-4,51,1.6,MILK);
+      sew(dot(x,48,15.5),'#753c29');
+    }
+    patch('M42 61Q50 53 58 61L50 72Z','#da8424');
+    paint('M43 61L50 58V70Z',GOLD);
+    stroke('M43 31L47 35M57 31L53 35',tan,2.5);
+  }
+}
+function shelfBoard(w){
+  layer(()=>rect(1,1,w-2,9,2,'#b67c49',timberEdge,1.3));
+  stroke('M3 3H'+(w-3),birch,1.8);
+  for(let x=3;x<w-55;x+=62) grain(x,3,58,7);
+  for(const x of [6,w-6]) tack(x,6);
+}
+function wallShelf(){
+  place(134,-111,1,()=>shelfBoard(64));
+  place(166,-100,1,()=>{
+    layer(()=>paint('M-25 0H24V39L17 46H-25Z','#fff2c9','#ad8453'));
+    paint('M24 39L17 46V39Z','#dec298');
+    tack(-19,4,2.4);stroke('M-19 11H17M-19 18H9M-19 25H13','#d0b694');
+  },-.07);
+  const id=lastOrder();
+  if(id){
+    oval(166,-109,20,2,'#63381a48');
+    place(143,-153,.46,()=>thing(id,lookFor(id)));
+  }
+  else sew('M150 -135H182V-113H150ZM166 -135V-113M150 -126H182M166 -135C145 -152 166 -151 166 -135C185 -154 187 -133 166 -135','#976637',1.6);
+}
 function workshopInside(top,bottom){
   lining(lookFor('C03'),top);
   const heap=!done('C01')||anim?.job==='C01'&&anim.progress<.52;
@@ -3076,6 +3804,7 @@ function workshopInside(top,bottom){
       ripples(fixed('C09')&&fixed('C10')?0:fixed('C08')?1:fixed('C05')&&fixed('C06')?2:fixed('C02')?3:4);
     }
   }
+  if(done('C12')) wallShelf();
 }
 function shopPhoto(id,look){
   const [x,y,draw,a,b,w,h]=shopPieces[id],k=Math.min(132/w,98/h);
@@ -3109,23 +3838,26 @@ function zones(){
   return [...roomZones.slice(0,5),seat,...roomZones.slice(5)];
 }
 const baseline=()=>view()==='garden' ? .5 : .61;
-const zone=id=>zones().find(z=>z[0]===id);
+const zone=id=>isOrder(id)&&view()==='workshop'?[id,134,-156,64,104,166,-80]:zones().find(z=>z[0]===id);
 function taskCenter(id){
+  if(isOrder(id)&&(id!==orders()?.id||screen()!=='home')) return null;
   const z=zone(id),r=$('scene').getBoundingClientRect();
   if(!z||view()==='garden'&&id!=='T10'&&!done('T10')) return null;
   const free=view()==='workshop'&&!done('C01')&&({C02:[274,43],C06:[116,-32],C11:[118,132],C10:[287,85],C12:[201,135]})[id];
-  const [x,y]=free||z.slice(5);
+  const [x,y]=id==='C03'&&done('C12')?[102,-229]:free||z.slice(5);
   return {x:r.x+x*r.width/360,y:r.y+r.height*baseline()+y*roomScale};
 }
 function lookFor(id){
   if(anim?.job===id&&anim.progress<.52) return null;
-  if(!done(id)) return null;
+  if(!isOrder(id)&&!done(id)) return null;
   const list=tasks[id].looks;
   const look=card()==='looks'&&currentTask===id?preview:taskState(id).look;
+  if(isOrder(id)) return look;
   return list.includes(look)?look:list[0];
 }
 function swatch(cv,id,look){
   art(cv,144,112,()=>{
+    if(isOrder(id)) place(19,2,1.06,()=>thing(id,look));
     if(id[0]==='C') shopPhoto(id,look);
     if(id==='T01') place(11,40,2.95,()=>layer(slipper),-.22);
     if(id==='T02') place(43,5,.51,()=>layer(()=>door(look)));
@@ -3159,8 +3891,9 @@ function buildRoom(){
   const el=$('scene'),w=el.clientWidth,h=el.clientHeight;
   if(!w||!h) return;
   // Story lines and badges can change without recutting the workshop underneath.
+  const item=lastOrder();
   const frame=view()==='workshop'?[w,h,lookFor('T07'),done('C01')&&!(anim?.job==='C01'&&anim.progress<.52),
-    ...Object.keys(shopPieces).map(lookFor)].join('|'):null;
+    done('C12'),item,item&&lookFor(item),...Object.keys(shopPieces).map(lookFor)].join('|'):null;
   if(frame&&shopFrame===frame){drawRoom(0);return;}
   shopFrame=frame;
   setup(el,w,h);setup(roomBase,w,h,360);
@@ -3220,6 +3953,7 @@ function drawRoom(time){
   c.scale(el.width/360,el.width/360);
   const y=k=>(el.height*baseline()+k*roomScale*SCALE)*360/el.width;
   if(!anim&&card()!=='looks') for(const id of openJobs()){
+    if(isOrder(id)&&(!save.seen.startOrders||save.orders?.told<save.orders?.n||orders().n===12&&!save.seen.endOrders)) continue;
     const z=zone(id);
     if(!z) continue;
     place(z[5],y(z[6])+(motion?Math.sin(time/460)*3:0),1,()=>{
@@ -3826,7 +4560,12 @@ $('scene').onclick=e=>{
   const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.x)*360/r.width,y=(e.clientY-r.y-r.height*baseline())/roomScale;
   if(view()==='workshop') for(const id of openJobs()){
     const z=zone(id);
-    if(z&&Math.hypot(x-z[5],(y-z[6])*roomScale*360/r.width)<=28){showTask(id);return;}
+    if(!z) continue;
+    if(isOrder(id)&&x>=z[1]&&x<=z[1]+z[3]&&y>=z[2]&&y<=z[2]+z[4]){orderCard();return;}
+    if(Math.hypot(x-z[5],(y-z[6])*roomScale*360/r.width)<=28){
+      if(isOrder(id)) orderCard();else showTask(id);
+      return;
+    }
   }
   for(const [id,a,b,w,h] of [...zones()].reverse()){
     if((id==='T01'||id==='T10'||id==='C01')&&done(id)) continue;
@@ -4099,12 +4838,12 @@ function updateHome(){
     b.hidden=name==='workshop'?!done('B12'):$('tabs').hidden;
     b.setAttribute('aria-pressed',view()===name);
     b.querySelector('canvas')?.remove();
-    if(open.some(id=>pictureJobs.includes(id)&&pictureOf(id)===name)) icon(b,18,paw);
+    if(open.some(id=>(pictureJobs.includes(id)||isOrder(id)&&save.paws>=tasks[id].cost)&&pictureOf(id)===name)) icon(b,18,paw);
   }
   $('next-task').hidden=!job;
   const build=stages.includes(job);
   updateBadge(build?job:null);
-  $('next-task').textContent=job?tr(build?'nextBuild':'nextTask',{task:tr(job),cost:paws(tasks[job].cost)}):'';
+  $('next-task').textContent=job?tr(isOrder(job)?'nextOrder':build?'nextBuild':'nextTask',{task:tr(job),cost:paws(tasks[job].cost)}):'';
   $('btn-level').dataset.level=next;
   if(resume) $('btn-level').dataset.resume='1';
   else delete $('btn-level').dataset.resume;
@@ -4115,9 +4854,12 @@ function pending(){
   for(const id of jobs) if(done(id)&&!save.seen['beat'+id]){story('beat'+id);return;}
   if(done('T14')&&!save.seen.endChapter) story('endChapter');
   else if(done('C12')&&!save.seen.endWorkshop) story('endWorkshop');
+  else if(done('C12')&&!save.seen.startOrders) story('startOrders');
+  else if(done('C12')&&save.orders?.told<save.orders?.n) visit(lastOrder());
+  else if(orders()?.n===12&&!save.seen.endOrders) story('endOrders');
 }
 function homeView(){
-  return done('B12')&&openJobs().some(id=>id[0]==='C')?'workshop':'room';
+  return done('B12')&&openJobs().some(id=>pictureOf(id)==='workshop')?'workshop':'room';
 }
 function home(){
   go('home');setView(homeView());pending();
@@ -4251,17 +4993,22 @@ function updateStory(){
   if(!narr) art($('bust'),106,106,()=>place(3,1,.94,()=>face(speaker,line%2===1||speaker==='rana')));
   $('story-text').textContent=tr(key);
   const reward=$('story-reward');
-  reward.hidden=albumReplay||!(last&&beat.startsWith('beat'));
+  reward.hidden=albumReplay||!last||!(beat.startsWith('beat')||isOrder(beat.slice(-3)));
   reward.replaceChildren();
   if(!reward.hidden){
     if(beat.startsWith('beatW')){icon(reward,30,wateringCan);reward.append(tr('plusCan'));}
-    else {icon(reward,30,broom);reward.append(tr('plusBroom').split(' / ')[tasks[beat.slice(4)].reward-1]);}
+    else {icon(reward,30,broom);reward.append(tr('plusBroom').split(' / ')[tasks[beat.slice(-3)].reward-1]);}
   }
   $('advance').textContent=tr('next');icon($('advance'),18,()=>stroke('M32 14L69 50L32 86',GREEN,13));
 }
 function advance(){
   if(++line<stories[beat].length){updateStory();return;}
-  if(albumReplay){albumReplay=false;show('album');return;}
+  const delivery=isOrder(beat.slice(-3));
+  if(albumReplay){albumReplay=false;show(delivery?'orders':'album');return;}
+  if(delivery){
+    save.orders.told=save.orders.n;
+    write();show();pending();return;
+  }
   if(beat.startsWith('beatW')){
     show();setView(done('T09')&&beat>='beatW4'&&beat<='beatW7'?'garden':'room');return;
   }
@@ -4277,6 +5024,32 @@ function advance(){
   else if(beat==='intro') startLevel('L01',undefined,{},true);
   else {show();pending();}
 }
+function orderCard(){
+  const {n,id}=orders(),{cost,guest}=tasks[id],missing=cost-save.paws;
+  currentTask=id;
+  const shelf=$('order-shelf');
+  shelf.replaceChildren();
+  orderIds.forEach((key,i)=>{
+    const made=n>i,b=document.createElement('button'),cv=document.createElement('canvas');
+    b.className='order';b.dataset.order=key;b.dataset.made=made?'1':'0';
+    b.setAttribute('aria-disabled',!made);label(b,tr(made?key:'orderFree'));
+    art(cv,124,124,()=>thing(key,lookFor(key)));
+    b.append(cv);shelf.append(b);
+    if(made) b.onclick=()=>visit(key,true);
+    if(i%4===3){
+      const bar=document.createElement('canvas');bar.className='rail';
+      art(bar,640,24,()=>shelfBoard(320),320);shelf.append(bar);
+    }
+  });
+  art($('order-face'),100,100,()=>face(guest,true));
+  $('order-name').textContent=tr(id);
+  $('order-cost').replaceChildren();icon($('order-cost'),22,paw);
+  $('order-cost').append(tr('cost',{cost:paws(cost)}));
+  $('order-short').hidden=missing<=0;
+  $('order-short').textContent=missing>0?short(missing):'';
+  $('btn-order-go').setAttribute('aria-disabled',missing>0);
+  show('orders');
+}
 function showTask(id){
   currentTask=id;
   const cost=tasks[id].cost,missing=cost-save.paws;
@@ -4289,7 +5062,9 @@ function showTask(id){
   show('task');
 }
 function buy(){
-  const look=tasks[currentTask].looks[0]??null;
+  const {looks}=tasks[currentTask];
+  const old=isOrder(currentTask)?taskState(currentTask).look:null;
+  const look=looks[old?(looks.indexOf(old)+1)%looks.length:0]??null;
   if(!pay(currentTask,look,false).ok) return;
   if(stages.includes(currentTask)){
     hammer();updateHome();drawMap();story('beat'+currentTask);return;
@@ -4306,7 +5081,7 @@ function afterPay(){
 function showLooks(id,free){
   currentTask=id;changing=free;preview=lookFor(id);
   $('room').classList.toggle('middle',['C06','C08','C09'].includes(id));
-  $('room').classList.toggle('low',!['T02','T04','T07','T08','C03','C04','C05','C07'].includes(id));
+  $('room').classList.toggle('low',!isOrder(id)&&!['T02','T04','T07','T08','C03','C04','C05','C07'].includes(id));
   $('look-title').textContent=tr(free?'changeLook':'pickLook');
   const group=$('swatches');group.replaceChildren();
   tasks[id].looks.forEach((value,i)=>{
@@ -4461,7 +5236,7 @@ function bind(){
     if(e.target!==$('shade')) return;
     if(card()==='looks') choose();
     else if(card()==='task') closeTask();
-    else if(['whim','album','replay','settings','howto'].includes(card())) show();
+    else if(['whim','album','orders','replay','settings','howto'].includes(card())) show();
   };
   $('task-close').onclick=closeTask;
   $('map-job').onclick=()=>showTask($('map-job').dataset.task);
@@ -4478,6 +5253,7 @@ function bind(){
   $('story').onclick=advance;
   $('btn-tip-ok').onclick=()=>{save.seen[tipKey]=true;write();show();};
   $('btn-task-go').onclick=buy;
+  $('btn-order-go').onclick=buy;
   $('btn-look-ok').onclick=choose;
   for(const [key,type] of [['broom','broom'],['can','water']]) $('btn-'+key).onclick=()=>{
     if(!ready()||!state[key+'s']) return;
@@ -4493,7 +5269,7 @@ function bind(){
   };
 }
 // HOOK
-window.__game={step:8,code,readCode,useCode,copyCode,pasteCode,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:9,orders,code,readCode,useCode,copyCode,pasteCode,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   places,whim,claimWhim,
   whimAdd(n){if(addWhim(whim(),n)){write();updateHome();}},
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
