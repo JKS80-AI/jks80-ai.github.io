@@ -205,6 +205,8 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
  #result{gap:10px}#result-art{width:98px;height:98px}
  #looks{gap:9px}
  #settings{padding:16px;gap:2px}
+ #settings:has(#unsupported:not([hidden])){padding-block:13px;gap:1px}
+ #settings:has(#unsupported:not([hidden])) :is(h2,#languages){margin-bottom:1px}
  li{padding:3px 0}
  #title{gap:12px;padding-bottom:38px}
  #title-art{width:38vh}
@@ -285,6 +287,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
   <label><span data-t="vibration"></span><input id="set-vibration" type="checkbox"></label>
   <div id="unsupported" data-t="unsupported"></div>
   <label><span data-t="largeText"></span><input id="set-large" type="checkbox"></label>
+  <label><span data-t="relaxed"></span><input id="set-relaxed" type="checkbox"></label>
   <label><span data-t="dogName"></span><input id="set-dog" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
   <button id="btn-open-howto" data-t="howto"></button><button class="plain" id="btn-reset" data-t="reset"></button>
  </dialog>
@@ -1080,6 +1083,7 @@ const text={
   "vibration":["Wibracje","Vibration","Vibration"],
   "unsupported":["To urządzenie nie obsługuje wibracji","Not supported on this device","Auf diesem Gerät nicht verfügbar"],
   "largeText":["Duży tekst","Large text","Große Schrift"],
+  "relaxed":["Na luzie: 5 ruchów więcej","Relaxed: 5 more moves","Entspannt: 5 Züge mehr"],
   "reset":["Usuń postępy","Reset progress","Fortschritt löschen"],
   "deleteAll":["Usunąć wszystkie postępy?","Delete all progress?","Gesamten Fortschritt löschen?"],
   "keepSettings":["Ustawienia zostaną bez zmian.","Your settings stay.","Deine Einstellungen bleiben erhalten."],
@@ -1442,6 +1446,8 @@ function nextLevel(){
   return ids[n-1]||'L'+n;
 }
 const mercy=id=>save.levels[id]?.lossStreak>=4?6:save.levels[id]?.lossStreak>=2?3:0;
+const RELAXED_MOVES = 5;
+function relaxed(){return save.settings.relaxed===true;}
 const wishes=[
   {id:'W1',type:'tile',kind:1,need:24},{id:'W2',type:'tile',kind:4,need:24},
   {id:'W3',type:'mud',need:15},{id:'W4',type:'tile',kind:2,need:24},
@@ -1492,6 +1498,7 @@ function read(){
     s.settings={...base.settings,...s.settings};
     const p=s.settings;
     if(!p.dog||p.dog!==cleanDog(p.dog)) delete p.dog;
+    if(p.relaxed!==true) delete p.relaxed;
     if(![...langs,'auto'].includes(p.lang)||!count(p.volume)||p.volume>100||
       [p.sound,p.largeText,p.vibration].some(v=>typeof v!=='boolean')) return fresh();
     for(const id of Object.keys(s.levels)) if(knownLevel(id)){
@@ -1533,9 +1540,12 @@ function write(){
   }
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}
 }
-function saveLevel(){
+function saveLevel(marked=save.attempt?.relaxed===true){
   if(state.over) delete save.attempt;
-  else save.attempt={level:state.lv,seed:state.seed,state};
+  else {
+    save.attempt={level:state.lv,seed:state.seed,state};
+    if(marked) save.attempt.relaxed=true;
+  }
   write();
   if(state.over||!state.ev.length) updateHome();
 }
@@ -3321,17 +3331,18 @@ function startLevel(level,seed,opts={},tips=false){
   real=typeof level==='string';
   definition=real?SIM.gen(+level.slice(1)):level;
   const id=definition.id,options={...opts};
+  const marked=real&&options.extraMoves===undefined&&relaxed();
   if(real){
     const l=save.levels[id]||(save.levels[id]=record());
     l.tries++;
     if(seed==null) seed=Number(id.slice(1))*1000+l.tries;
-    if(options.extraMoves===undefined) options.extraMoves=mercy(id);
+    if(options.extraMoves===undefined) options.extraMoves=mercy(id)+(marked?RELAXED_MOVES:0);
     options.cans=save.cans||0;
     options.brooms=save.brooms;
   }
   state=SIM.newState(definition,seed??1,options);
   canAvailable=state.cans>0;
-  if(real) saveLevel();
+  if(real) saveLevel(marked);
   firstWin=false;point=id==='L01';
   sizeBoard();hud();resetHint();drawBoard(0);
   const key='tip'+id;
@@ -3350,7 +3361,7 @@ function resumeLevel(){
   state.cans=save.cans||0;
   definition=levelData(state.lv);
   point=state.lv==='L01'&&(!state.ev.length||
-    state.ev[0]!=='swap'&&state.moves===definition.moves+mercy(state.lv));
+    state.ev[0]!=='swap'&&state.moves===definition.moves+mercy(state.lv)+(save.attempt.relaxed===true?RELAXED_MOVES:0));
   sizeBoard();hud();resetHint();drawBoard(0);
 }
 function updateResultWhim(){
@@ -3540,6 +3551,7 @@ function settings(){
     named(b,text.names[i]||tr('auto'));b.setAttribute('aria-pressed',l===p.lang);
   }
   $('set-sound').checked=p.sound;$('set-large').checked=p.largeText;
+  $('set-relaxed').checked=relaxed();
   const field=$('set-dog');
   field.value=dogName();field.placeholder=DOG;label(field,tr('dogName'));
   $('set-volume').value=p.volume;
@@ -3553,6 +3565,19 @@ function settings(){
   if(card()==='result') updateResultWhim();
   updateHome();
   if(state){hud();drawBoard(0);}
+}
+function setRelaxed(on){
+  if((on===true)===relaxed()) return relaxed();
+  if(on===true){
+    save.settings.relaxed=true;
+    const a=save.attempt;
+    if(a&&a.relaxed!==true){
+      a.state.moves+=RELAXED_MOVES;
+      a.relaxed=true;
+    }
+  } else delete save.settings.relaxed;
+  write();settings();
+  return relaxed();
 }
 function setDog(raw){
   const name=cleanDog(raw);
@@ -3578,6 +3603,7 @@ function bind(){
   for(const b of all('.close')) b.onclick=()=>show();
   for(const l of [...langs,'auto']) $('lang-'+l).onclick=()=>setting('lang',l);
   for(const k of ['sound','large','vibration']) $('set-'+k).onchange=e=>setting(k==='large'?'largeText':k,e.target.checked);
+  $('set-relaxed').onchange=e=>setRelaxed(e.target.checked);
   const field=$('set-dog');
   field.onchange=()=>setDog(field.value);
   field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) field.blur();};
@@ -3626,7 +3652,7 @@ function bind(){
   };
 }
 // HOOK
-window.__game={step:5,tr,dog:activeDog,setDog,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:6,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   places,whim,claimWhim,
   whimAdd(n){if(addWhim(whim(),n)){write();updateHome();}},
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
