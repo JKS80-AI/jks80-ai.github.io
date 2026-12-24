@@ -47,9 +47,8 @@ button,input{font-family:inherit;font-size:inherit;color:inherit}
 #play{padding:env(safe-area-inset-top) 6px env(safe-area-inset-bottom);overflow:hidden}
 #p-top{padding:6px 6px 4px;gap:6px}
 #p-hint{padding:6px 11px}
-.slim #p-hint svg,.slim2 .lv-b span:first-child{display:none}
-.slim3 #p-hint{font-size:17px;padding:6px}
-.slim3 .lv-b{padding:2px 4px}
+.slim #p-hint svg,.slim2 #p-hint span{display:none}
+.slim2 #p-hint{width:48px;padding:0}
 .lv-b{background:rgba(248,236,214,.92);color:var(--ink);padding:2px 7px;border-radius:12px;font-weight:700;border:2px solid #967047;box-shadow:0 2px 6px rgba(20,10,3,.24);white-space:nowrap;text-align:center;line-height:1.05}
 .lv-b span{display:block}
 #jars{display:flex;justify-content:center;align-items:flex-start;gap:4px;padding:12px 0 4px;flex:0 0 auto;background:linear-gradient(180deg,rgba(48,28,14,.15),rgba(48,28,14,.42));border-radius:16px;border-bottom:3px solid rgba(35,18,7,.55)}
@@ -77,6 +76,8 @@ button,input{font-family:inherit;font-size:inherit;color:inherit}
 .strip.many svg{width:19px;height:19px}
 .strip.fl{background:rgba(240,180,160,.45)}
 .strip svg{opacity:.72;flex:0 0 auto;filter:saturate(.75)}
+.copies{display:flex;flex-wrap:wrap;justify-content:center;overflow-y:auto}
+.copies svg{width:92px;height:92px;flex:0 0 auto}
 .st-hint{font-size:17px;color:rgba(250,238,215,.72);line-height:56px;pointer-events:none}
 #table{position:relative;flex:1 1 auto;margin:6px 2px 4px;border-radius:18px;background:linear-gradient(180deg,rgba(255,228,185,.06),rgba(30,14,4,.16));border:2px solid rgba(48,26,11,.35);box-shadow:inset 0 4px 16px rgba(26,12,3,.36);touch-action:none}
 .bn{border-radius:50%;position:absolute;left:0;top:0;touch-action:none;cursor:grab;will-change:transform;transition:transform .26s cubic-bezier(.25,.9,.32,1.04),opacity .24s,filter .18s}
@@ -112,7 +113,7 @@ button,input{font-family:inherit;font-size:inherit;color:inherit}
 .md{width:100%;max-width:400px;max-height:88dvh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .md-hd{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .md-hd h3{margin:0;font-size:min(1.22em,23px)}
-.md-hd .bt{padding:6px 10px;font-size:17px}
+.md-hd .bt{margin-left:auto;padding:6px 10px;font-size:17px}
 .md>h3{margin:0}
 .set-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(138,100,59,.24)}
 .set-r:last-of-type{border-bottom:0}
@@ -161,6 +162,7 @@ button,input{font-family:inherit;font-size:inherit;color:inherit}
 </section>
 </div>
 <div class="ov" id="ov-how"><div class="card md" id="md-how"></div></div>
+<div class="ov" id="ov-strip"><div class="card md" id="md-strip"></div></div>
 <div class="ov" id="ov-set"><div class="card md" id="md-set"></div></div>
 <div class="ov" id="ov-rst"><div class="card md" id="md-rst"></div></div>
 <script>
@@ -172,9 +174,9 @@ const BACK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 const BULB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0 0 12 3z"/></svg>';
 const THREAD=(w,h)=>`<svg width="${w}" height="${h}" viewBox="0 0 80 18" fill="none"><path d="M3 12C18 3 34 15 52 6C62 1 70 11 77 7" stroke="#d9a426" stroke-width="3.2" stroke-linecap="round"/><path d="M3 12C18 3 34 15 52 6C62 1 70 11 77 7" stroke="#fff3c4" stroke-width="1" stroke-dasharray="4 5" stroke-linecap="round"/></svg>`;
 const T={
-en:{play:'Play',levels:'Levels',how:'How to play',set:'Settings',back:'Back',hint:'Hint',lv:'Level',not:'not',and:' and ',or:' or ',but:', but ',exc:'all except',oth:'all the rest',c:['red','blue','yellow','green','purple','ivory'],s:['round','square','flowers','hearts'],z:['small','big'],r:['plain','ridged'],h:'with {n} holes',nh:'not with {n} holes',win:'All sorted!',gold:'Gold thread!',ret:'Handed back: {n}',ret0:'None handed back!',next:'Next level',again:'Play again',doneAll:'All 24 levels done!',leg:'Gold thread: at most 3 buttons handed back',lang:'Language',auto:'Auto',snd:'Sound',vol:'Volume',vib:'Vibration',big:'Large text',rst:'Reset progress',rstQ:'Really clear all finished levels and gold threads?',can:'Cancel',ok:'Reset',cls:'Close',on:'On',off:'Off',ht:['Drag a button to a jar. Or tap the button, then the jar.','Every jar has a secret rule. If the button fits, it drops in.','If not, it comes back, and a pale copy stays under the jar.','When all the buttons are in, the jars show their rules.'],alt:{'&s3c0':'red hearts','!&z0s1':'all except small square ones'}},
-pl:{play:'Graj',levels:'Poziomy',how:'Jak grać',set:'Ustawienia',back:'Wstecz',hint:'Podpowiedź',lv:'Poziom',not:'nie',and:' i ',or:' lub ',but:', ale ',exc:'wszystkie oprócz',oth:'cała reszta',c:['czerwone','niebieskie','żółte','zielone','fioletowe','kremowe'],s:['okrągłe','kwadratowe','kwiatki','serduszka'],z:['małe','duże'],r:['gładkie','karbowane'],h:'z {n} dziurkami',nh:'nie z {n} dziurkami',win:'Wszystko na miejscu!',gold:'Złota nitka!',ret:'Wróciło guzików: {n}',ret0:'Żaden nie wrócił!',next:'Dalej',again:'Jeszcze raz',doneAll:'Wszystkie 24 poziomy za tobą!',leg:'Złota nitka: wróciły najwyżej 3 guziki',lang:'Język',auto:'Auto',snd:'Dźwięk',vol:'Głośność',vib:'Wibracje',big:'Duże litery',rst:'Wyczyść postępy',rstQ:'Na pewno usunąć wszystkie ukończone poziomy i złote nitki?',can:'Anuluj',ok:'Usuń',cls:'Zamknij',on:'Tak',off:'Nie',ht:['Przeciągnij guzik do słoika. Albo dotknij guzika, a potem słoika.','Każdy słoik ma tajną zasadę. Jeśli guzik pasuje, wpada do środka.','Jeśli nie, wraca, a pod słoikiem zostaje jego blady ślad.','Gdy wszystkie guziki trafią do słoików, poznasz ich zasady.'],alt:{'&s3c0':'czerwone serduszka','!&z0s1':'wszystkie oprócz małych kwadratowych'}},
-de:{play:'Spielen',levels:'Level',how:'So geht’s',set:'Einstellungen',back:'Zurück',hint:'Tipp',lv:'Level',not:'nicht',and:' und ',or:' oder ',but:', aber ',exc:'alle außer',oth:'alle anderen',c:['rot','blau','gelb','grün','lila','creme'],s:['rund','viereckig','Blumen','Herzen'],z:['klein','groß'],r:['glatt','geriffelt'],h:'mit {n} Löchern',nh:'nicht mit {n} Löchern',win:'Alles sortiert!',gold:'Goldfaden!',ret:'Zurückgegeben: {n}',ret0:'Keiner kam zurück!',next:'Weiter',again:'Nochmal',doneAll:'Alle 24 Level geschafft!',leg:'Goldfaden: höchstens 3 Knöpfe zurück',lang:'Sprache',auto:'Auto',snd:'Ton',vol:'Lautstärke',vib:'Vibration',big:'Große Schrift',rst:'Fortschritt löschen',rstQ:'Wirklich alle geschafften Level und Goldfäden löschen?',can:'Abbrechen',ok:'Löschen',cls:'Schließen',on:'An',off:'Aus',ht:['Zieh einen Knopf ins Glas. Oder tipp erst auf den Knopf, dann aufs Glas.','Jedes Glas hat eine geheime Regel. Passt der Knopf, fällt er hinein.','Wenn nicht, kommt er zurück, und unter dem Glas bleibt ein blasses Bild.','Sind alle Knöpfe verteilt, zeigen die Gläser ihre Regeln.'],alt:{'&s3c0':'rote Herzen','!s2':'keine Blumen','!s3':'keine Herzen','!&z0s1':'alle außer kleinen viereckigen'}}
+en:{play:'Play',levels:'Levels',how:'How to play',set:'Settings',back:'Back',strip:'Jar {n}: these came back',hint:'Hint',lv:'Level',not:'not',and:' and ',or:' or ',but:', but ',exc:'all except',oth:'all the rest',c:['red','blue','yellow','green','purple','ivory'],s:['round','square','flowers','hearts'],z:['small','big'],r:['plain','ridged'],h:'with {n} holes',nh:'not with {n} holes',win:'All sorted!',gold:'Gold thread!',ret:'Handed back: {n}',ret0:'None handed back!',next:'Next level',again:'Play again',doneAll:'All 24 levels done!',leg:'Gold thread: at most 3 buttons handed back',lang:'Language',auto:'Auto',snd:'Sound',vol:'Volume',vib:'Vibration',big:'Large text',rst:'Reset progress',rstQ:'Really clear all finished levels and gold threads?',can:'Cancel',ok:'Reset',cls:'Close',on:'On',off:'Off',ht:['Drag a button to a jar. Or tap the button, then the jar.','Every jar has a secret rule. If the button fits, it drops in.','If not, it comes back, and a pale copy stays under the jar. Tap it to see it large.','When all the buttons are in, the jars show their rules.'],alt:{'&s3c0':'red hearts','!&z0s1':'all except small square ones'}},
+pl:{play:'Graj',levels:'Poziomy',how:'Jak grać',set:'Ustawienia',back:'Wstecz',strip:'Słoik {n}: te wróciły',hint:'Podpowiedź',lv:'Poziom',not:'nie',and:' i ',or:' lub ',but:', ale ',exc:'wszystkie oprócz',oth:'cała reszta',c:['czerwone','niebieskie','żółte','zielone','fioletowe','kremowe'],s:['okrągłe','kwadratowe','kwiatki','serduszka'],z:['małe','duże'],r:['gładkie','karbowane'],h:'z {n} dziurkami',nh:'nie z {n} dziurkami',win:'Wszystko na miejscu!',gold:'Złota nitka!',ret:'Wróciło guzików: {n}',ret0:'Żaden nie wrócił!',next:'Dalej',again:'Jeszcze raz',doneAll:'Wszystkie 24 poziomy za tobą!',leg:'Złota nitka: wróciły najwyżej 3 guziki',lang:'Język',auto:'Auto',snd:'Dźwięk',vol:'Głośność',vib:'Wibracje',big:'Duże litery',rst:'Wyczyść postępy',rstQ:'Na pewno usunąć wszystkie ukończone poziomy i złote nitki?',can:'Anuluj',ok:'Usuń',cls:'Zamknij',on:'Tak',off:'Nie',ht:['Przeciągnij guzik do słoika. Albo dotknij guzika, a potem słoika.','Każdy słoik ma tajną zasadę. Jeśli guzik pasuje, wpada do środka.','Jeśli nie, wraca, a pod słoikiem zostaje jego blady ślad. Dotknij śladu, żeby go powiększyć.','Gdy wszystkie guziki trafią do słoików, poznasz ich zasady.'],alt:{'&s3c0':'czerwone serduszka','!&z0s1':'wszystkie oprócz małych kwadratowych'}},
+de:{play:'Spielen',levels:'Level',how:'So geht’s',set:'Einstellungen',back:'Zurück',strip:'Glas {n}: die kamen zurück',hint:'Tipp',lv:'Level',not:'nicht',and:' und ',or:' oder ',but:', aber ',exc:'alle außer',oth:'alle anderen',c:['rot','blau','gelb','grün','lila','creme'],s:['rund','viereckig','Blumen','Herzen'],z:['klein','groß'],r:['glatt','geriffelt'],h:'mit {n} Löchern',nh:'nicht mit {n} Löchern',win:'Alles sortiert!',gold:'Goldfaden!',ret:'Zurückgegeben: {n}',ret0:'Keiner kam zurück!',next:'Weiter',again:'Nochmal',doneAll:'Alle 24 Level geschafft!',leg:'Goldfaden: höchstens 3 Knöpfe zurück',lang:'Sprache',auto:'Auto',snd:'Ton',vol:'Lautstärke',vib:'Vibration',big:'Große Schrift',rst:'Fortschritt löschen',rstQ:'Wirklich alle geschafften Level und Goldfäden löschen?',can:'Abbrechen',ok:'Löschen',cls:'Schließen',on:'An',off:'Aus',ht:['Zieh einen Knopf ins Glas. Oder tipp erst auf den Knopf, dann aufs Glas.','Jedes Glas hat eine geheime Regel. Passt der Knopf, fällt er hinein.','Wenn nicht, kommt er zurück, und unter dem Glas bleibt ein blasses Bild. Tipp darauf, dann siehst du es groß.','Sind alle Knöpfe verteilt, zeigen die Gläser ihre Regeln.'],alt:{'&s3c0':'rote Herzen','!s2':'keine Blumen','!s3':'keine Herzen','!&z0s1':'alle außer kleinen viereckigen'}}
 };
 const PAT=[
 ['#c43e3b',10,45,'<rect width="4" height="10" fill="#ffe0db" fill-opacity=".62"/>'],
@@ -217,8 +219,8 @@ const LV=[
 const ALL=[];
 for(let c=0;c<6;c++)for(let s=0;s<4;s++)for(const h of[2,3,4])for(let z=0;z<2;z++)for(let r=0;r<2;r++)ALL.push({id:ALL.length,c,s,h,z,r});
 const rng=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}};
-let S={done:{},cfg:{lang:'auto',snd:1,vol:.7,vib:1,big:0}};
-try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object'){S.done=p.done||{};S.cfg=Object.assign(S.cfg,p.cfg||{})}}}catch(e){}
+let S={done:{},cfg:{lang:'auto',snd:1,vol:.7,vib:1,big:0},seen:0};
+try{const raw=localStorage.getItem(KEY);if(raw!==null){S.seen=1;const p=JSON.parse(raw);if(p&&typeof p==='object'){S.done=p.done||{};S.cfg=Object.assign(S.cfg,p.cfg||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const getLang=()=>{if(S.cfg.lang!=='auto')return S.cfg.lang;const ls=navigator.languages||[navigator.language||'en'];for(const l of ls){const k=String(l).toLowerCase().slice(0,2);if(k==='pl'||k==='de')return k;if(k==='en')return'en'}return'en'};
 let L=T[getLang()];
@@ -327,8 +329,9 @@ $('emb').innerHTML=bs.map((b,i)=>{const x=20+i*33,y=i%2?26:36;return`<g transfor
 }
 const lvTag=()=>{$('p-lv').innerHTML=`<span>${L.lv}</span><span>${cur.idx+1}/${LV.length}</span>`};
 function fitBar(){
-const b=$('p-top');b.classList.remove('slim','slim2','slim3');
-for(const c of['slim','slim2','slim3'])if(b.scrollWidth>b.clientWidth)b.classList.add(c);
+const b=$('p-top');b.classList.remove('slim','slim2');
+if(b.scrollWidth>b.clientWidth)b.classList.add('slim');
+if(b.scrollWidth>b.clientWidth)b.classList.replace('slim','slim2');
 }
 function syncTexts(){
 document.title=TITLE;
@@ -347,6 +350,7 @@ $('h-how').textContent=L.how;
 $('l-ttl').textContent=L.levels;
 $('leg').innerHTML=THREAD(46,12)+'<span>'+L.leg+'</span>';
 $('p-hint').innerHTML=BULB+'<span>'+L.hint+'</span>';
+$('p-hint').setAttribute('aria-label',L.hint);
 if(cur){
 lvTag();fitBar();
 if($('win').classList.contains('on')){renderWin();fitWin()}
@@ -372,8 +376,9 @@ lvTag();
 $('play').classList.remove('fin');
 const jw=$('jars');
 jw.innerHTML=lv.rs.map((x,j)=>`<div class="jar-col"><div class="jar" id="jar${j}" data-j="${j}"><div class="j-lid"></div><div class="j-rim"></div><div class="j-body"><div class="j-pile" id="pile${j}"></div><div class="j-tag"><div class="j-no">${j+1}</div><div class="w-ico">${rIco(x)}</div></div></div></div><div class="strip" id="str${j}">${NO}</div></div>`).join('');
-jw.querySelectorAll('.jar-col').forEach((el,j)=>el.addEventListener('click',()=>{
+jw.querySelectorAll('.jar-col').forEach((el,j)=>el.addEventListener('click',e=>{
 if(sel!==null){const b=cur.btns.find(o=>o.id===sel&&!o.done);if(b)tryPut(b,j)}
+else if(e.target.closest('.strip')&&rej[j].size)openStrip(j);
 }));
 const tb=$('table');
 tb.querySelectorAll('.bn').forEach(e=>e.remove());
@@ -522,12 +527,12 @@ save();
 winT=setTimeout(finishLv,360);
 }
 }else{
-errs++;
 snd('no');vib([12,35,12]);
 je.classList.remove('wob');void je.offsetWidth;je.classList.add('wob');
 setTf(el,tx*.35+b.x*.65,Math.max(-24,ty*.28+b.y*.72),1.05,b.rot);
 setTimeout(()=>{if(!b.done)setTf(el,b.x,b.y,1,b.rot)},150);
 if(!rej[j].has(b.id)){
+errs++;
 rej[j].add(b.id);
 const st=$('str'+j);
 const sh=st.querySelector('.st-hint');if(sh)sh.remove();
@@ -575,6 +580,12 @@ $('w-card').innerHTML=`<div class="w-hd"><h3>${LV.every((_,k)=>S.done[k]!==undef
 $('w-rep').onclick=()=>{snd('pick');startLv(i)};
 $('w-nxt').onclick=()=>{snd('pick');if(last){renderGrid();showScr('lvs')}else startLv(i+1)};
 }
+function openStrip(j){
+$('md-strip').innerHTML=`<div class="md-hd"><h3>${fmt(L.strip,j+1)}</h3><button class="bt sm" id="bc">${L.cls}</button></div><div class="copies">${$('str'+j).innerHTML}</div>`;
+$('bc').onclick=()=>closeOv('ov-strip');
+$('app').inert=true;
+$('ov-strip').classList.add('on');
+}
 function openHow(){
 const jar=(x,y,w,h)=>`<rect x="${x+4}" y="${y-5}" width="${w-8}" height="6" rx="3" fill="#fff" stroke="#3b2616" stroke-width="1.6"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#d5e9e5" stroke="#3b2616" stroke-width="2.2"/>`;
 const bt=(c,s,h,r,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${btnSvg({c,s,h,r},9,1).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
@@ -586,8 +597,14 @@ jar(8,8,32,25)+`<rect x="4" y="36" width="40" height="19" rx="5" fill="#cbb492" 
 jar(12,14,52,39)+`<rect x="16" y="4" width="44" height="11" rx="4" fill="#d9a426" stroke="#6b4710" stroke-width="2"/><rect x="21" y="23" width="34" height="22" rx="5" fill="#fff5df" stroke="#8a643b" stroke-width="1.6"/><circle transform="translate(38 34) scale(.42)" r="20" fill="url(#p1)" stroke="#3b2616" stroke-width="2.8"/>`
 ];
 $('md-how').innerHTML=`<div class="md-hd"><h3>${L.how}</h3><button class="bt sm" id="hc">${L.cls}</button></div>`+L.ht.map((t,i)=>`<div class="htp"><svg viewBox="0 0 76 56">${sv[i]}</svg><p>${t}</p></div>`).join('');
-$('hc').onclick=()=>{$('ov-how').classList.remove('on')};
+$('hc').onclick=()=>closeOv('ov-how');
+$('app').inert=true;
 $('ov-how').classList.add('on');
+}
+function closeOv(id){
+$(id).classList.remove('on');
+if(id==='ov-how'||id==='ov-strip')$('app').inert=false;
+if(id==='ov-how'&&!S.seen){S.seen=1;save()}
 }
 function openSet(){
 const c=S.cfg;
@@ -622,9 +639,10 @@ $('h-set').onclick=$('l-set').onclick=$('p-set').onclick=()=>{snd('pick');openSe
 $('l-back').onclick=()=>{snd('pick');showScr('home')};
 $('p-back').onclick=()=>{snd('pick');clearTimeout(winT);renderGrid();showScr('lvs')};
 $('p-hint').onclick=doHint;
-['ov-how','ov-set','ov-rst'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).classList.remove('on')}));
+['ov-how','ov-strip','ov-set','ov-rst'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)closeOv(id)}));
 window.addEventListener('resize',()=>{if($('play').classList.contains('on')&&cur){fitBar();fitWin();placeBtns(false)}});
 applyBig();renderEmblem();syncTexts();
+if(!S.seen)openHow();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});}</script>
 <!--tps-feedback-->
