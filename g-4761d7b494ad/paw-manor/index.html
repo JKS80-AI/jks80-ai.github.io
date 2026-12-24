@@ -47,6 +47,7 @@ header{height:44px;flex:none;width:100%;display:flex;align-items:center;padding:
 header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
 #wallet{display:flex;gap:6px;align-items:center;padding:6px 15px;position:relative;border-radius:18px;background:#edd4a1}
 #wallet:after{border-color:#b48850;inset:3px}
+@media(max-width:340px){#wallet{padding:6px 9px}}
 #room{width:100%;position:relative;flex:1;min-height:0}
 #tabs{display:flex;justify-content:center;gap:8px;padding:3px 0 7px;flex:none}
 #tabs button{min-width:106px;padding:6px 21px}
@@ -1148,6 +1149,7 @@ const text={
   "moveCopied":["Kod skopiowany.","Code copied.","Code kopiert."],
   "moveCopyFail":["Kopiowanie się nie udało. Kod jest w polu: zaznacz go i skopiuj.","Copying didn't work. The code is in the field: select it and copy it.","Kopieren hat nicht geklappt. Der Code steht im Feld: markiere und kopiere ihn."],
   "movePasteHint":["Przytrzymaj palec na polu i wybierz Wklej. Potem dotknij: Wklej kod.","Press and hold the field and choose Paste. Then tap: Paste code.","Halte das Feld gedrückt und wähle Einfügen. Tippe dann auf: Code einfügen."],
+  "moveStoreFail":["Telefon nie zapisał postępów. Nic się nie zmieniło.","The phone couldn't save it. Nothing has changed.","Das Handy konnte es nicht speichern. Nichts wurde geändert."],
   "moveBad":["Ten kod nie pasuje. Skopiuj go jeszcze raz, w całości.","This code doesn't fit. Copy it again, all of it.","Dieser Code passt nicht. Kopiere ihn noch einmal vollständig."],
   "moveAsk":["Wczytać postępy z kodu?","Load the progress from the code?","Fortschritt aus dem Code laden?"],
   "moveInfo":["W kodzie: poziom {n}. Postępy zapisane tutaj zostaną zastąpione.","In the code: level {n}. The progress saved here will be replaced.","Im Code: Level {n}. Der hier gespeicherte Fortschritt wird ersetzt."],
@@ -1650,7 +1652,7 @@ function lang(){
 const DOG = 'Rana';
 function cleanDog(raw){
   if(typeof raw!=='string') return '';
-  const clean=raw.normalize('NFC').replace(/[^\p{L}\p{N} .'’-]/gu,'').replace(/ +/g,' ').trim();
+  const clean=raw.normalize('NFC').replace(/[^\p{L}\p{N} .'’-]/gu,'').normalize('NFC').replace(/ +/g,' ').trim();
   const name=[...clean].slice(0,12).join('').trim();
   return name!==DOG&&/[\p{L}\p{N}]/u.test(name)?name:'';
 }
@@ -1879,7 +1881,10 @@ function syncAttempt(s){
 }
 function write(){
   syncAttempt(save);
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));return true;}catch(e){return false;}
+}
+function readable(){
+  try{localStorage.getItem(SAVE_KEY);return true;}catch(e){return false;}
 }
 function checksum(body){
   let h=0x811c9dc5;
@@ -1896,16 +1901,18 @@ function code(){
   return CODE_TAG+'-'+checksum(body)+'-'+body;
 }
 function readCode(text){
-  if(typeof text!=='string'||text.length>CODE_MAX) return null;
+  if(typeof text!=='string') return null;
   try{
-    const line=text.replace(/[\s\u200b-\u200d\u2060\ufeff]/g,'');
+    const line=text.replace(/[\s\p{Cf}]/gu,'');
+    if(line.length>CODE_MAX) return null;
     const parts=/^TPC1-([0-9a-f]{8})-([A-Za-z0-9+\/]+)$/.exec(line);
     if(!parts||checksum(parts[2])!==parts[1]||parts[2].length%4===1) return null;
     const bytes=Uint8Array.from(atob(parts[2]),c=>c.charCodeAt(0));
     return checked(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
   }catch(e){return null;}
 }
-let pendingSave=null,clipRequest=0;
+// ownCode: this phone's code, left in the field by a failed copy; Paste must not take it for the other phone's.
+let pendingSave=null,clipRequest=0,ownCode='';
 function moveCard(clear){
   clipRequest++;
   pendingSave=null;
@@ -1939,7 +1946,7 @@ async function copyCode(){
   }
   if(request===clipRequest){
     if(copied){field.value='';field.blur();}
-    else field.scrollTop=0;
+    else {field.scrollTop=0;ownCode=field.value;}
     $('move-note').textContent=tr(copied?'moveCopied':'moveCopyFail');
   }
   return copied;
@@ -1948,6 +1955,7 @@ async function pasteCode(){
   const request=++clipRequest,field=$('move-field'),note=$('move-note');
   const hasText=t=>typeof t==='string'&&t.trim()!=='';
   let text=field.value;
+  if(ownCode&&text===ownCode) text='';
   if(!hasText(text)) try{text=await window.TwoPawsClip?.read();}catch(e){}
   if(!hasText(text)&&request===clipRequest) try{text=await navigator.clipboard.readText();}catch(e){}
   if(request!==clipRequest) return 'empty';
@@ -1971,8 +1979,15 @@ function takeSave(incoming){
   if(!incoming) return false;
   clipRequest++;
   pendingSave=null;
+  const before=save;
   save=incoming;
-  write();
+  if(!write()&&readable()){
+    // Storage works but refused this: keep the old progress and say so. No storage at all: play on in memory.
+    save=before;
+    moveCard(false);
+    $('move-note').textContent=tr('moveStoreFail');
+    return false;
+  }
   body.dataset.view=homeView();
   go(save.seen.intro||Object.keys(save.levels).length?'home':'title');
   settings();
