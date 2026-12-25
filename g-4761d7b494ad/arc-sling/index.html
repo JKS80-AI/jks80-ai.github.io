@@ -299,6 +299,8 @@
       opacity: 0;
       pointer-events: none;
       transform: scale(0.98);
+      visibility: hidden; /* after the fade: no keyboard or screen reader inside a closed panel */
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
     }
 
     .card {
@@ -1645,6 +1647,7 @@
           fillEl.style.width = '0%';
 
           const iv = setInterval(() => {
+            if (document.hidden) return; // nobody is looking: the revive waits for the player
             elapsed += 50;
             const left = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
             timerEl.textContent = String(left);
@@ -1720,6 +1723,10 @@
             this.ctx.resume().catch(() => {});
           }
           return this.ctx;
+        }
+
+        suspend() {
+          if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
         }
 
         applyGain() {
@@ -2098,6 +2105,7 @@
       let orbitDir = 1;
       let orbitSpeed = 440;
       let orbitHoldTime = 0;
+      let ricoNode = null;       // node whose ricochet was already paid during this hold
 
       // =========================================================================
       // 4. RESIZE & INIT
@@ -2121,6 +2129,7 @@
           const sc = (arr) => { for (const o of arr) o.x *= k; };
           sc(nodes); sc(gates); sc(beacons); sc(particles); sc(shockwaves); sc(floats);
           core.x *= k;
+          orbitRadius = Math.max(44, orbitRadius * k);
           for (const t of core.trail) t.x *= k;
         }
       }
@@ -2742,13 +2751,14 @@
             // Safe Cyan Reflector Ricochet!
             core.x = hitLeft ? WALL_MARGIN + core.r + 1 : W - WALL_MARGIN - core.r - 1;
             core.vx = hitLeft ? Math.abs(core.vx) * 1.05 + 80 : -Math.abs(core.vx) * 1.05 - 80;
-            if (activeNode) releaseTether();
-            const pts = 75 * multiplier;
+            const paid = activeNode !== null && activeNode === ricoNode; // still the same hold: bounce, but no more points
+            if (activeNode) { ricoNode = activeNode; releaseTether(); }
+            const pts = paid ? 0 : 75 * multiplier;
             bonusScore += pts;
             unbankedBonus += pts;
             sound.playRicochet();
             spawnParticles(hitLeft ? WALL_MARGIN : W - WALL_MARGIN, core.y, '#00f0ff', 12, 220);
-            spawnFloat(core.x + (hitLeft ? 48 : -48), core.y - 10, 'fRico', '#00f0ff', pts);
+            if (!paid) spawnFloat(core.x + (hitLeft ? 48 : -48), core.y - 10, 'fRico', '#00f0ff', pts);
           } else {
             const bounce = hitLeft ? 280 : -280;
             core.x = hitLeft ? WALL_MARGIN + core.r + 2 : W - WALL_MARGIN - core.r - 2;
@@ -3492,6 +3502,7 @@
           holdPointerId = e.pointerId;
         }
         isHolding = true;
+        ricoNode = null;
         engageTether();
       }
 
@@ -3517,6 +3528,26 @@
       let goPressOk = false;
       gameoverOverlay.addEventListener('pointerdown', () => { goPressOk = true; }, true);
       gameoverOverlay.addEventListener('click', (e) => { if (!goPressOk && e.detail !== 0) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+      // The second tap of a double tap on a closing panel must not press a button of the panel under it
+      // (DONE in the shop could hit a paid revive, BUY could pick another look).
+      let panelClosedAt = -1000;
+      let lastTapX = -1000, lastTapY = -1000;
+      let justClosed = false; // the last tap closed a panel
+      const panelWatch = new MutationObserver((list) => {
+        for (const m of list) {
+          if (!/\bhidden\b/.test(m.oldValue || '') && m.target.classList.contains('hidden')) { panelClosedAt = performance.now(); justClosed = true; }
+        }
+      });
+      document.querySelectorAll('.overlay').forEach(o => panelWatch.observe(o, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }));
+      document.addEventListener('click', (e) => {
+        if (e.detail === 0) return; // keyboard or screen reader
+        const again = justClosed && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40; // same spot: a double tap, not a new choice
+        justClosed = false;
+        lastTapX = e.clientX;
+        lastTapY = e.clientY;
+        if (again && performance.now() - panelClosedAt < 350 && e.target.closest('.overlay')) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
 
       // Desktop Spacebar Support
       window.addEventListener('keydown', (e) => {
@@ -3562,6 +3593,7 @@
 
       document.getElementById('btn-mute').addEventListener('click', () => {
         sound.toggleMute();
+        sound.unlock();
         opts.sound = !sound.muted;
         saveOpts();
         updateMuteUI();
@@ -3703,6 +3735,7 @@
       function closeOptions() {
         if (optionsOverlay.classList.contains('hidden')) return;
         optionsOverlay.classList.add('hidden');
+        sound.unlock();
         if (modeBeforeOpt === 'PLAYING' && mode === 'PAUSED') {
           mode = 'PLAYING';
           // finger may have been lifted while paused: don't leave the core orbiting hands-free
@@ -4021,7 +4054,15 @@
       function commitIfRunning() {
         if (mode === 'PLAYING' || mode === 'PAUSED') commitRunStats();
       }
-      document.addEventListener('visibilitychange', () => { if (document.hidden) commitIfRunning(); });
+      // A call, a dark screen or another app: pause on the options screen, forget the hold (its lift may never arrive), go silent
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) { if (sound.ctx) sound.unlock(); return; }
+        commitIfRunning();
+        isHolding = false;
+        holdPointerId = null;
+        if (mode === 'PLAYING') openOptions();
+        sound.suspend();
+      });
       window.addEventListener('pagehide', commitIfRunning);
 
       // Home-screen icon for iOS (apple-touch-icon needs a PNG, so draw one at boot)
