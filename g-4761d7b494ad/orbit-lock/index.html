@@ -58,7 +58,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 10px 6px;
+    padding: max(12px, env(safe-area-inset-top)) 10px 6px;
     z-index: 2;
   }
   .brand {
@@ -150,7 +150,7 @@
     text-align: center;
     font-size: .75rem;
     color: var(--muted);
-    padding: 4px 16px 14px;
+    padding: 4px 16px max(14px, env(safe-area-inset-bottom));
     min-height: 32px;
     z-index: 2;
   }
@@ -165,10 +165,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
     z-index: 10;
     opacity: 1;
     transition: opacity 0.2s ease;
+  }
+  .overlay .card {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
   }
   .overlay.hidden {
     opacity: 0;
@@ -231,7 +237,7 @@
     height: 100%;
     max-width: none;
     max-height: none;
-    padding: 16px;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     border: 0;
     color: var(--text);
     background: #060912cc;
@@ -242,10 +248,6 @@
   }
   dialog.overlay .card {
     max-width: 378px;
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
     padding: 0 14px 4px;
     border-color: #31405b;
   }
@@ -475,7 +477,7 @@
   #resetTitle { color: var(--text); }
   #confirmResetBtn { color: var(--amber); border-color: #ffab0066; }
   @media (max-height: 740px) {
-    #settingsOverlay { padding: 8px 12px; }
+    #settingsOverlay { padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
     #settingsOverlay .card { padding-bottom: 8px; }
     #settingsOverlay .help-heading { padding: 5px 0; }
     .language-label { padding: 5px 0 6px; gap: 4px; }
@@ -483,6 +485,25 @@
     .setting-row { min-height: 46px; padding: 4px 0; }
     .volume-label, #difficultyLabel, .settings-actions { padding-top: 6px; }
     #difficultyNote { margin: 4px 0 7px; }
+  }
+  /* Narrow screens (a large display size): the buttons may use a second row. */
+  @media (max-width: 350px) {
+    .brand { letter-spacing: 0; }
+    header { flex-wrap: wrap; }
+  }
+  /* Phone on its side: texts and buttons left, rings over the full height on the right. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #app {
+      max-width: none;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    }
+    header { flex-wrap: wrap; }
+    .hud { grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 2px 10px 4px; }
+    .stat { padding: 2px 4px; }
+    .stage { grid-column: 2; grid-row: 1 / -1; }
   }
   :focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
 </style>
@@ -951,8 +972,9 @@
       masterGain.connect(audioCtx.destination);
       syncSound();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
+    // iPhones also use 'interrupted' (a call, an alarm).
+    if (audioCtx && audioCtx.state !== 'running') {
+      audioCtx.resume()?.catch(() => {});
     }
   }
 
@@ -1025,7 +1047,8 @@
     pointerId: null,
     ringIdx: -1,
     lastAngle: 0,
-    accum: 0
+    accum: 0,
+    lastDir: 0
   };
 
   for (const group of document.querySelectorAll('.difficulty')) {
@@ -1065,7 +1088,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx = width / 2;
     cy = height / 2;
-    maxRadius = Math.min(width, height) * 0.41;
+    // Leave 35 px around the rings for the lamps, also on small screens.
+    const size = Math.min(width, height);
+    maxRadius = Math.min(size * 0.41, Math.max(size * 0.3, size / 2 - 35));
   }
 
   window.addEventListener('resize', resize);
@@ -1376,6 +1401,8 @@
 
   canvas.addEventListener('pointerdown', (e) => {
     if (isTransitioning || gameOver) return;
+    // A second finger must not take the ring away from the first.
+    if (drag.active && e.pointerId !== drag.pointerId && canvas.hasPointerCapture(drag.pointerId)) return;
     initAudio();
     const pos = getPointerPos(e);
     const rIdx = hitTestRing(pos.x, pos.y);
@@ -1386,6 +1413,7 @@
     drag.ringIdx = rIdx;
     drag.lastAngle = Math.atan2(pos.y - cy, pos.x - cx);
     drag.accum = 0;
+    drag.lastDir = 0;
   });
 
   canvas.addEventListener('pointermove', (e) => {
@@ -1399,10 +1427,12 @@
     drag.accum += delta;
 
     const stepAngle = (Math.PI * 2) / numSlots;
-    const threshold = stepAngle * 0.62;
+    const dir = drag.accum > 0 ? 1 : -1;
+    // Turning back in the same drag needs more, so a thumb rolling back costs no move.
+    const threshold = stepAngle * (dir === -drag.lastDir ? 0.85 : 0.62);
     if (Math.abs(drag.accum) >= threshold) {
-      const dir = drag.accum > 0 ? 1 : -1;
       drag.accum -= dir * stepAngle;
+      drag.lastDir = dir;
       applyStep(drag.ringIdx, dir, true);
     }
   });
@@ -1415,6 +1445,11 @@
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+
+  // After an interruption any tap brings the sound back.
+  window.addEventListener('touchend', () => {
+    if (audioCtx && settings.sound) initAudio();
+  });
 
   // UI Buttons
   document.getElementById('startBtn').addEventListener('click', () => {
