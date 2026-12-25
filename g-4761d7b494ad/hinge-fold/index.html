@@ -11,8 +11,8 @@
 <title>Elbow Room</title>
 <style>
 :root{--bg:#151821;--panel:#1f2432;--ink:#eef1f6;--muted:#8d96ad;--accent:#ffb703;--bad:#ef476f;--ok:#06d6a0;--cell:#252b3b;--wall:#424c63;--hole:#0b0d13;--tile:#d7dee9;--tile2:#bac5d6;--hinge:#ffb703}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 #app{max-width:430px;height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 14px;gap:8px}
 .screen{display:none;flex:1;flex-direction:column;min-height:0}
 .screen.on{display:flex}
@@ -21,7 +21,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 .btn.pri{background:var(--accent);color:#1a1400}
 .btn.on{outline:2px solid var(--accent);color:var(--accent)}
 .btn:disabled{opacity:.38;pointer-events:none}
-#title{align-items:center;justify-content:center;text-align:center;gap:18px;padding:12px}
+#title{align-items:center;text-align:center;gap:18px;padding:12px;overflow-y:auto}
+/* Centres like justify-content, but a screen too short for it scrolls from its top. */
+#title::before,#title::after{content:"";margin:auto}
+#title>*{flex-shrink:0}
 #logo{font-size:64px;font-weight:900;letter-spacing:4px;line-height:1;color:var(--ink);text-shadow:0 6px 0 #0c0e14;padding-block:12px;margin-block:-12px}
 #logo span{color:var(--accent)}
 .sub{color:var(--muted);font-size:0.9375rem;max-width:290px;line-height:1.4}
@@ -38,13 +41,14 @@ canvas{display:block;border-radius:14px;touch-action:none}
 .bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .dir{display:flex;gap:6px;flex:1}
 .dir .btn{flex:1;font-size:0.875rem;padding:0 4px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:auto;padding:4px 0;flex:1;align-content:start}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:auto;overscroll-behavior:contain;padding:4px 0;flex:1;align-content:start}
 .lv{min-height:60px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:800;font-size:1.125rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative}
 .lv.done{background:#22303c;outline:1px solid #06d6a055}
 .lv .st{font-size:0.6875rem;color:var(--accent);letter-spacing:1px}
 .lv.lock{opacity:.4}
-.overlay{position:fixed;inset:0;background:rgba(10,12,18,.76);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.overlay{position:fixed;inset:0;background:rgba(10,12,18,.76);display:none;padding:18px;z-index:20;overflow-y:auto}
 .overlay.on{display:flex}
+.overlay .card{margin:auto}
 .card{width:100%;max-width:340px;background:var(--panel);border-radius:18px;padding:20px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px}
 .bigStars{font-size:2.125rem;color:var(--accent);letter-spacing:6px}
 .msg{color:var(--muted);font-size:0.875rem;line-height:1.35}
@@ -55,7 +59,7 @@ canvas{display:block;border-radius:14px;touch-action:none}
 .miniIcon{font-size:1.125rem;line-height:1}
 #titleHelp{padding:0 4px;color:var(--accent);border:1px solid #ffb70380}
 #gameHelp{color:var(--accent);font-size:1.25rem}
-#titleHelp span:first-child{border:2px solid;border-radius:50%;width:23px;line-height:19px;font-size:1rem;flex-shrink:0}
+#titleHelp span:first-child{border:2px solid;border-radius:50%;width:max(23px,1.15em);line-height:max(19px,.95em);font-size:1rem;flex-shrink:0}
 html.large{font-size:125%}
 .titleTools{width:100%;max-width:290px}
 .row .gear,.gear{flex:0 0 48px;min-height:46px;color:var(--accent);border:1px solid #ffb70380;padding:0}
@@ -72,20 +76,22 @@ html.large{font-size:125%}
 .card .pri{background:var(--accent)}
 #yesReset,#resetProgress{color:#ffabbc}
 .settingsBody{overflow:auto;overscroll-behavior:contain;padding:12px 14px 14px;font-weight:650;font-size:.9375rem}
-:is(.segments,#difficultyOptions){display:grid;background:var(--bg);border-radius:12px;padding:3px;margin:6px 0}
-.segments{grid-template-columns:auto auto auto auto}
+:is(.segments,#difficultyOptions){background:var(--bg);border-radius:12px;padding:3px;margin:6px 0}
+.segments{display:flex;flex-wrap:wrap}
+.segments button{flex:1 0 auto}
 #difficultyLabel{margin-top:10px}
-#difficultyOptions{grid-template-columns:1fr 1fr}
+#difficultyOptions{display:grid;grid-template-columns:1fr 1fr}
 #difficultyNote{font:400 max(12px,.6875rem)/1.35 Calibri,system-ui,sans-serif;font-size-adjust:ch-width .5;color:#afb9ce;text-align:center;letter-spacing:-.028em;margin-inline:-8px}
 :is(.segments,#difficultyOptions) button{background:transparent;color:var(--ink);font:inherit;font-size:.8125rem;border:0;border-radius:9px;min-height:44px;cursor:pointer;padding:0 3px}
 :is(.segments,#difficultyOptions) [aria-pressed=true]{color:#1a1400;background:var(--accent)}
 .setting{display:flex;align-items:center;text-align:left;justify-content:space-between;width:100%;min-height:50px;gap:10px;font:inherit;color:inherit;border:0;border-bottom:1px solid #384158;padding:3px 0;background:none;cursor:pointer}
 .setting[role=switch]::after{content:"";flex:none;width:44px;height:26px;border-radius:20px;background:radial-gradient(circle at 13px center,var(--ink) 9px,transparent 10px),#505b74}
 .setting[aria-checked=true]::after{background:radial-gradient(circle at 31px center,#241b00 9px,transparent 10px),var(--accent)}
+.volume{flex-wrap:wrap}
 .setting:disabled{color:#a0abc1;cursor:default}
 .setting:disabled::after{opacity:.42}
 #unsupported:not([hidden]){display:block;font-weight:400;font-size:.8125rem;line-height:1.3}
-#volume{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+#volume{flex:1 1 90px;min-width:0;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
 #volumeValue{min-width:3em;font-variant-numeric:tabular-nums;color:var(--accent);text-align:right}
 .settingsBody .btn{width:100%;margin-top:10px}
 #settingsHelp{color:var(--accent)}
@@ -108,6 +114,19 @@ dialog h2{font-size:1.25rem;letter-spacing:.7px;font-weight:900;margin:0;color:v
 #helpSteps .arrow{fill:none;stroke:var(--accent);stroke-width:2.6}
 @media(max-height:680px){
   #helpSteps li{padding:9px 0}
+}
+/* A phone on its side: board left at full height, everything else in a column on the right. */
+@media(orientation:landscape) and (max-height:500px){
+  #app{max-width:900px}
+  #game.on{display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) minmax(250px,42%);column-gap:12px}
+  #game>*{grid-column:2}
+  #boardWrap{grid-column:1;grid-row:1/-1}
+  #game .bar{align-self:end}
+  #gTitle{grid-row:2;grid-column:1/-1}
+  #gHint{grid-row:3}
+  #gMute{grid-area:1/4}
+  #gameSettings{grid-area:1/5}
+  #game .top{margin-bottom:4px}
 }
 </style>
 </head>
@@ -381,10 +400,19 @@ function initAudio(){
       syncGain();
     }
   }
-  if (actx && actx.state === 'suspended') actx.resume().catch(()=>{});
+  // Safari also has 'interrupted' (a call, the lock screen).
+  if (actx && actx.state !== 'running') actx.resume().catch(()=>{});
 }
 function tone(freq, dur, type='triangle', vol=0.09, slide=0){
   if (muted || !actx) return;
+  if (actx.state !== 'running'){
+    // The clock stands still: notes set now would pile up and sound together later.
+    const asked = performance.now();
+    actx.resume().then(() => {
+      if (actx.state === 'running' && performance.now() - asked < 400) tone(freq, dur, type, vol, slide);
+    }).catch(()=>{});
+    return;
+  }
   const t = actx.currentTime;
   const o = actx.createOscillator();
   const g = actx.createGain();
@@ -959,6 +987,7 @@ let moves = 0;
 let swingDir = 1; // +1 CW, -1 CCW
 let anim = null; // {sIdx, hIdx, dir, t0, from, to}
 let lastHinge = null;
+let press = null; // {id, s, h}: the finger that is down on a pin
 let cellSize = 56, pad = 10, dpr = 1;
 
 function levelCopy(idx){
@@ -1097,6 +1126,7 @@ $('yesReset').onclick = () => {
 };
 
 function showScreen(name){
+  press = null;
   Object.values(screens).forEach(s => s.classList.remove('on'));
   screens[name].classList.add('on');
   if (name === 'select') renderSelect();
@@ -1187,11 +1217,11 @@ function layoutAndDraw(){
   const lv = LEVELS[current];
   if (!lv || !state) return;
   const wrap = $('boardWrap');
-  const maxW = Math.max(240, wrap.clientWidth - 4);
-  const maxH = Math.max(240, wrap.clientHeight - 4);
+  const maxW = wrap.clientWidth - 4;
+  const maxH = wrap.clientHeight - 4;
   pad = 10;
   cellSize = Math.floor(Math.min((maxW - pad*2) / lv.w, (maxH - pad*2) / lv.h));
-  cellSize = Math.max(40, Math.min(cellSize, 66));
+  cellSize = Math.max(16, Math.min(cellSize, 66)); // never taller than its place, or it covers the buttons
   const bw = lv.w * cellSize + pad*2;
   const bh = lv.h * cellSize + pad*2;
   dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1282,15 +1312,10 @@ function draw(now){
   // Compute animation angle
   let ang = 0;
   if (anim){
-    const p = Math.min(1, ((anim.pausedAt ?? now) - anim.t0) / ANIM_MS);
+    const p = Math.max(0, Math.min(1, ((anim.pausedAt ?? now) - anim.t0) / ANIM_MS));
     const ease = 1 - Math.pow(1 - p, 3);
     ang = ease * (Math.PI / 2) * anim.dir;
-    if (p >= 1 && anim.pausedAt == null){
-      state = anim.to;
-      anim = null;
-      updateHud();
-      checkEnd();
-    }
+    if (p >= 1 && anim.pausedAt == null) finishSwing();
   }
 
   // Strips
@@ -1363,6 +1388,13 @@ function draw(now){
   if (anim && anim.pausedAt == null) requestAnimationFrame(draw);
 }
 
+function finishSwing(){
+  state = anim.to;
+  anim = null;
+  updateHud();
+  checkEnd();
+}
+
 function outOfMoves(lv, count, difficulty){
   return difficulty === 'normal' && count >= lv.budget;
 }
@@ -1423,9 +1455,7 @@ function trySwing(sIdx, hIdx){
 }
 
 // Hit testing for hinges (generous touch radius >= 22px => 44px diameter)
-function onPointerDown(e){
-  if (anim) return;
-  initAudio();
+function pinAt(e){
   const rect = cv.getBoundingClientRect();
   const x = e.clientX - rect.left;
   const y = e.clientY - rect.top;
@@ -1440,10 +1470,24 @@ function onPointerDown(e){
       if (d < bestD){ bestD = d; best = {s:si, h:hi}; }
     }
   }
-  if (best) trySwing(best.s, best.h);
+  return best;
 }
 
-cv.addEventListener('pointerdown', onPointerDown);
+// A swing needs the finger to come up on the pin it went down on. Sliding off, or a
+// system gesture (pointercancel), makes no move.
+cv.addEventListener('pointerdown', e => {
+  if (anim || (press && !e.isPrimary)) return;
+  const pin = pinAt(e);
+  press = pin && {id:e.pointerId, ...pin};
+});
+cv.addEventListener('pointerup', e => {
+  if (press?.id !== e.pointerId) return;
+  const {s, h} = press, pin = pinAt(e);
+  press = null;
+  initAudio();
+  if (pin && pin.s === s && pin.h === h) trySwing(s, h);
+});
+cv.addEventListener('pointercancel', e => { if (press?.id === e.pointerId) press = null; });
 
 // Controls
 $('playBtn').onclick = () => {
@@ -1453,7 +1497,12 @@ $('playBtn').onclick = () => {
 };
 $('levelsBtn').onclick = () => { initAudio(); sfx.click(); showScreen('select'); };
 $('selBack').onclick = () => { sfx.click(); showScreen('title'); };
-$('gBack').onclick = () => { sfx.click(); showScreen('select'); };
+$('gBack').onclick = () => {
+  sfx.click();
+  if (anim) finishSwing(); // or its result would pop up over the level list
+  if (document.querySelector('.overlay.on')) return;
+  showScreen('select');
+};
 $('titleMute').onclick = toggleMute;
 $('selMute').onclick = toggleMute;
 $('gMute').onclick = toggleMute;
