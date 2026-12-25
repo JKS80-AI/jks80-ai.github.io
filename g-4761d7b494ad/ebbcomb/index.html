@@ -218,6 +218,9 @@ label.setting{border-top:2px dashed #dfc89b;min-height:54px}
   #cover #menu{inset:0 0 0 46%;width:auto;transform:none;padding:8px 12px 12px;gap:8px;
     grid-template-columns:1fr 1fr;align-content:safe center;overflow-y:auto}
   #menu,#menu *{touch-action:pan-y}
+  #cover #menu:has(.resume){grid-template-columns:1.35fr 1fr}
+  #btn-play.resume{font-size:min(1.5625rem,3.8vw);gap:4px}
+  :lang(de) #btn-play.resume{font-size:min(1.5625rem,calc(3.7vw - 5px))}
   #menu .day{grid-column:1/-1;height:auto;min-height:52px;padding-block:3px}
   #menu .day span{line-height:1.15}
   #menu #btn-howto{height:auto;line-height:1.1;gap:6px}
@@ -226,6 +229,7 @@ label.setting{border-top:2px dashed #dfc89b;min-height:54px}
 }
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:620px){
   .large #cover #menu{grid-template-columns:1fr}
+  .large #btn-play.resume{font-size:min(1.5625rem,5.4vw)}
   .large #menu .day b{display:none}
 }
 </style>
@@ -774,7 +778,7 @@ var SIM = (function(){
   const copy=obj=>JSON.parse(JSON.stringify(obj));
   const board=$('board'), chart=$('tide-chart'), card=$('tile-card');
   const badge=$('preview-badge'), coach=$('coach'), undo=$('btn-rewind');
-  let history=[], left=3, slack=-1, plan=null, walk=null, hints=null;
+  let history=[], moves=[], left=3, slack=-1, plan=null, walk=null, hints=null;
   let day=null, state=null, tile=0, across=0, ratio=1, animated=true, motion=null, inspected=null;
   const screen=()=>document.body.dataset.screen;
   const sideways=matchMedia('(orientation:landscape) and (max-height:500px) and (min-width:560px)');
@@ -783,6 +787,7 @@ var SIM = (function(){
   const messages={
     en:{
       tagline:'Gather finds. Beat the tide home.',play:'Play',first:'Play the first day',
+      resume:'Continue',resumeLabel:'Continue the day',
       days:{D1:'First Ebb',D2:'Spring Low',D3:'Crab Row'},best:'Best',soFar:'Best so far',
       ranks:['No marks yet','Paddler','Comber','Tide-reader','Low-water crown'],
       tide:'Tide',forecast:'Tide forecast',map:'Island map',hearts:'Hearts',bag:'Bag slots',
@@ -813,6 +818,7 @@ var SIM = (function(){
     },
     pl:{
       tagline:'Zbierz skarby. Zdąż przed falą.',play:'Graj',first:'Zacznij pierwszy dzień',
+      resume:'Graj dalej',resumeLabel:'Graj dalej, dokończ dzień',
       days:{D1:'Odpływ',D2:'Wielki odpływ',D3:'Szlak krabów'},best:'Rekord',soFar:'Twój rekord',
       ranks:['Jeszcze bez odznak','Plażowicz','Łowca skarbów','Znawca pływów','Korona odpływu'],
       tide:'Woda',forecast:'Wykres pływów',map:'Mapa wyspy',hearts:'Serca',bag:'Miejsca w torbie',
@@ -843,6 +849,7 @@ var SIM = (function(){
     },
     de:{
       tagline:'Hol die Schätze vor der Flut heim.',play:'Spielen',first:'Starte den ersten Tag',
+      resume:'Weiterspielen',resumeLabel:'Angefangenen Tag weiterspielen',
       days:{D1:'Erste Ebbe',D2:'Springebbe',D3:'Krabbenweg'},best:'Rekord',soFar:'Dein Rekord',
       ranks:['Noch kein Abzeichen','Wattläufer','Strandsammler','Gezeitenkenner','Krone der Ebbe'],
       tide:'Pegel',forecast:'Gezeitenkurve',map:'Inselkarte',hearts:'Herzen',bag:'Platz in der Tasche',
@@ -885,7 +892,7 @@ var SIM = (function(){
     words=messages[lang];
     for(const node of document.querySelectorAll('[data-text]')) node.textContent=words[node.dataset.text];
     const labels={
-      'btn-settings':'settings','btn-play':'first','btn-home':'home','btn-mute':'mute',
+      'btn-settings':'settings','btn-home':'home','btn-mute':'mute',
       'tide-chart':'forecast',board:'map','hud-hearts':'hearts','hud-bag':'bag','hud-home':'slack',
       'btn-wait':'waitLabel','btn-go':'goLabel','btn-rewind':'undo','btn-restart':'restartLabel',
       result:'result','btn-again':'againLabel','btn-next':'next','reset-progress':'reset',
@@ -961,25 +968,58 @@ var SIM = (function(){
 
   // SAVE
   const defaults={language:'auto',volume:100,vibration:true,largeText:false};
+  function replay(run){
+    if(!run || typeof run.day!=='string' || !Object.hasOwn(SIM.days,run.day)) return null;
+    const d=SIM.days[run.day], past=[];
+    if(!Number.isInteger(run.left) || run.left<0 || run.left>3 ||
+       !Array.isArray(run.moves) || run.moves.length>=d.forecast.length ||
+       (!run.moves.length && run.left===3)) return null;
+    if(run.hints!==null && (d.id!=='D1' || !Array.isArray(run.hints) || run.hints.length>4 ||
+       !run.hints.every(k=>['wade','pick','home','bank'].includes(k)))) return null;
+    let s=SIM.newState(d);
+    for(const command of run.moves){
+      if(typeof command!=='string' || !command.length || command.length>=d.forecast.length) return null;
+      past.push(s);
+      for(const a of command){
+        if(!SIM.legal(d,s,a).ok) return null;
+        s=SIM.step(d,s,a);
+        if(s.over) return null;
+      }
+    }
+    return {day:copy(d),state:s,history:past,moves:run.moves.slice(),left:run.left,
+      hints:run.hints && new Set(run.hints)};
+  }
   function readSave(){
     try {
       const v=JSON.parse(localStorage.getItem(SAVE_KEY));
       if (v && v.v===1 && typeof v.mute==='boolean' && v.best && typeof v.best==='object' &&
           !Array.isArray(v.best) && Object.keys(v.best).every(k=>
-            k.length && Number.isSafeInteger(v.best[k]) && v.best[k]>=0))
-        return {v:1,mute:v.mute,best:v.best,
+            k.length && Number.isSafeInteger(v.best[k]) && v.best[k]>=0)){
+        const data={v:1,mute:v.mute,best:v.best,
           language:['auto','en','pl','de'].includes(v.language)?v.language:defaults.language,
           volume:Number.isInteger(v.volume) && v.volume>=0 && v.volume<=100?v.volume:defaults.volume,
           vibration:typeof v.vibration==='boolean'?v.vibration:defaults.vibration,
           largeText:typeof v.largeText==='boolean'?v.largeText:defaults.largeText};
+        if(replay(v.run)) data.run=v.run;
+        else if('run' in v) writeSave(data);
+        return data;
+      }
     } catch (e) {}
     return {v:1,mute:false,best:{},...defaults};
   }
   const save=readSave();
+  let progressReset=false;
   // Whole day definitions loaded by the hook may carry their own ids.
   save.best=Object.assign(Object.create(null),save.best);
-  function writeSave(){
-    try { localStorage.setItem(SAVE_KEY,JSON.stringify(save)); } catch (e) {}
+  function writeSave(data=save){
+    try { localStorage.setItem(SAVE_KEY,JSON.stringify(data)); } catch (e) {}
+  }
+  function keepRun(){
+    if(screen()!=='play' || progressReset) return;
+    if(day && !state.over && (moves.length || left<3) && JSON.stringify(day)===JSON.stringify(SIM.days[day.id]))
+      save.run={day:day.id,moves:moves.slice(),left,hints:hints && [...hints]};
+    else delete save.run;
+    writeSave();
   }
 
   // SETTINGS
@@ -998,6 +1038,8 @@ var SIM = (function(){
     $('reset-cancel').onclick=()=>resetCard.close();
     $('reset-yes').onclick=()=>{
       save.best=Object.create(null);
+      progressReset=true;
+      delete save.run;
       writeSave();
       dayButtons();
       resetCard.close();
@@ -1732,12 +1774,16 @@ var SIM = (function(){
       else if(animated) walk.next=motion.start+motion.move;
     }while(walk && !animated);
   }
+  function beginCommand(){
+    history.push(state);
+    moves.push('');
+  }
   function go(){
     if(plan && screen()==='play' && !state.over){
       const actions=plan.actions;
       clearCard();
       if(actions.length){
-        history.push(state);
+        beginCommand();
         walk={actions};
         advance();
       }else draw(0);
@@ -1752,7 +1798,7 @@ var SIM = (function(){
     if(screen()!=='play' || state.over) return copy(state);
     walk=null;
     clearCard();
-    history.push(state);
+    beginCommand();
     resolve('.',true);
     return copy(state);
   }
@@ -1763,6 +1809,8 @@ var SIM = (function(){
       clearCard();
       left--;
       state=history.pop();
+      moves.pop();
+      progressReset=false;
       map=flooded(state);
       hud();
       if(hints) setCoach(state.tick?'':'start');
@@ -1795,17 +1843,19 @@ var SIM = (function(){
       draw(0);
       return {ok:false,reason:test.reason,state:copy(state)};
     }
-    history.push(state);
+    beginCommand();
     resolve(a);
     return {ok:true,reason:null,state:copy(state)};
   }
   function resolve(a,untilChange=false){
+    progressReset=false;
     const before=state, oldMap=map;
     const x=before.px+deltas[a][0], y=before.py+deltas[a][1];
     const wading=a!=='.' && SIM.water(day,before,x,y)==='wade';
     // A held wait has no intermediate player events. Draw just its last tick.
     do{
       state=SIM.step(day,state,a);
+      moves[moves.length-1]+=a;
     }while(untilChange && !state.over && state.hearts===before.hearts && state.tide===before.tide);
     sounds(a,wading);
     const sweep=state.ev.includes('swept'),full=state.ev.includes('full');
@@ -1816,6 +1866,7 @@ var SIM = (function(){
     if(state.over){
       pulse(25);
       save.best[day.id]=Math.max(save.best[day.id]||0,final());
+      delete save.run;
       writeSave();
     }
     const move=wading?220:110;
@@ -1844,8 +1895,9 @@ var SIM = (function(){
     // iPhones let a lifted finger start the sound, not one that has just landed.
     for(const type of ['pointerdown','pointerup','click']) document.addEventListener(type,enableSound,true);
     document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){ cancelHold();pointer=null; }
+      if(document.hidden){ cancelHold();pointer=null;keepRun(); }
     });
+    window.addEventListener('pagehide',keepRun);
     board.addEventListener('pointerdown',e=>{
       if(!e.isPrimary || e.button!==0 || screen()!=='play') return;
       if(walk){ walk=null; return; }
@@ -1877,7 +1929,7 @@ var SIM = (function(){
         if(k==='r') load(day); else act(a);
       }
     });
-    $('btn-play').onclick=()=>load('D1');
+    $('btn-play').onclick=()=>load('D1',save.run);
     for(const b of document.querySelectorAll('[data-day]')) b.onclick=()=>load(b.dataset.day);
     $('btn-mute').onclick=()=>setMuted(!save.mute);
     $('btn-home').onclick=home;
@@ -1921,6 +1973,10 @@ var SIM = (function(){
     icon($('btn-mute').querySelector('canvas'),'sound');
   }
   function dayButtons(){
+    const play=$('btn-play');
+    play.classList.toggle('resume',!!save.run);
+    play.querySelector('span').textContent=save.run?words.resume:words.play;
+    play.setAttribute('aria-label',save.run?words.resumeLabel:words.first);
     for(const b of document.querySelectorAll('[data-day]')){
       const d=SIM.days[b.dataset.day], best=save.best[d.id];
       const count=SIM.marksFor(d.best,best||0);
@@ -1941,15 +1997,24 @@ var SIM = (function(){
     pointer=null;
   }
   function home(){
+    keepRun();
     switchTo('title');clearCard();refresh();
   }
-  function load(id){
-    day=copy(typeof id==='string'?SIM.days[id]:id);
-    state=SIM.newState(day);
-    history=[];
-    left=3;
-    hints=day.id==='D1' && save.best.D1===undefined?new Set():null;
-    setCoach(hints?'start':'');
+  function load(id,run){
+    progressReset=false;
+    const restored=replay(run);
+    if(restored){
+      ({day,state,history,moves,left,hints}=restored);
+    }else{
+      if(save.run){ delete save.run;writeSave(); }
+      day=copy(typeof id==='string'?SIM.days[id]:id);
+      state=SIM.newState(day);
+      history=[];
+      moves=[];
+      left=3;
+      hints=day.id==='D1' && save.best.D1===undefined?new Set():null;
+    }
+    setCoach(hints && !restored?'start':'');
     $('day-name').textContent=dayName(day);
     switchTo('play');clearCard();refresh();
     return copy(state);
