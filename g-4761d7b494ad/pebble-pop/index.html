@@ -355,6 +355,12 @@
     box-shadow: 0 14px 36px rgba(26, 42, 60, 0.24);
     border: 1.5px solid rgba(180, 204, 226, 0.55);
   }
+  .overlay .modal {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
 
   .modal h2 {
     margin: 0 0 6px;
@@ -646,7 +652,7 @@
     line-height: 1.35;
   }
   @media (max-height: 680px) {
-    #settings { max-height: calc(100dvh - 16px); }
+    #settings { max-height: calc(100dvh - max(8px, env(safe-area-inset-top), env(safe-area-inset-bottom)) * 2); }
     #settings header { padding-block: 4px; }
     #settingsBody { padding-block: 6px 10px; }
     #settings .segments { margin-block: 4px; }
@@ -654,6 +660,12 @@
     #settings .btn-stack { gap: 5px; }
     #howTo li { padding-block: 6px; }
     #howTo li svg { flex-basis: 80px; height: 58px; }
+  }
+  /* A big display size leaves few CSS pixels, each of them bigger: buttons keep their real size. */
+  @media (max-width: 300px) {
+    .controls .icon-btn { width: 13.5vw; }
+    #wallet { font-size: 0.75rem; padding-inline: 3px; }
+    #helpers button { font-size: min(0.9375rem, 5.4vw); }
   }
   #choice { max-width: min(320px, 92vw); color: var(--ink); }
   #choice p { font-size: 1rem; color: #465e75; }
@@ -716,6 +728,8 @@
     .rotate-lock {
       display: flex;
     }
+    /* An open dialog sits above everything, so it steps aside until the phone is upright. */
+    dialog[open] { display: none !important; }
   }
 </style>
 </head>
@@ -1214,7 +1228,8 @@
           master.connect(ac.destination);
           updateVolume();
         }
-        if (ac.state === 'suspended') ac.resume();
+        // iPhones also use 'interrupted' (a call, an alarm).
+        if (ac.state !== 'running') ac.resume()?.catch(() => {});
         return ac;
       } catch (_) {
         return null;
@@ -1554,8 +1569,14 @@
     drawLegend();
   }
 
+  function releaseDrag() {
+    isDragging = false;
+    activePointerId = null;
+  }
+
   function setState(newState) {
     state = newState;
+    if (state !== 'playing') releaseDrag();
     pauseOverlay.classList.toggle('show', state === 'paused');
     confirmOverlay.classList.toggle('show', state === 'confirm');
     gameOverOverlay.classList.toggle('show', state === 'gameover');
@@ -1696,7 +1717,10 @@
     }
     tick();
   });
-  adClose.addEventListener('click', () => ad.close());
+  adClose.addEventListener('click', () => {
+    Sound.unlock();
+    ad.close();
+  });
   ad.addEventListener('close', () => {
     clearTimeout(adTimer);
     if (state !== 'ad') return;
@@ -2699,7 +2723,7 @@
   function resize() {
     const rect = stageWrap.getBoundingClientRect();
     const availW = Math.max(200, rect.width);
-    const availH = Math.max(260, rect.height);
+    const availH = Math.max(120, rect.height);
     canvasScale = Math.min(availW / W, availH / H);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -3093,6 +3117,7 @@
   });
 
   cancelRestartBtn.addEventListener('click', () => {
+    Sound.unlock();
     setState('playing');
   });
 
@@ -3120,8 +3145,12 @@
   let manualMode = false;
   let pendingSteps = 0;
 
+  // The jar holds still behind the "turn your phone" screen (same query as in the CSS).
+  const rotateLock = window.matchMedia('(orientation: landscape) and (max-height: 500px)');
+  rotateLock.addEventListener('change', releaseDrag);
+
   function canPlay() {
-    return state === 'playing' && !howTo.open && !settings.open;
+    return state === 'playing' && !howTo.open && !settings.open && !rotateLock.matches;
   }
 
   function loop(now) {
