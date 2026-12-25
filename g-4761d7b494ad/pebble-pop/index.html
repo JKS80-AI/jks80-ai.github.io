@@ -1123,6 +1123,7 @@
   const bestKeys = { normal: KEY_BEST, relaxed: KEY_BEST + '_relaxed' };
   const KEY_SOUND = 'pebble_pop_sound_v1';
   const KEY_COINS = 'pebblejar_coins';
+  const KEY_ROUND = 'pebblejar_round';
 
   // DOM elements
   const stageWrap = document.getElementById('stageWrap');
@@ -1473,19 +1474,19 @@
     return 0;
   }
 
-  function createPebble(tier, x, y, vx, vy, isMerged) {
+  function createPebble(tier, x, y, vx, vy, isMerged, saved) {
     const r = TIERS[tier].r;
     const mass = r * r * 0.01;
     return {
-      id: nextId++,
+      id: saved?.id ?? nextId++,
       tier,
       r,
       x,
       y,
       vx: vx || 0,
       vy: vy || 0,
-      angle: (Math.random() - 0.5) * 0.6,
-      omega: (Math.random() - 0.5) * 0.4,
+      angle: saved?.angle ?? (Math.random() - 0.5) * 0.6,
+      omega: saved?.omega ?? (Math.random() - 0.5) * 0.4,
       mass,
       invMass: 1 / mass,
       invInertia: 1 / (0.5 * mass * r * r),
@@ -1536,7 +1537,76 @@
     }
   }
 
+  function clearRound() {
+    try { localStorage.removeItem(KEY_ROUND); } catch (_) {}
+  }
+
+  function saveRound() {
+    if (state === 'gameover') return;
+    if (!dropCount && !Object.values(used).some(Boolean)) return clearRound();
+    // Shake uses ID parity, and merges and pops leave gaps in the sequence.
+    saveStorage(KEY_ROUND, JSON.stringify({
+      v: 1, difficulty, score, beatBestThisRun, maxTierReached, currentTier, nextTier,
+      dropCount, dropCooldown, aimX, comboCount, comboTimer, dangerTimer, warnTickStage,
+      grace, shakeTime, used, nextId,
+      pebbles: pebbles.map(({ id, tier, x, y, vx, vy, angle, omega, hasCollided, scaleAnim, shakeTop }) =>
+        ({ id, tier, x, y, vx, vy, angle, omega, hasCollided, scaleAnim, shakeTop }))
+    }));
+  }
+
+  function restoreRound() {
+    let s;
+    try { s = JSON.parse(loadStorage(KEY_ROUND, 'null')); } catch (_) { return false; }
+    const count = (n, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= 0 && n <= max;
+    const uses = ['ad', 'coins', 'pop', 'swap', 'shake'];
+    // The combo timer can cross zero by one tick before it stops.
+    if (s?.v !== 1 || !['normal', 'relaxed'].includes(s.difficulty) ||
+        !count(s.score) || typeof s.beatBestThisRun !== 'boolean' ||
+        !count(s.maxTierReached, TIERS.length - 1) || !count(s.currentTier, 4) || !count(s.nextTier, 4) ||
+        !count(s.dropCount) || !count(s.comboCount) || !count(s.warnTickStage, 2) ||
+        ![s.dropCooldown, s.aimX, s.dangerTimer, s.grace, s.shakeTime].every(n => Number.isFinite(n) && n >= 0) ||
+        s.aimX > W || !Number.isFinite(s.comboTimer) || s.comboTimer < -FIXED_DT ||
+        (s.nextId !== undefined && (!count(s.nextId) || !s.nextId)) ||
+        !s.used || Object.keys(s.used).length !== uses.length || !uses.every(k => count(s.used[k], USE_LIMIT)) ||
+        (!s.dropCount && !Object.values(s.used).some(Boolean)) ||
+        !Array.isArray(s.pebbles) || s.pebbles.length > 200) return false;
+
+    let lastId = 0;
+    for (const p of s.pebbles) {
+      if (!count(p?.tier, TIERS.length - 1) || typeof p.hasCollided !== 'boolean' ||
+          ![p.x, p.y, p.vx, p.vy, p.angle, p.omega, p.scaleAnim].every(Number.isFinite) ||
+          p.x < 0 || p.x > W || p.y + TIERS[p.tier].r > JAR_BOTTOM ||
+          p.scaleAnim < 0.55 || p.scaleAnim > 1 ||
+          (p.shakeTop !== undefined && (!Number.isFinite(p.shakeTop) || p.shakeTop > JAR_TOP))) return false;
+      if (s.nextId !== undefined || p.id !== undefined) {
+        if (!count(p.id) || p.id <= lastId || !(p.id < s.nextId)) return false;
+        lastId = p.id;
+      }
+    }
+
+    pebbles = s.pebbles.map(p => {
+      const pebble = createPebble(p.tier, p.x, p.y, p.vx, p.vy, p.hasCollided, p);
+      pebble.scaleAnim = p.scaleAnim;
+      if (p.shakeTop !== undefined) pebble.shakeTop = p.shakeTop;
+      pebble.overLine = p.hasCollided && p.y - pebble.r < DANGER_Y;
+      return pebble;
+    });
+    ({ difficulty, score, beatBestThisRun, maxTierReached, currentTier, nextTier,
+       dropCount, dropCooldown, aimX, comboCount, comboTimer, dangerTimer, warnTickStage,
+       grace, shakeTime, used } = s);
+    if (s.nextId !== undefined) nextId = s.nextId;
+    hasShownHint = dropCount > 0;
+    hangPopAnim = dropCooldown > 0 ? 0 : 1;
+    setState('paused');
+    updateHud();
+    updateHelpers();
+    drawNextPreview();
+    drawLegend();
+    return true;
+  }
+
   function resetGame() {
+    clearRound();
     pendingSteps = 0;
     difficulty = preferences.difficulty;
     pebbles = [];
@@ -1629,6 +1699,7 @@
   }
 
   function endGame() {
+    clearRound();
     vibrate(35);
     Sound.playGameOver();
     setState('gameover');
@@ -3128,6 +3199,7 @@
 
   // Auto-pause if screen turns off or app moves to background
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveRound();
     if (document.hidden && state === 'playing') {
       isDragging = false;
       activePointerId = null;
@@ -3137,6 +3209,7 @@
     accumulator = 0;
   });
 
+  window.addEventListener('pagehide', saveRound);
   window.addEventListener('resize', resize);
 
   // Main 60Hz fixed-timestep game loop
@@ -3241,7 +3314,7 @@
 
   // Boot
   applyLanguage();
-  resetGame();
+  if (!restoreRound()) resetGame();
   requestAnimationFrame(loop);
 })();
 </script>
