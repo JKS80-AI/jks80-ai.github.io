@@ -1126,7 +1126,7 @@ return api;
 'use strict';
 // CONFIG
 const TITLE = 'Two Paws Cottage', SAVE_KEY = 'tps.fixup.save';
-const CODE_TAG = 'TPC1', CODE_MAX = 1000000;
+const CODE_TAG = 'TPC2', CODE_MAX = 1000000;
 const RANA_COLLAR = '#B5483A';
 const INK='#3B2A1A', PAPER='#F4EFE4', MILK='#fff9e8', GREEN='#285b4c', GOLD='#f6bd51',
   RED='#B5483A', BLUE='#3F6FA8', BLACK='#1F1F1F', THREAD='#f9edcdaf';
@@ -1891,10 +1891,36 @@ function checksum(body){
   for(let i=0;i<body.length;i++) h=Math.imul(h^body.charCodeAt(i),0x01000193)>>>0;
   return h.toString(16).padStart(8,'0');
 }
+// Only a code holds the levels short: two characters for each from level 1 up, best and tries of a won one in base 36.
+// '--' and everything those two characters can't say stays written out beside them, so nothing is lost.
+const wonRecord=two=>({won:true,best:parseInt(two[0],36),tries:parseInt(two[1],36),lossStreak:0});
+function fold(levels){
+  const rest={...levels},end=Object.keys(levels).length;
+  let won='';
+  for(let n=1;n<=end;n++){
+    const id=ids[n-1]||'L'+n,l=levels[id];
+    const two=l?.best<36&&l.tries<36?l.best.toString(36)+l.tries.toString(36):'--';
+    if(JSON.stringify(l)===JSON.stringify(wonRecord(two))){won+=two;delete rest[id];}
+    else won+='--';
+  }
+  return [won,rest];
+}
+function unfold(levels){
+  if(!Array.isArray(levels)||levels.length!==2) return null;
+  const [won,rest]=levels,out={};
+  if(typeof won!=='string'||won.length%2||/[^0-9a-z-]/.test(won)||!rest||typeof rest!=='object'||Array.isArray(rest)) return null;
+  for(let i=0;i<won.length;i+=2){
+    const two=won.slice(i,i+2),id=ids[i/2]||'L'+(i/2+1);
+    if(two==='--') continue;
+    if(two.includes('-')||id in rest) return null;
+    out[id]=wonRecord(two);
+  }
+  return {...out,...rest};
+}
 function code(){
   const snapshot=save.attempt?clone(save):save;
   syncAttempt(snapshot);
-  const bytes=new TextEncoder().encode(JSON.stringify(snapshot));
+  const bytes=new TextEncoder().encode(JSON.stringify({...snapshot,levels:fold(snapshot.levels)}));
   let binary='';
   for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
   const body=btoa(binary).replace(/=+$/,'');
@@ -1905,10 +1931,12 @@ function readCode(text){
   try{
     const line=text.replace(/[\s\p{Cf}]/gu,'');
     if(line.length>CODE_MAX) return null;
-    const parts=/^TPC1-([0-9a-f]{8})-([A-Za-z0-9+\/]+)$/.exec(line);
-    if(!parts||checksum(parts[2])!==parts[1]||parts[2].length%4===1) return null;
-    const bytes=Uint8Array.from(atob(parts[2]),c=>c.charCodeAt(0));
-    return checked(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
+    const parts=/^TPC([12])-([0-9a-f]{8})-([A-Za-z0-9+\/]+)$/.exec(line);
+    if(!parts||checksum(parts[3])!==parts[2]||parts[3].length%4===1) return null;
+    const bytes=Uint8Array.from(atob(parts[3]),c=>c.charCodeAt(0));
+    const raw=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(parts[1]==='2') raw.levels=unfold(raw.levels);
+    return checked(raw);
   }catch(e){return null;}
 }
 // ownCode: this phone's code, left in the field by a failed copy; Paste must not take it for the other phone's.
