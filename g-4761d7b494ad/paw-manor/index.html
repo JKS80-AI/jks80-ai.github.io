@@ -210,6 +210,9 @@ li+li{border-top:1px dashed var(--thread)}
 li canvas{width:54px;flex:none}
 li span{flex:none;width:calc(100% - 59px);transform-origin:left}
 [hidden]{display:none!important}
+.unsaved{display:none;width:100%;padding:7px 12px;background:#fff2cb;color:#993929;font-weight:700;text-align:center;line-height:1.13}
+[data-unsaved] .unsaved{display:block}
+#result .unsaved{border-radius:12px}
 @keyframes bob{50%{transform:translateY(-4px)}}
 @keyframes slide{from{transform:translateY(100%)}}
 @keyframes arrive{from{opacity:0;transform:scale(.94)}}
@@ -270,6 +273,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
   <button id="tab-workshop" data-t="placeWorkshop" hidden></button>
  </div>
  <div id="room"><canvas id="scene"></canvas><button id="whim-note" hidden></button></div>
+ <p class="unsaved" data-t="moveUnsaved"></p>
  <footer><div id="next-task"></div><button id="btn-level" class="primary"></button></footer>
 </section>
 <section id="play">
@@ -312,7 +316,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
  <div id="tip" class="panel"><canvas id="tip-art"></canvas><p id="tip-text"></p><button id="btn-tip-ok" class="primary" data-t="next"></button></div>
  <div id="result" class="panel">
   <canvas id="result-art"></canvas><h2 id="result-title"></h2><p id="result-line"></p><div id="result-paw"></div>
-  <p id="result-info"></p><p id="result-whim" hidden></p><button id="btn-result-home" data-t="toHome"></button>
+  <p id="result-info"></p><p id="result-whim" hidden></p><p class="unsaved" data-t="moveUnsaved"></p><button id="btn-result-home" data-t="toHome"></button>
   <button id="btn-next" data-t="nextLevel"></button><button id="btn-again" data-t="again"></button>
  </div>
  <div id="album" class="panel">
@@ -1150,6 +1154,7 @@ const text={
   "moveCopyFail":["Kopiowanie się nie udało. Kod jest w polu: zaznacz go i skopiuj.","Copying didn't work. The code is in the field: select it and copy it.","Kopieren hat nicht geklappt. Der Code steht im Feld: markiere und kopiere ihn."],
   "movePasteHint":["Przytrzymaj palec na polu i wybierz Wklej. Potem dotknij: Wklej kod.","Press and hold the field and choose Paste. Then tap: Paste code.","Halte das Feld gedrückt und wähle Einfügen. Tippe dann auf: Code einfügen."],
   "moveStoreFail":["Telefon nie zapisał postępów. Nic się nie zmieniło.","The phone couldn't save it. Nothing has changed.","Das Handy konnte es nicht speichern. Nichts wurde geändert."],
+  "moveUnsaved":["Telefon nie zapisuje postępów. Zanim zamkniesz grę, skopiuj kod postępów w ustawieniach.","The phone isn't saving your progress. Before you close the game, copy the progress code in the settings.","Das Handy speichert deinen Fortschritt nicht. Kopiere den Fortschritts-Code in den Einstellungen, bevor du das Spiel schließt."],
   "moveBad":["Ten kod nie pasuje. Skopiuj go jeszcze raz, w całości.","This code doesn't fit. Copy it again, all of it.","Dieser Code passt nicht. Kopiere ihn noch einmal vollständig."],
   "moveAsk":["Wczytać postępy z kodu?","Load the progress from the code?","Fortschritt aus dem Code laden?"],
   "moveInfo":["W kodzie: poziom {n}. Postępy zapisane tutaj zostaną zastąpione.","In the code: level {n}. The progress saved here will be replaced.","Im Code: Level {n}. Der hier gespeicherte Fortschritt wird ersetzt."],
@@ -1868,9 +1873,17 @@ function checked(raw){
     return s;
   }catch(e){return null;}
 }
+// stored: the text this page last read or wrote. unread: a stored save this build can't open.
+let stored=null,unread=null;
 function read(){
-  try{return checked(JSON.parse(localStorage.getItem(SAVE_KEY)))||fresh();}
-  catch(e){return fresh();}
+  let s=null;
+  stored=unread=null;
+  try{
+    stored=localStorage.getItem(SAVE_KEY);
+    s=checked(JSON.parse(stored));
+  }catch(e){}
+  if(!s) unread=stored;
+  return s||fresh();
 }
 let save=read();
 function syncAttempt(s){
@@ -1879,10 +1892,34 @@ function syncAttempt(s){
     if('cans' in s) s.attempt.state.cans=s.cans;
   }
 }
-function write(){
+function write(replace){
   syncAttempt(save);
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));return true;}catch(e){return false;}
+  let kept=false;
+  try{
+    // Another tab has played on since: its save is the newer one. Only a code or a reset may replace it.
+    if(!replace){
+      const now=localStorage.getItem(SAVE_KEY);
+      if(now!==null&&now!==stored){setTimeout(adopt);return false;}
+    }
+    if(unread){localStorage.setItem(SAVE_KEY+'.unread',unread);unread=null;}
+    const text=JSON.stringify(save);
+    localStorage.setItem(SAVE_KEY,text);
+    stored=text;kept=true;
+  }catch(e){}
+  body.toggleAttribute('data-unsaved',!kept);
+  return kept;
 }
+function opened(){
+  body.dataset.view=homeView();
+  go(save.seen.intro||Object.keys(save.levels).length?'home':'title');
+  settings();
+}
+function adopt(){
+  save=read();opened();
+}
+window.addEventListener('storage',e=>{
+  if(e.key===SAVE_KEY&&e.newValue!==null&&e.newValue!==stored) adopt();
+});
 function readable(){
   try{localStorage.getItem(SAVE_KEY);return true;}catch(e){return false;}
 }
@@ -1940,7 +1977,7 @@ function readCode(text){
   }catch(e){return null;}
 }
 // ownCode: this phone's code, left in the field by a failed copy; Paste must not take it for the other phone's.
-let pendingSave=null,clipRequest=0,ownCode='';
+let pendingSave=null,clipRequest=0,ownCode='',yesTimer=0;
 function moveCard(clear){
   clipRequest++;
   pendingSave=null;
@@ -2001,6 +2038,10 @@ async function pasteCode(){
   const n=+nextLevel(pendingSave.levels).slice(1);
   $('move-info').textContent=tr('moveInfo',{n});
   show('moveask');
+  // Yes stands where Paste stood: it stays shut until a double tap is over.
+  const yes=$('btn-move-yes');
+  yes.disabled=true;clearTimeout(yesTimer);
+  yesTimer=setTimeout(()=>{yes.disabled=false;},600);
   return 'ask';
 }
 function takeSave(incoming){
@@ -2009,16 +2050,14 @@ function takeSave(incoming){
   pendingSave=null;
   const before=save;
   save=incoming;
-  if(!write()&&readable()){
+  if(!write(true)&&readable()){
     // Storage works but refused this: keep the old progress and say so. No storage at all: play on in memory.
     save=before;
     moveCard(false);
     $('move-note').textContent=tr('moveStoreFail');
     return false;
   }
-  body.dataset.view=homeView();
-  go(save.seen.intro||Object.keys(save.levels).length?'home':'title');
-  settings();
+  opened();
   // Finish an imported visit before the next order can replace it.
   if(screen()==='home'&&done('C12')) pending();
   return true;
@@ -4589,7 +4628,11 @@ board.onpointerup=e=>{
   press=null;
   if(!ready()) return;
   const move=(a,dir)=>({type:'swap',x:a%7,y:a/7|0,dir});
-  if(picking) act({type:picking,x:i%7,y:i/7|0});
+  if(picking){
+    // Sliding off the square before letting go spends nothing.
+    if(document.elementFromPoint(e.clientX,e.clientY)===board&&cellAt(e)===i) act({type:picking,x:i%7,y:i/7|0});
+    else drawBoard(0);
+  }
   else if(p.swipe) act(move(i,p.dir),p);
   else if(selected>=0&&(Math.abs(i%7-selected%7)+Math.abs((i/7|0)-(selected/7|0))===1)){
     act(move(selected,Object.keys(delta).find(k=>delta[k]===i-selected)));
@@ -5269,11 +5312,12 @@ function bind(){
   $('btn-move-copy').onclick=copyCode;
   $('btn-move-paste').onclick=pasteCode;
   $('btn-move-no').onclick=()=>moveCard(false);
-  $('btn-move-yes').onclick=()=>takeSave(pendingSave);
+  // A touch is handed on as a made-up click, which a shut button still gets.
+  $('btn-move-yes').onclick=e=>{if(!e.currentTarget.disabled) takeSave(pendingSave);};
   $('btn-reset').onclick=()=>show('confirm');
   $('btn-reset-no').onclick=()=>show('settings');
   $('btn-reset-yes').onclick=()=>{
-    save={...fresh(),settings:save.settings};write();go('title');setView('room');settings();
+    save={...fresh(),settings:save.settings};write(true);go('title');setView('room');settings();
   };
   $('shade').onclick=e=>{
     if(e.target!==$('shade')) return;
