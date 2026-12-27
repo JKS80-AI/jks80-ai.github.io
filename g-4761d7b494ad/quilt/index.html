@@ -28,6 +28,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ico{width:48px;height:48px;min-width:48px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:2px solid rgba(93,56,28,.2);box-shadow:0 2px 0 rgba(93,56,28,.22)}
 .ico:active{transform:translateY(2px)}
 .ico svg{width:26px;height:26px}
+.ico:disabled{opacity:.42;transform:none}
 #sh{position:relative;height:auto;min-height:100vh;min-height:100dvh;align-items:center;text-align:center}
 #sh .ico{position:absolute;top:8px;right:8px;z-index:4}
 #win{position:relative;width:100%;height:clamp(206px,40vh,350px);flex:none;overflow:hidden}
@@ -158,7 +159,7 @@ input[type=range]{width:124px;height:32px;accent-color:#c87f1e}
 <div class="deck"></div>
 </section>
 <section id="sp" class="scr">
-<div class="tb" id="ptb"><button class="ico" id="bpb"></button><div class="lp" id="lpl"></div><div class="rg"><button class="ico" id="bhnt"></button><button class="ico" id="bs3"></button></div></div>
+<div class="tb" id="ptb"><div class="rg"><button class="ico" id="bpb"></button><button class="ico" id="bcl" disabled></button></div><div class="lp" id="lpl"></div><div class="rg"><button class="ico" id="bhnt"></button><button class="ico" id="bs3"></button></div></div>
 <div id="tip" style="display:none"></div>
 <div id="stg">
 <div id="fr">
@@ -230,15 +231,15 @@ const RAW=[
 "1a 4a *4e 1e 4e/1c *1a *1e 1b 4b/1b 1d 1c 1d 4d/3b 3d *3c *3d 2d/0b *0d *0c 3c *2c"
 ];
 const L={
-en:{p:"Play",l:"Quilts",h:"How to play",s:"Settings",b:"Back",n:"Hint",o:"Got it",x:"Close",wh:"Quilt finished!",wp:"It dances in the warm breeze.",nx:"Next quilt",al:"All 24 quilts done!",ag:"Sew it again",au:"Auto",lg:"Language",sn:"Sound",vl:"Volume",vb:"Vibration",bg:"Large text",sg:"Colour signs",rs:"Start all over",rq:"Unpick all your quilts?",ry:"Yes, all",rn:"No, keep",tr:"Please turn your phone upright",cu:"Back to the basket: tap here",cp:"Now tap a place in the frame",
+en:{p:"Play",l:"Quilts",h:"How to play",s:"Settings",b:"Back",n:"Hint",cl:"Clear the frame",ub:"Put them back",o:"Got it",x:"Close",wh:"Quilt finished!",wp:"It dances in the warm breeze.",nx:"Next quilt",al:"All 24 quilts done!",ag:"Sew it again",au:"Auto",lg:"Language",sn:"Sound",vl:"Volume",vb:"Vibration",bg:"Large text",sg:"Colour signs",rs:"Start all over",rq:"Unpick all your quilts?",ry:"Yes, all",rn:"No, keep",tr:"Please turn your phone upright",cu:"Back to the basket: tap here",cp:"Now tap a place in the frame",
 ru:"Patches that touch must share exactly one thing: the colour or the print, never both.",
 t:["Drag a patch from the basket to an empty place.","Neighbours share exactly one thing: the colour or the print, not both.","Gold stitches: same colour. White zigzag: same print."],
 hp:["Same colour: good. Straight gold stitches.","Same print: good. White zigzag stitches.","Both the same, or nothing the same: wrong. A loose red thread.","Drag a patch. Or tap it, then tap a place."]},
-pl:{p:"Graj",l:"Kołderki",h:"Jak grać",s:"Ustawienia",b:"Wstecz",n:"Podpowiedź",o:"Rozumiem",x:"Zamknij",wh:"Kołderka gotowa!",wp:"Powiewa na ciepłym wietrze.",nx:"Następna kołderka",al:"Wszystkie 24 gotowe!",ag:"Uszyj jeszcze raz",au:"Auto",lg:"Język",sn:"Dźwięk",vl:"Głośność",vb:"Wibracje",bg:"Duże litery",sg:"Znaki kolorów",rs:"Zacznij od nowa",rq:"Spruć wszystkie kołderki?",ry:"Tak, spruć",rn:"Nie",tr:"Obróć telefon pionowo",cu:"Do koszyka: dotknij tutaj",cp:"Teraz dotknij miejsca w ramie",
+pl:{p:"Graj",l:"Kołderki",h:"Jak grać",s:"Ustawienia",b:"Wstecz",n:"Podpowiedź",cl:"Zdejmij wszystkie łatki",ub:"Połóż je z powrotem",o:"Rozumiem",x:"Zamknij",wh:"Kołderka gotowa!",wp:"Powiewa na ciepłym wietrze.",nx:"Następna kołderka",al:"Wszystkie 24 gotowe!",ag:"Uszyj jeszcze raz",au:"Auto",lg:"Język",sn:"Dźwięk",vl:"Głośność",vb:"Wibracje",bg:"Duże litery",sg:"Znaki kolorów",rs:"Zacznij od nowa",rq:"Spruć wszystkie kołderki?",ry:"Tak, spruć",rn:"Nie",tr:"Obróć telefon pionowo",cu:"Do koszyka: dotknij tutaj",cp:"Teraz dotknij miejsca w ramie",
 ru:"Łatki, które się stykają, łączy dokładnie jedna rzecz: kolor albo wzór, nigdy oba naraz.",
 t:["Przeciągnij łatkę z koszyka na puste miejsce.","Sąsiednie łatki łączy dokładnie jedno: kolor albo wzór, nie oba naraz.","Złoty ścieg: ten sam kolor. Biały zygzak: ten sam wzór."],
 hp:["Ten sam kolor: dobrze. Prosty złoty ścieg.","Ten sam wzór: dobrze. Biały zygzak.","Oba takie same albo oba różne: źle. Luźna czerwona nitka.","Przeciągnij łatkę. Albo dotknij jej, a potem miejsca."]},
-de:{p:"Spielen",l:"Decken",h:"So geht’s",s:"Einstellungen",b:"Zurück",n:"Tipp",o:"Alles klar",x:"Schließen",wh:"Decke fertig!",wp:"Sie flattert im warmen Wind.",nx:"Nächste Decke",al:"Alle 24 Decken fertig!",ag:"Noch einmal nähen",au:"Auto",lg:"Sprache",sn:"Ton",vl:"Lautstärke",vb:"Vibration",bg:"Große Schrift",sg:"Farbzeichen",rs:"Von vorn anfangen",rq:"Alle Decken wieder auftrennen?",ry:"Ja, alle",rn:"Nein",tr:"Bitte dreh dein Handy hochkant",cu:"In den Korb: hier tippen",cp:"Tippe jetzt auf ein Feld im Rahmen",
+de:{p:"Spielen",l:"Decken",h:"So geht’s",s:"Einstellungen",b:"Zurück",n:"Tipp",cl:"Alle Flicken abnehmen",ub:"Wieder hinlegen",o:"Alles klar",x:"Schließen",wh:"Decke fertig!",wp:"Sie flattert im warmen Wind.",nx:"Nächste Decke",al:"Alle 24 Decken fertig!",ag:"Noch einmal nähen",au:"Auto",lg:"Sprache",sn:"Ton",vl:"Lautstärke",vb:"Vibration",bg:"Große Schrift",sg:"Farbzeichen",rs:"Von vorn anfangen",rq:"Alle Decken wieder auftrennen?",ry:"Ja, alle",rn:"Nein",tr:"Bitte dreh dein Handy hochkant",cu:"In den Korb: hier tippen",cp:"Tippe jetzt auf ein Feld im Rahmen",
 ru:"Flicken, die sich berühren, haben genau eins gemeinsam: die Farbe oder das Muster, nie beides.",
 t:["Zieh einen Flicken aus dem Korb auf ein freies Feld.","Nachbarn haben genau eins gemeinsam: Farbe oder Muster, nie beides.","Goldene Naht: gleiche Farbe. Weißer Zickzack: gleiches Muster."],
 hp:["Gleiche Farbe: gut. Gerade goldene Naht.","Gleiches Muster: gut. Weißer Zickzack.","Beides gleich oder beides anders: falsch. Ein loser roter Faden.","Zieh einen Flicken. Oder tippe ihn an und dann ein Feld."]}
@@ -332,6 +333,8 @@ return s;
 }
 const pSvg=(c,p,fx,m)=>`<svg viewBox="0 0 100 100">${pIn(c,p,fx,m)}</svg>`;
 const IC={
+r:`<svg viewBox="0 0 28 28"><path d="M22.2 11.2A9 9 0 1 0 23 14.6" fill="none" stroke="#3c2616" stroke-width="2.8" stroke-linecap="round"/><path d="M23.4 5v6.6h-6.6" fill="none" stroke="#3c2616" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+u:`<svg viewBox="0 0 28 28"><path d="M9.5 5 4.5 10l5 5M5 10h11.5a6 6 0 0 1 0 12H10" fill="none" stroke="#3c2616" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 g:`<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="5" fill="none" stroke="#3c2616" stroke-width="2.6"/><path d="M14 3v3m0 16v3M3 14h3m16 0h3M6.2 6.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M8.4 19.6l-2.2 2.2" stroke="#3c2616" stroke-width="2.8" stroke-linecap="round"/></svg>`,
 b:`<svg viewBox="0 0 28 28"><path d="M17 6 8 14l9 8" fill="none" stroke="#3c2616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 x:`<svg viewBox="0 0 28 28"><path d="M7 7l14 14M21 7 7 21" fill="none" stroke="#3c2616" stroke-width="3" stroke-linecap="round"/></svg>`,
@@ -362,10 +365,10 @@ g.appendChild(cg);
 }
 svg.appendChild(g);
 }
-let cur=0,bd=[],bk=[],sel=null,drg=null,hov=null,hQ=[],hW=0,hId=-1,hC=null,tD=0,wT=null;
+let cur=0,bd=[],bk=[],sel=null,drg=null,hov=null,hQ=[],hW=0,hId=-1,hC=null,tD=0,wT=null,un=null;
 let cs=64,bs=53,gp=3,fb=8,fp=3;
 function initB(n){
-cur=n;const lv=LV[n];bd=brd(n);const us=new Set(bd.flat());
+cur=n;un=null;const lv=LV[n];bd=brd(n);const us=new Set(bd.flat());
 bk=[];for(let i=0;i<lv.loose.length;i++)if(!us.has(i))bk.push(i);
 endD();sel=null;hov=null;clH();if(wT){clearTimeout(wT);wT=null}
 }
@@ -439,6 +442,8 @@ const s=el("div","sl");s.style.width=s.style.height=bs+"px";
 if(bk.includes(id)){const p=mkP(o.c,o.p,0,id,-1,-1);p.style.width=p.style.height="100%";s.appendChild(p)}
 b.appendChild(s);
 });
+const cb=$("bcl"),ib=un?"u":"r";cb.disabled=!un&&!bd.flat().some(i=>i>=0);cb.setAttribute("aria-label",un?tx.ub:tx.cl);
+if(cb.dataset.i!==ib){cb.dataset.i=ib;cb.innerHTML=IC[ib]}
 const fs=sel!=null&&fPos(sel).r>=0,q=$("bc");
 b.classList.toggle("rt",fs);q.textContent=fs?tx.cu:tx.cp;q.classList.toggle("on",sel!=null);q.classList.toggle("ta",fs);
 rSm();
@@ -474,7 +479,7 @@ const nb=gS().filter(s=>(s.r1===tr&&s.c1===tc)||(s.r2===tr&&s.c2===tc));
 if(nb.some(s=>s.k=="wrong")){sx("b");vb(24)}else if(nb.some(s=>s.k=="color")){sx("c");vb(14)}else if(nb.some(s=>s.k=="print")){sx("r");vb(14)}else{sx("d");vb(10)}
 }
 if(!isH&&tr>=0&&cur===0&&tD<2)tD++;
-sel=null;hov=null;svP();ren();
+un=null;sel=null;hov=null;svP();ren();
 if(cWin()){SV.done[cur]=1;sv();wT=setTimeout(()=>{wT=null;endD();sx("w");vb([18,40,28]);shw("sw")},580)}
 return true;
 }
@@ -555,6 +560,15 @@ home(d);
 }
 const put=e=>{if(!e.target.closest(".pt")&&sel!=null&&fPos(sel).r>=0)mv(sel,-1,-1)};
 $("bk").onclick=put;$("bc").onclick=put;
+/* one tap takes every loose patch off the frame; until the next move the same button puts them all back */
+function clr(){
+if(drg||wT)return;
+const on=bd.flat().some(i=>i>=0);if(!on&&!un)return;
+ra();clH();sel=null;
+if(on){un=bd;bd=bd.map(r=>r.map(()=>-1))}else{bd=un;un=null}
+const us=new Set(bd.flat());bk=LV[cur].loose.map((_,i)=>i).filter(i=>!us.has(i));
+sx("d");vb(14);svP();ren();
+}
 function hint(){
 if(drg||wT)return;
 ra();clH();sel=null;const lv=LV[cur],wr=[];
@@ -686,7 +700,7 @@ function cM(i){$(i).classList.remove("on");if(i==="ms")$("rb").classList.remove(
 ["bs1","bs2","bs3"].forEach(i=>{$(i).innerHTML=IC.g;$(i).onclick=()=>oM("ms")});
 ["blb","bpb"].forEach(i=>$(i).innerHTML=IC.b);
 ["bhx","bsx"].forEach(i=>$(i).innerHTML=IC.x);
-$("bhnt").innerHTML=IC.h;$("bhnt").onclick=hint;
+$("bhnt").innerHTML=IC.h;$("bhnt").onclick=hint;$("bcl").onclick=clr;
 $("bp").onclick=()=>{let n=SV.last;if(n<0||SV.done[n])n=LV.findIndex((_,i)=>!SV.done[i]);if(n<0)shw("sl");else opL(n)};
 $("bl").onclick=()=>shw("sl");$("blb").onclick=()=>shw("sh");$("bpb").onclick=()=>shw("sl");
 $("bh1").onclick=()=>oM("mh");$("bh2").onclick=()=>{cM("ms");oM("mh")};
