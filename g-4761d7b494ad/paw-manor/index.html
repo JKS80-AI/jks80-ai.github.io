@@ -419,7 +419,7 @@ li span{flex:none;width:calc(100% - 59px);transform-origin:left}
 <script id="sim">
 var SIM = (function(){
 'use strict';
-const W=7, H=8, N=56, WHISTLE=6, CONE=7, DASH_H=1, DASH_V=2, BARK=3;
+const W=7, H=8, N=56, WHISTLE=6, CONE=7, SLIPPER=8, DASH_H=1, DASH_V=2, BARK=3;
 const types={DASH_H,DASH_V,BARK,WHISTLE};
 const levels={}, order=[], cells=Array.from({length:N},(_,i)=>i);
 const col=i=>i%7, row=i=>Math.floor(i/7), at=(x,y)=>y*7+x;
@@ -490,7 +490,7 @@ function newState(level,seed,opts={}){
     if('.mMrR'.includes(c)) random.push(i);
     else if(c==='#') s.hole[i]=1;
     else if('bBX'.includes(c)) s.box[i]='bBX'.indexOf(c)+1;
-    else s.t[i]=c==='w'?6:c==='c'?7:+c;
+    else s.t[i]=c==='w'?6:c==='c'?7:c==='s'?SLIPPER:+c;
     if('rR'.includes(c)) s.burr[i]=1;
     if('mRM'.includes(c)) s.mud[i]=c==='M'?2:1;
   });
@@ -503,10 +503,10 @@ function newState(level,seed,opts={}){
   }
   s.goals=level.goals.map(g=>{
     const need=g.type==='collect'?g.need:cells.reduce((n,i)=>n+(g.type==='mud'?s.mud[i]:
-      g.type==='cone'?+(s.t[i]===7):+!!s[g.type][i]),0);
+      g.type==='cone'?+(s.t[i]===7):g.type==='toy'?+(s.t[i]===SLIPPER):+!!s[g.type][i]),0);
     return Object.assign({},g,{need,have:0});
   });
-  if(!moves(s).length) shuffle(s);
+  if(stuck(s)) shuffle(s);
   s.ev=[];
   return s;
 }
@@ -531,6 +531,7 @@ function runs(s){
 }
 const offset={N:-7,E:1,S:7,W:-1};
 const free=(s,i)=>s.t[i]>=0&&s.t[i]<=6&&!s.burr[i];
+const partner=(s,i)=>tile(s.t[i])&&!s.burr[i];
 const special=(s,i)=>s.t[i]===6?6:s.sp[i];
 function exchange(t,a,b){
   const tmp=t[a]; t[a]=t[b]; t[b]=tmp;
@@ -553,9 +554,11 @@ function legal(s,u){
   }
   else if(u.type==='broom'){
     if(!s.brooms) reason='nobroom';
-    else if(!inside||s.t[a]<0&&!s.box[a]) reason='empty';
+    else if(!inside||s.t[a]===SLIPPER||s.t[a]<0&&!s.box[a]) reason='empty';
   } else if(!inside||!near[a].includes(b)) reason='edge';
-  else if(!free(s,a)||!free(s,b)) reason='fixed';
+  else if(s.t[a]===SLIPPER||s.t[b]===SLIPPER){
+    if(!partner(s,s.t[a]===SLIPPER?b:a)) reason='fixed';
+  } else if(!free(s,a)||!free(s,b)) reason='fixed';
   else if(!matches(s,s.t.slice(),a,b)) reason='nomatch';
   return reason?{ok:false,reason}:{ok:true};
 }
@@ -564,11 +567,25 @@ function moves(s){
   const out=[];
   if(s.over) return out;
   const t=s.t.slice();
-  for(let i=0;i<N;i++) if(free(s,i)){
-    if(col(i)<6&&free(s,i+1)&&matches(s,t,i,i+1)) out.push(swap(col(i),row(i),'E'));
-    if(i<49&&free(s,i+7)&&matches(s,t,i,i+7)) out.push(swap(col(i),row(i),'S'));
+  function can(i,j){
+    if(t[i]===SLIPPER) return partner(s,j);
+    if(t[j]===SLIPPER) return partner(s,i);
+    return free(s,j)&&matches(s,t,i,j);
+  }
+  for(let i=0;i<N;i++) if(free(s,i)||t[i]===SLIPPER){
+    if(col(i)<6&&can(i,i+1)) out.push(swap(col(i),row(i),'E'));
+    if(i<49&&can(i,i+7)) out.push(swap(col(i),row(i),'S'));
   }
   return out;
+}
+// R8 ignores carries. Stop at the first ordinary swap.
+function stuck(s){
+  const t=s.t.slice();
+  for(let i=0;i<N;i++) if(free(s,i)){
+    if(col(i)<6&&free(s,i+1)&&matches(s,t,i,i+1)) return false;
+    if(i<49&&free(s,i+7)&&matches(s,t,i,i+7)) return false;
+  }
+  return true;
 }
 function shuffle(s){
   const ids=cells.filter(i=>tile(s.t[i])&&!s.sp[i]&&!s.burr[i]);
@@ -576,7 +593,7 @@ function shuffle(s){
     if(n<200){
       for(let j=ids.length-1;j>0;j--) exchange(s.t,ids[j],ids[draw(s,j+1)]);
     } else fill(s,ids);
-    if(!runs(s).length&&moves(s).length){s.ev.push('shuffle');return;}
+    if(!runs(s).length&&!stuck(s)){s.ev.push('shuffle');return;}
   }
   s.over='lost';
 }
@@ -623,7 +640,7 @@ function damage(s,i,hit){
     if(!--s.box[i]) credit(s,'box');
   } else if(s.t[i]===7){
     s.t[i]=-1; credit(s,'cone');
-  } else {
+  } else if(s.t[i]!==SLIPPER){
     if(s.burr[i]){s.burr[i]=0; credit(s,'burr');}
     if(hit){
       if(tile(s.t[i])) credit(s,'collect',s.t[i]);
@@ -694,6 +711,7 @@ function wave(s,u,n,list,observe){
     }
   }
   if(observe) observe(copy(s),Array.from(hit),s.ev.slice());
+  if(!hit.size) return; // A plain carry still settles, without a wave event.
   for(const i of hit) if(!s.hole[i]) damage(s,i,true);
   for(const i of side) if(!hit.has(i)) damage(s,i,false);
   s.ev.push('wave:'+n);
@@ -718,19 +736,38 @@ function fall(s){
     }
   }
 }
+function settle(s,placed){
+  if(placed) placed(copy(s));
+  fall(s);
+  while(s.t.includes(SLIPPER)){
+    const home=[];
+    for(let x=0;x<W;x++){
+      let i=at(x,H-1);
+      while(i>=0&&(s.hole[i]||s.box[i])) i-=W;
+      if(s.t[i]===SLIPPER) home.push(i);
+    }
+    if(!home.length) break;
+    for(const i of home){
+      s.t[i]=-1;
+      credit(s,'toy');
+      s.ev.push('toy@'+col(i)+','+row(i));
+    }
+    if(placed) placed(copy(s),home);
+    fall(s);
+  }
+}
 function step(input,u,observe,placed){
   if(!legal(input,u).ok) return input;
   const s=copy(input);
   let list=[],n=1;
   do{
     wave(s,u,n++,list,observe);
-    if(placed) placed(copy(s));
-    fall(s);
+    settle(s,placed);
     list=runs(s);
   }while(list.length);
   if(s.goals.every(g=>g.have===g.need)) s.over='won';
   else if(!s.moves) s.over='lost';
-  else if(!moves(s).length) shuffle(s);
+  else if(stuck(s)) shuffle(s);
   if(s.over) s.ev.push(s.over);
   return s;
 }
@@ -747,15 +784,29 @@ function tally(input,u){
 }
 const mass=s=>s.t.reduce((sum,k,i)=>sum+(k>=0?1:0)+s.box[i],0);
 const progress=s=>s.goals.reduce((sum,g)=>sum+g.have,0);
+const emptySlot=(s,i)=>s.t[i]<0&&!s.box[i]&&!s.hole[i];
+function depth(s){
+  if(!s.goals.some(g=>g.type==='toy'&&g.have<g.need)) return 0;
+  let total=0;
+  for(const i of cells) if(s.t[i]===SLIPPER){
+    total+=row(i);
+    for(let j=i+W;j<N;j+=W) if(emptySlot(s,j)) total++;
+  }
+  return total;
+}
 function obstacles(s,u){
   const open=s.goals.filter(g=>g.have<g.need&&g.type!=='collect');
   if(!open.length) return [0,0];
-  const empty=i=>s.t[i]<0&&!s.box[i]&&!s.hole[i];
+  const empty=i=>emptySlot(s,i);
   const a=at(u.x,u.y), b=a+(u.dir==='E'?1:7);
   const distance=(i,j)=>Math.abs(col(i)-col(j))+Math.abs(row(i)-row(j));
   let total=0, closest=Infinity;
   for(const i of cells){
-    if(!open.some(g=>g.type==='cone'?s.t[i]===7:s[g.type][i])) continue;
+    if(s.t[i]===SLIPPER&&open.some(g=>g.type==='toy')){
+      const below=i+W<N?i+W:i;
+      closest=Math.min(closest,distance(below,a),distance(below,b));
+    }
+    if(!open.some(g=>g.type==='cone'?s.t[i]===7:g.type!=='toy'&&s[g.type][i])) continue;
     closest=Math.min(closest,distance(i,a),distance(i,b));
     if(near[i].some(empty)){total++;continue;}
     for(let j=i+14;j<N;j+=7) if(empty(j)){total++;break;}
@@ -763,14 +814,15 @@ function obstacles(s,u){
   return [total,closest===Infinity?0:-closest];
 }
 function bot(s){
+  const before=depth(s);
   let best=null,high=-Infinity;
   for(const u of moves(s)){
     const test=copy(s);
     wave(test,u,1,[]);
     // Initial progress and mass are constant across all candidate moves.
     const [stirred,proximity]=obstacles(test,u);
-    // Each radix exceeds the full range of the following key (56, 168, 13).
-    const score=((progress(test)*64+stirred)*256-mass(test))*16+proximity;
+    // Include the depth change only in the second key, before gravity.
+    const score=((progress(test)*512+stirred+depth(test)-before)*256-mass(test))*16+proximity;
     if(score>high){high=score;best=u;}
   }
   return best;
@@ -932,6 +984,9 @@ const BANDS=['MU','MC','BX','BM','BR','RM','CM','C2','C3','X3'];
 const GIFTS=['DASH_H','DASH_V','BARK','WHISTLE'];
 const tier=n=>Math.min(6,Math.floor((n-FIRST)/25));
 function band(n){
+  return (n-FIRST)%5===2?'SL':band0(n);
+}
+function band0(n){
   const g=n-FIRST;
   if(g%5===4) return 'EZ';
   const r={rs:Math.imul(Math.floor(g/5)+1,0x85EBCA6B)>>>0}, list=BANDS.slice();
@@ -1038,7 +1093,7 @@ function layers(r,s,n,outOf){
 }
 const union=(a,b)=>a.map((v,i)=>v||b[i]);
 function draft(n,salt){
-  const t=tier(n),b=band(n);
+  const t=tier(n),b=band0(n);
   const r={rs:(Math.imul(n,0x9E3779B1)+Math.imul(salt,0x632BE5AB))>>>0};
   const grid=Array(N).fill('.'),none=mask();
   let kinds=6,goals=[],pre=[];
@@ -1126,18 +1181,57 @@ function draft(n,salt){
   return {id:'L'+n,kinds,map,goals,pre};
 }
 
+function draftSl(n,salt){
+  const t=tier(n),r={rs:(Math.imul(n,0xC2B2AE35)+Math.imul(salt,0x632BE5AB))>>>0};
+  const k=1+draw(r,1+Math.min(2,Math.floor((t+1)/2)));
+  const y=draw(r,2),x=1+draw(r,k===1?5:2);
+  const cols=k===1?[x]:k===2?[x,6-x]:[x,3,6-x];
+  const grid=Array(N).fill('.'),taken=mask(),goals=[{type:'toy'}];
+  for(const c of cols){
+    grid[at(c,y)]='s';
+    taken[at(c,y)]=1;
+  }
+  const sub=draw(r,3);
+  if(sub===1){
+    const h=holes(r);
+    for(const i of cells) if(cols.includes(col(i))||cols.includes(6-col(i))) h[i]=0;
+    if(count(h)<2){
+      h.fill(0);
+      for(const i of [0,6,49,55]) h[i]=1;
+    }
+    for(const i of cells) if(h[i]) grid[i]='#';
+    goals.push(collect(draw(r,6),10+2*draw(r,3+Math.floor(t/3))));
+  }else{
+    const m=sub===0?pick(r,6,10+t,taken):pick(r,4,6+Math.floor(t/2),taken);
+    const heavy=sub===0?layers(r,m,t,8):layers(r,m,t+1,10);
+    for(const i of cells) if(m[i]) grid[i]=sub===0?(heavy[i]?'M':'m'):(heavy[i]?'B':'b');
+    goals.push({type:sub===0?'mud':'box'});
+  }
+  const map=Array.from({length:H},(_,y)=>grid.slice(y*W,y*W+W).join(''));
+  return {id:'L'+n,kinds:6,map,goals,pre:[]};
+}
+
 // Settle layouts in order. Only requested levels need calibration.
 const made=[],maps=new Set(order.map(id=>levels[id].map.join('/')));
-const measuring=new Map(),finished=new Map();
+const measuring=new Map(),finished=new Map(),oldSalts=new Map();
 const levelCopy=lv=>JSON.parse(JSON.stringify(lv));
-function recipe(n){
+function recipe(n,previous=false){
   while(made.length<=n-FIRST){
     const m=FIRST+made.length;
     let salt=0,lv=draft(m,salt);
     while(maps.has(lv.map.join('/'))) lv=draft(m,++salt);
     maps.add(lv.map.join('/'));
+    // Reserve the original draft too, so later maps keep their original salts.
+    if(band(m)==='SL'){
+      oldSalts.set(m,salt);
+      salt=0;
+      lv=draftSl(m,salt);
+      while(maps.has(lv.map.join('/'))) lv=draftSl(m,++salt);
+      maps.add(lv.map.join('/'));
+    }
     made.push(lv);
   }
+  if(previous===true&&oldSalts.has(n)) return draft(n,oldSalts.get(n));
   return levelCopy(made[n-FIRST]);
 }
 function needed(lv,seed){
@@ -1173,7 +1267,7 @@ function gen(n){
   return n<FIRST?levelCopy(levels[order[n-1]]):genStep(n,K);
 }
 
-const api={W,H,WHISTLE,CONE,DASH_H,DASH_V,BARK,levels,order,rngNext,newState,legal,step,tally,moves,runs,bot,
+const api={W,H,WHISTLE,CONE,SLIPPER,DASH_H,DASH_V,BARK,levels,order,rngNext,newState,legal,step,tally,moves,runs,bot,
   band,recipe,gen,genStep,selfTest:()=>traces(api)};
 return api;
 })();
@@ -1197,6 +1291,8 @@ let anim=null, hint=null,point=false,lastInput=0,currentTask,preview,changing,be
 const ids=SIM.order;
 // TEXT
 const text={
+  "slipper":["Kapeć","Slipper","Pantoffel"],
+  "tipSlipper":["Ktoś schował kapeć między zabawkami! Przesuwaj go w dół pole po polu albo ułóż pod nim trójkę, a sam spadnie. Na samym dole wraca do domku.","Somebody has hidden a slipper among the toys! Drag it down one square at a time, or make a match under it and it drops by itself. At the very bottom it goes back home.","Jemand hat einen Pantoffel zwischen den Spielsachen versteckt! Schiebe ihn Feld für Feld nach unten oder bilde unter ihm eine Dreierreihe, dann fällt er von selbst. Ganz unten kommt er wieder nach Hause."],
   "walk":["Spacer z Raną","A walk with Rana","Spaziergang mit Rana"],
   "walk_dog":["Psi spacer","A walk with {dog}","Spaziergang mit {dog}"],
   "walkLine":["Patyki: {have}/{need}","Sticks: {have}/{need}","Stöcke: {have}/{need}"],
@@ -1959,7 +2055,8 @@ function openJobs(){
 }
 const knownLevel=id=>typeof id==='string'&&/^L[0-9]+$/.test(id)&&
   (ids.includes(id)||(+id.slice(1)>=21&&Number.isSafeInteger(+id.slice(1))&&id[1]!=='0'));
-const levelData=id=>SIM.levels[id]||SIM.recipe(+id.slice(1));
+// A stored attempt without a toy goal still belongs to the original draft.
+const levelData=(id,s)=>SIM.levels[id]||SIM.recipe(+id.slice(1),!s.goals.some(g=>g.type==='toy'));
 function nextLevel(levels=save.levels){
   let n=1;
   while(levels[ids[n-1]||'L'+n]?.won) n++;
@@ -2044,11 +2141,13 @@ function fresh(){
 const record=()=>({won:false,best:0,tries:0,lossStreak:0});
 function usableAttempt(a){
   if(!a||!knownLevel(a.level)||!Number.isFinite(a.seed)) return false;
-  const s=a.state,def=levelData(a.level);
-  if(!s||s.lv!==a.level||s.seed!==a.seed||s.over!==null||s.kinds!==def.kinds||
+  const s=a.state;
+  if(!Array.isArray(s?.goals)||!s.goals.every(g=>g)) return false;
+  const def=levelData(a.level,s),toy=def.goals.some(g=>g.type==='toy');
+  if(s.lv!==a.level||s.seed!==a.seed||s.over!==null||s.kinds!==def.kinds||
      !Number.isInteger(s.moves)||s.moves<=0||!Number.isInteger(s.rs)||s.rs<0||s.rs>4294967295) return false;
   const array=(xs,n,ok)=>Array.isArray(xs)&&xs.length===n&&xs.every(ok);
-  for(const [key,max] of Object.entries({t:7,sp:3,burr:1,mud:2,box:3,hole:1}))
+  for(const [key,max] of Object.entries({t:toy?8:7,sp:3,burr:1,mud:2,box:3,hole:1}))
     if(!array(s[key],56,v=>Number.isInteger(v)&&v>=(key==='t'?-1:0)&&v<=max)) return false;
   if(!array(s.queue,7,q=>Array.isArray(q)&&q.every(Number.isInteger))||!Array.isArray(s.ev)) return false;
   if(!array(s.goals,def.goals.length,(g,i)=>g&&g.type===def.goals[i].type&&g.kind===def.goals[i].kind&&
@@ -5480,7 +5579,21 @@ function puddle(n){
   for(const [x,y] of [[6,13],[71,70]]) place(x,y,.27,()=>paw('#ddb17c'),-.3);
   if(n>1) stroke('M58 14 Q84 4 87 18','#d5a774',4);
 }
+function toySlipper(){
+  const edge='#193f33',felt='#2F6B4F',fleece='#fff1cc';
+  // Two layers of felt, with the low heel tucked behind the fleece.
+  paint('M4 54Q3 39 31 38L93 48Q99 53 96 64Q94 76 65 77L32 78Q5 78 4 54Z','#1d4e3e',edge,3);
+  paint('M4 52C6 36 24 31 44 23L61 37C79 37 96 37 96 51Q97 67 67 68L32 70Q3 70 4 52Z',felt,edge,3);
+  paint('M53 36C69 43 91 36 92 49Q93 58 61 59L51 53Z','#14382f');
+  paint('M57 55Q73 42 92 48Q95 57 62 59Z','#789978');
+  sew('M10 58Q17 66 34 65L67 63Q86 63 92 55','#f5d898',2.4);
+  paint('M39 27Q37 19 45 18Q53 12 58 20Q67 20 66 30Q73 35 68 42Q72 50 64 54Q60 62 53 56Q44 56 46 48Q51 35 39 27Z',fleece,'#997653',2);
+  stroke('M46 23Q56 24 59 36M58 43L56 49',MILK,5);
+  paint('M10 32Q5 26 12 22Q14 15 21 18Q28 13 31 21Q39 23 35 30Q38 36 31 39Q27 46 20 42Q14 45 12 39Q5 38 10 32Z',fleece,'#997653',2);
+  oval(19,27,6,6,MILK);
+}
 function piece(k,sp=0,burr=0){
+  if(k===SIM.SLIPPER){toySlipper();return;}
   if(k===0) place(50,50,.94,()=>bone(),-Math.PI/6);
   if(k===1){
     dot(50,50,37,'#b7d445','#658534',3.5);
@@ -5655,7 +5768,7 @@ function drawBoard(time){
     if(lift||i===selected&&!anim){
       rect(a+1,b+1,n-2,n-2,9,'#fff6bfcc',GREEN,3);k=1.12;w=-4;
     }
-    if(f?.hit?.includes(i)){
+    if(t!==SIM.SLIPPER&&f?.hit?.includes(i)){
       k=f.p<.23?1+f.p*.46:Math.max(0,1.1*(1-f.p)/.77);
       for(let j=0;j<6;j++) dot(a+n*(.5+Math.cos(j*1.05)*f.p*.61),b+n*(.5+Math.sin(j*1.05)*f.p*.61),4*(1-f.p),MILK);
     }
@@ -5665,7 +5778,8 @@ function drawBoard(time){
     const pic=sprite([t,sp,r,box].join(),()=>box?boxArt(box):piece(t,sp,r));
     c.drawImage(pic,a+(1-k)*n/2,b+w+(1-k)*n/2,n*k,n*k);
   }
-  for(let i=0;i<56;i++) if(i!==from&&i!==to) render(i);
+  for(let i=0;i<56;i++) if(i!==from&&i!==to&&!f?.home?.includes(i)) render(i);
+  if(f?.home) for(const i of f.home) render(i,0,(8*n-y(i))*f.p*f.p);
   if(moving){
     if(to>=0) render(to,-moving.dx,-moving.dy);
     render(from,moving.dx,moving.dy,!!press);
@@ -5812,6 +5926,7 @@ $('scene').onclick=e=>{
   }
 };
 function finishMove(){
+  if(anim?.waves?.some(w=>w.home)) hud();
   anim=null;$('mix').hidden=true;
   resetHint();drawBoard(0);
   if(state.over) result();
@@ -5828,9 +5943,11 @@ function act(u,drag){
         return [n,x+7*y];
       });
       eventStart=ev.length;
+      if(!hit.length) return;
       const water=u.type==='water'&&!waves.length?u.y:null;
       waves.push({water,s,hit,fires,p:0});
-    },placed=>{
+    },(placed,home)=>{
+      if(!home&&!waves.length) return; // A plain carry has no clear animation.
       const drop=Array(56).fill(0);
       for(let x=0;x<7;x++){
         const slots=[];
@@ -5840,6 +5957,11 @@ function act(u,drag){
         slots.forEach((i,j)=>{
           drop[i]=j<sources.length?(i-sources[j])/7:Math.floor(i/7)+fresh-(j-sources.length);
         });
+      }
+      if(home){
+        // The fall ends with the slipper still visible. Its slot refills after it slides out.
+        for(const i of home) placed.t[i]=SIM.SLIPPER;
+        waves.push({home,s:placed,fires:[],p:0});
       }
       waves[waves.length-1].distances=drop;
     });
@@ -5859,7 +5981,7 @@ function act(u,drag){
       if(state.over==='won'||state.over==='lost'&&WALK_LOST) addSticks(1);
       saveLevel();
     }
-    hud();
+    hud(motion&&waves.some(w=>w.home)?before.goals:state.goals);
   } else note(180,88,.19);
   if(motion){
     const i=index(u),j=i+delta[u.dir],edge=check.reason==='edge';
@@ -5882,17 +6004,25 @@ function animateMove(t){
   const a=anim,d=Math.max(0,t-a.begin);
   if(d<a.duration) a.frame.moving=a.slide(d/a.duration);
   else {
-    const elapsed=d-a.duration,len=340,n=Math.floor(elapsed/len);
+    let part=d-a.duration,n=0;
+    while(n<a.waves.length){
+      const len=a.waves[n].home?432:340;
+      if(part<len) break;
+      part-=len;n++;
+    }
     if(n>=a.waves.length){
-      if(state.ev.includes('shuffle')&&a.waves.length&&elapsed-a.waves.length*len<1000){
+      if(state!==a.before&&state.ev.includes('shuffle')&&part<1000){
         $('mix').hidden=false;a.frame=null;
       } else {finishMove();return;}
     } else {
       a.frame=a.waves[n];
-      if(n!==a.idx){pop(a.frame,n);a.idx=n;}
-      const part=elapsed%len;
-      if(part<158) a.frame.p=part/158;
-      else a.frame={s:a.waves[n+1]?.s||state,drop:a.frame.distances,p:(part-158)/(len-158)};
+      if(n!==a.idx){
+        pop(a.frame,n);a.idx=n;
+        if(a.frame.home) hud(a.frame.s.goals);
+      }
+      const effect=a.frame.home?250:158;
+      if(part<effect) a.frame.p=part/effect;
+      else a.frame={s:a.waves[n+1]?.s||state,drop:a.frame.distances,p:(part-effect)/182};
     }
   }
   drawBoard(t);
@@ -6223,23 +6353,25 @@ function home(){
   if(from==='map') openMap();
   pending();
 }
-function hud(){
+function hud(toyCounts=state.goals){
   $('level').textContent=tr('level',{n:+state.lv.slice(1)||state.lv});
   $('hud-moves').textContent=state.moves;
   const goals=$('hud-goals');
   goals.replaceChildren();
-  for(const g of state.goals){
+  for(const goal of state.goals){
+    const g=goal.type==='toy'?toyCounts.find(v=>v.type==='toy'):goal;
     const chip=document.createElement('div'),met=g.have===g.need;
     chip.className='goal'+(met?' met':'');
     chip.dataset.have=g.have;chip.dataset.need=g.need;
     const count=g.have+'/'+g.need;
-    const key=g.type==='collect'?'tile'+g.kind:g.type==='cone'?'pine':g.type;
+    const key=g.type==='collect'?'tile'+g.kind:g.type==='cone'?'pine':g.type==='toy'?'slipper':g.type;
     label(chip,tr(key)+' '+count);
     icon(chip,36,()=>{
       if(g.type==='collect') piece(g.kind);
       if(g.type==='box') boxArt(1);
       if(g.type==='mud') puddle(1);
       if(g.type==='cone') piece(7);
+      if(g.type==='toy') place(-2,1,.97,toySlipper);
       if(g.type==='burr') burrs(true);
     });
     if(met) icon(chip,22,()=>stroke('M12 52L40 82L90 15',GREEN,14));
@@ -6272,14 +6404,21 @@ function startLevel(level,seed,opts={},tips=false){
   }
   state=SIM.newState(definition,seed??1,options);
   canAvailable=state.cans>0;
+  const key='tip'+id;
+  const firstToy=tips&&state.goals.some(g=>g.type==='toy')&&!save.seen.tipSlipper;
+  tipKey=firstToy?'tipSlipper':text[key]&&!save.seen[key]?key:save.cans&&!save.seen.tipCan?'tipCan':null;
+  if(firstToy) save.seen.tipSlipper=true; // Same write as the fresh attempt.
   if(real) saveLevel(marked);
   firstWin=false;point=id==='L01';
   sizeBoard();hud();resetHint();drawBoard(0);
-  const key='tip'+id;
-  tipKey=text[key]&&!save.seen[key]?key:save.cans&&!save.seen.tipCan?'tipCan':null;
   if(tips&&tipKey){
     $('tip-text').textContent=tr(tipKey);
-    art($('tip-art'),120,120,tipKey==='tipCan'?wateringCan:()=>tipPicture(id));show('tip');
+    if(firstToy) art($('tip-art'),120,120,()=>{
+      place(0,-8,1,()=>layer(toySlipper));
+      stroke('M50 76V94M40 85L50 95L60 85',GREEN,5);
+    });
+    else art($('tip-art'),120,120,tipKey==='tipCan'?wateringCan:()=>tipPicture(id));
+    show('tip');
   } else if(state.over) result();
   return clone(state);
 }
@@ -6289,7 +6428,7 @@ function resumeLevel(){
   canAvailable=false;
   state=save.attempt.state;
   state.cans=save.cans||0;
-  definition=levelData(state.lv);
+  definition=levelData(state.lv,state);
   point=state.lv==='L01'&&(!state.ev.length||
     state.ev[0]!=='swap'&&state.moves===definition.moves+mercy(state.lv)+(save.attempt.relaxed===true?RELAXED_MOVES:0));
   sizeBoard();hud();resetHint();drawBoard(0);
@@ -6630,10 +6769,11 @@ function bind(){
   $('tab-workshop').onclick=()=>setView('workshop');
   $('btn-level').onclick=()=>save.attempt?resumeLevel():playNext();
   $('btn-next').onclick=playNext;
-  $('btn-again').onclick=()=>startLevel(real?state.lv:definition,real?undefined:state.seed+1);
+  $('btn-again').onclick=()=>startLevel(real?state.lv:definition,real?undefined:state.seed+1,{},
+    real&&+state.lv.slice(1)>=21&&SIM.band(+state.lv.slice(1))==='SL');
   $('btn-home').onclick=$('btn-result-home').onclick=home;
   $('story').onclick=advance;
-  $('btn-tip-ok').onclick=()=>{save.seen[tipKey]=true;write();show();};
+  $('btn-tip-ok').onclick=()=>{if(tipKey!=='tipSlipper'){save.seen[tipKey]=true;write();}show();};
   $('btn-task-go').onclick=buy;
   $('btn-order-go').onclick=buy;
   $('btn-look-ok').onclick=choose;
@@ -6651,7 +6791,7 @@ function bind(){
   };
 }
 // HOOK
-window.__game={step:11,walk,walkAdd,claimWalk,origin,neighbourCenter,orders,code,readCode,useCode,copyCode,pasteCode,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
+window.__game={step:12,walk,walkAdd,claimWalk,origin,neighbourCenter,orders,code,readCode,useCode,copyCode,pasteCode,tr,dog:activeDog,setDog,relaxed,setRelaxed,view,setView,title:TITLE,sim:SIM,screen,card,lang,save:()=>clone(save),setAnim,
   places,whim,claimWhim,
   whimAdd(n){if(addWhim(whim(),n)){write();updateHome();}},
   startLevel:(level,seed,opts)=>startLevel(level,seed,opts),state:()=>clone(state),act:u=>act(u),
