@@ -2440,7 +2440,7 @@ Object.assign(stories,{
 const isMade=id=>isOrder(id)||gifts.includes(id);
 const missionDefs=SIM.missions;
 const neighbours=['01','07','08'];
-const playable=['O01'];
+const playable=['O01','O07'];
 const sets={};
 for(const who of neighbours){
   const list=Object.keys(missionDefs).filter(id=>id.startsWith('M'+who)).sort();
@@ -6061,17 +6061,17 @@ function clearing(h){
       flower(-6,-4,.71,'#ffd7bc');
     });
   });
-  change.pond();
-  perch(6,()=>{
+  forestLayer('pond',change.pond,()=>perch(6,()=>{
     oval(0,31,29,4,'#77bdc5');stroke('M-31 27Q-22 33 -6 30M2 30Q17 33 32 27','#d6f5ea',2.3);
-  });
-  change.post();place(113,y(374),1,change.hill);
-  perch(7,()=>{
+  }));
+  forestLayer('hill',()=>{
+    change.post();place(113,y(374),1,change.hill);
+  },()=>perch(7,()=>{
     if(change.mole>1){change.sill();return;}
     layer(()=>paint('M-41 25Q-24 18 -6 26Q9 21 22 27Q43 21 48 38Q19 44 -2 41L-46 42Z','#ab7145','#6c4027'));
     for(let j=0;j<14;j++) dot(j*17%79-38,29+j*7%10,1+j%3,j%2?'#76442e':'#d19b61');
-  });
-  change.heap();
+  }));
+  forestLayer('heap',change.heap);
   if(change.frog<2) fern(358,y(412),1.55,-.55);
   if(!change.hedgehog) fern(2,y(412),.94,.37);
   wildflowers(69,y(417),1.04);if(change.frog<2) wildflowers(348,y(373),.92);
@@ -6256,24 +6256,30 @@ function swatch(cv,id,look){
 const roomBase=document.createElement('canvas');
 let shopFrame;
 let growth=null;
-function growHeap(time,h){
-  const p=Math.max(0,Math.min(1,(time-growth.start)/320)),y=398*h/418;
-  place(35,y,.9+.1*p,()=>leafHeap(growth.hedgehog,growth.looks));
+const growthFeet={
+  '01':{name:'heap',x:35,y:398},
+  '07':{name:'pond',x:235,y:366}
+};
+function forestLayer(name,draw,front){
+  if(growth?.name===name){growth.draw=draw;growth.front=front;return;}
+  draw();front?.();
+}
+function growChange(time,h){
+  const a=growth.x,y=growth.y*h/418,p=Math.max(0,Math.min(1,(time-growth.start)/320));
+  place(a,y,.9+.1*p,()=>place(-a,-y,1,growth.draw));
   for(let i=0;i<8;i++){
-    const x=35+(i-3)*20*p,b=y-14-(64+i%3*25)*Math.sin(p*2.7);
+    const x=a+(i-3)*20*p,b=y-14-(64+i%3*25)*Math.sin(p*2.7);
     place(x,b,1-p,()=>rect(-3,-2,7,5,1,i%2?GOLD:MILK),p*7+i);
   }
+  growth.front?.();
 }
 function buildRoom(){
   const el=$('scene'),w=el.clientWidth,h=el.clientHeight;
   if(!w||!h) return;
-  if(growth){
-    if(view()==='path'&&card()==='none'&&lively()){drawRoom(performance.now());return;}
-    growth=null;
-  }
+  if(growth&&(view()!=='path'||card()!=='none'||!lively())) growth=null;
   // Story lines and badges can change without recutting the workshop underneath.
   const item=wallItem();
-  const frame=view()==='path'?['path',w,h,orders()?.n,claimed('W7'),JSON.stringify(forestStage())].join('|'):
+  const frame=view()==='path'?['path',w,h,orders()?.n,claimed('W7'),growth?.name,JSON.stringify(forestStage())].join('|'):
     atSite()?['site',w,h,...stages.map(done)].join('|'):
     insideShop()?[w,h,lookFor('T07'),done('C01')&&!(anim?.job==='C01'&&anim.progress<.52),
     done('C12'),item,item&&lookFor(item),...Object.keys(shopPieces).map(lookFor)].join('|'):null;
@@ -6341,8 +6347,8 @@ function drawRoom(time){
   const y=k=>(el.height*baseline()+k*roomScale*SCALE)*360/el.width;
   if(view()==='path'){
     const h=el.height*360/el.width;
+    if(growth) growChange(time,h);
     forestEyes(time,h);
-    if(growth) growHeap(time,h);
     for(const id of playable){
       const b=bubble(id,h);
       if(!b) continue;
@@ -6769,6 +6775,7 @@ function wishArt(w){
 }
 function tipPicture(id){
   if(id.startsWith('M01')) place(5,14,.72,()=>{leafSquare(1);leafTail('E');});
+  else if(id.startsWith('M07')){riverSquare(3);boatPiece('red');}
   else if(id==='L01'){
     place(5,26,.42,()=>piece(1));place(54,26,.42,()=>piece(0));
     stroke('M27 21H70L62 13M70 21L62 28',GREEN,5);
@@ -6870,19 +6877,40 @@ function burst(i,k,at,{x,y,n}){
       dx:n*r*Math.cos(a),dy:n*(r*Math.sin(a)-.86),spin:a%5-2.5,size:n*(.18+.09*Math.random())});
   }
 }
+function boatMoves(s,placed){
+  const moves=[];
+  s.t.forEach((t,from)=>{
+    if(t!==SIM.BOAT) return;
+    const row=from/7|0,bank=row*7,enter=placed.fleet[row]<s.fleet[row];
+    const x=placed.t.slice(bank,bank+7).indexOf(SIM.BOAT);
+    const to=bank+(enter||x<0?6:x);
+    if(to!==from) moves.push({from,to,enter});
+  });
+  return moves;
+}
 function damagePictures(w,placed){
   const s=w.s;
+  const burr=s.fleet?placed.burr.slice():placed.burr;
+  if(s.fleet){
+    w.routes=boatMoves(s,placed);
+    // Compare damage before a replacement moves the bank tile to the finish.
+    for(const {to,enter} of w.routes) if(enter){burr[to-6]=burr[to];burr[to]=0;}
+  }
   w.bursts=[];
   for(const i of w.hit) if(s.t[i]>=0&&s.t[i]<7) w.bursts.push([i,s.t[i]]);
   for(let i=0;i<56;i++){
     if(s.box[i]>placed.box[i]) w.bursts.push([i,8]);
-    if(s.burr[i]>placed.burr[i]) w.bursts.push([i,9]);
+    if(s.burr[i]>burr[i]) w.bursts.push([i,9]);
     if(s.t[i]===7&&placed.t[i]!==7) w.bursts.push([i,7]);
     if(s.mud[i]>placed.mud[i]) w.bursts.push([i,10]);
   }
   // A new special can occupy the very square that earned a tile.
   // Use the hit colours above, but only spend the actual per-goal delta.
   w.credits=[];
+  if(w.routes){
+    const j=s.goals.findIndex(g=>g.type==='boat');
+    for(const {to} of w.routes) if(j>=0&&to%7===6) w.credits.push({i:to,j,boat:true});
+  }
   if(s.hid){
     const j=s.goals.findIndex(g=>g.type==='mouse');
     for(let i=0;i<56;i++) if(s.hid[i]&&!placed.hid[i]) w.credits.push({i,j,mouse:true});
@@ -6902,15 +6930,16 @@ function damagePictures(w,placed){
 const CLEAR_MS=158;
 function queueFlights(w,at,{x,y,n}){
   let delay=0;
-  for(const {i,j,mouse} of w.credits||[]){
+  for(const {i,j,mouse,boat} of w.credits||[]){
     if(flights.length===24){
       const last=flights.reduce((a,b)=>a.at>b.at?a:b);
       last.arrivals.push(j);
       continue;
     }
     const pic=$('hud-goals').children[j].firstChild;
-    flights.push({at:at+(mouse?CLEAR_MS:delay),x:x+(i%7+.5)*n,y:y+((i/7|0)+.5)*n,n,j,pic,arrivals:[j]});
-    if(!mouse) delay+=35;
+    const wait=boat?CLEAR_MS+182:mouse?CLEAR_MS:delay;
+    flights.push({at:at+wait,x:x+(i%7+.5)*n,y:y+((i/7|0)+.5)*n,n,j,pic,arrivals:[j]});
+    if(!mouse&&!boat) delay+=35;
   }
 }
 function goalNumber(j,hop=false){
@@ -7082,11 +7111,24 @@ function drawEffects(t){
   drawFlights(t);
   drawConfetti(t);
 }
+function sailColours(s){
+  const rows=[];
+  if(s.fleet){
+    let colour=0;
+    definition.map.forEach((line,y)=>{
+      if(line.includes('d')) rows[y]=['red','yellow','blue','green'][colour++];
+    });
+  }
+  return rows;
+}
 function drawBoard(time){
   if(!state) return;
   const n=cellSize(),f=anim?.frame,s=f?.s||state;
   c=board.getContext('2d');c.clearRect(0,0,7*n,8*n);
   const x=i=>i%7*n,y=i=>(i/7|0)*n;
+  const sails=sailColours(s),boats=f?.boats;
+  const river=s.fleet?.map((waiting,row)=>waiting||s.t.slice(row*7,row*7+7).includes(SIM.BOAT));
+  if(boats) for(const {from} of boats) river[from/7|0]=true;
   rect(0,0,7*n,8*n,0,'#ae8058');
   for(let i=0;i<56;i++){
     const a=x(i),b=y(i);
@@ -7094,6 +7136,7 @@ function drawBoard(time){
     rect(a+1,b+1,n-2,n-2,6,i%2?'#e4c69c':'#dcb88a');
     rect(a+6,b+4,n*.49,1,0,'#ffe9b770');
     rect(a+n*.38,b+n-6,n*.53,1,0,'#6d41171a');
+    if(river?.[i/7|0]) place(a,b,n/100,()=>riverSquare(i%7));
     const depth=s.mud[i];
     if(depth) c.drawImage(s.hid?sprite('leaf'+depth,()=>leafSquare(depth)):
       sprite('m'+depth,()=>puddle(depth)),a,b,n,n);
@@ -7111,11 +7154,20 @@ function drawBoard(time){
     const a=x(i)+dx,b=y(i)+dy;
     const t=s.t[i],sp=s.sp[i],r=s.burr[i],box=s.box[i];
     if(!box&&t===-1) return;
+    if(boats){
+      const source=i-7*d;
+      if(t===SIM.BOAT&&boats.some(m=>(m.from/7|0)===(i/7|0))) return;
+      const trade=boats.find(m=>m.from===source||m.enter&&m.from%7===0&&m.to===source);
+      if(trade){
+        place(x(trade.from)+n*(1-f.p),b,n/100,()=>piece(t,sp));
+        return;
+      }
+    }
     let k=lift?1.13:1,w=0;
     if(lift||i===selected&&!anim){
       rect(a+1,b+1,n-2,n-2,9,'#fff6bfcc',GREEN,3);k=1.12;w=-4;
     }
-    if(t!==SIM.SLIPPER&&f?.hit?.includes(i)){
+    if(t!==SIM.SLIPPER&&t!==SIM.BOAT&&f?.hit?.includes(i)){
       k=f.p<.23?1+f.p*.46:Math.max(0,1.1*(1-f.p)/.77);
       if(!anim.pictures) for(let j=0;j<6;j++) dot(a+n*(.5+Math.cos(j*1.05)*f.p*.61),b+n*(.5+Math.sin(j*1.05)*f.p*.61),4*(1-f.p),MILK);
     }
@@ -7123,7 +7175,11 @@ function drawBoard(time){
       w=lively()?Math.sin(time/94)*3:0;rect(a+2,b+2,n-4,n-4,9,null,point?GREEN:MILK,2.4);
     }
     const wet=t===4&&s.hid&&s.mud[i]===2;
-    const pic=sprite([t,sp,r,box].join()+(wet?'wet':''),()=>box?boxArt(box):piece(t,sp,r,wet));
+    const look=sails[i/7|0],key=[t,sp,r,box].join();
+    const pic=t===SIM.BOAT?sprite('boat'+look,()=>boatPiece(look)):
+      s.fleet&&box?sprite('logs'+box,()=>logArt(box)):
+      s.fleet&&r?sprite('reeds'+key,()=>{piece(t,sp);reedClumps(false,3);}):
+      sprite(key+(wet?'wet':''),()=>box?boxArt(box):piece(t,sp,r,wet));
     const land=landing.get(i),p=land?((time||performance.now())-land.at)/150:0;
     const squash=p>0&&p<1?land.amount*Math.sin(Math.PI*p):0;
     const width=n*k*(1+squash),height=n*k*(1-squash);
@@ -7142,6 +7198,14 @@ function drawBoard(time){
     if(to>=0) render(to,-moving.dx,-moving.dy);
     render(from,moving.dx,moving.dy,!!press);
   }
+  if(boats) for(const {from,to,enter} of boats){
+    const look=sails[from/7|0],tilt=-.055*Math.sin(Math.PI*f.p);
+    place(x(from)+(x(to)-x(from))*f.p,y(from),n/100,()=>boatPiece(look,tilt));
+    if(enter) place((f.p-1)*n,y(from),n/100,()=>boatPiece(look,tilt));
+  }
+  if(s.fleet) s.fleet.forEach((waiting,row)=>{
+    if(waiting) place(0,row*n,n/100,()=>boatTab(waiting));
+  });
   if(f?.water!=null){
     const y=(f.water+.5)*n;
     c.globalAlpha=1-f.p*.75;
@@ -7347,7 +7411,8 @@ function act(u,drag){
       const drop=Array(56).fill(0);
       for(let x=0;x<7;x++){
         const slots=[];
-        for(let i=49+x;i>=0;i-=7) if(!placed.hole[i]&&!placed.box[i]) slots.push(i);
+        for(let i=49+x;i>=0;i-=7) if(!placed.hole[i]&&!placed.box[i]&&
+          placed.t[i]!==SIM.BOAT&&placed.t[i]!==SIM.MOLE) slots.push(i);
         const sources=slots.filter(i=>placed.t[i]>=0);
         const fresh=slots.length-sources.length;
         slots.forEach((i,j)=>{
@@ -7385,7 +7450,7 @@ function act(u,drag){
     });
     hud();
   } else note(180,88,.19);
-  if(motion){
+  if(motion&&(!check.ok||!before.fleet||lively())){
     const i=index(u),j=i+delta[u.dir],edge=check.reason==='edge';
     const dx=u.dir==='E'?1:u.dir==='W'?-1:0,dy=u.dir==='N'?-1:u.dir==='S'?1:0;
     const start=(drag?Math.abs(drag.dx+drag.dy):0)/cellSize();
@@ -7446,7 +7511,11 @@ function animateMove(t){
       a.frame=a.waves[n];
       const effect=a.frame.home?250:CLEAR_MS;
       if(part<effect) a.frame.p=part/effect;
-      else a.frame={s:a.waves[n+1]?.s||state,drop:a.frame.distances,longest:a.frame.longest,p:Math.min(1,(part-effect)/182)};
+      else {
+        const {distances,longest,routes}=a.frame,p=Math.min(1,(part-effect)/182);
+        const boats=a.pictures&&p<1&&routes?.length?routes:null;
+        a.frame={s:a.waves[n+1]?.s||state,drop:distances,longest,p,boats};
+      }
     }
   }
   drawBoard(t);
@@ -7841,11 +7910,12 @@ function hud(){
     label(chip,tr(key)+' '+count);
     icon(chip,36,()=>{
       if(g.type==='collect') piece(g.kind);
-      if(g.type==='box') boxArt(1);
+      if(g.type==='boat') boatPiece('red');
+      if(g.type==='box') state.fleet?logArt(1):boxArt(1);
       if(g.type==='mud') puddle(1);
       if(g.type==='cone') piece(7);
       if(g.type==='toy') place(-2,1,.97,toySlipper);
-      if(g.type==='burr') burrs(true);
+      if(g.type==='burr') state.fleet?reedClumps(true):burrs(true);
       if(g.type==='mouse') foundMouse(1);
     });
     goals.append(chip);
@@ -8039,7 +8109,8 @@ function advance(){
   if(beat==='endChapter'){returnMap=false;setView('room');}
   write();
   if(beat.startsWith('call')){missionCard('O'+beat.slice(4,6));return;}
-  if(beat.startsWith('thanks01')&&lively()) growth={...forestStage(),start:performance.now()};
+  const foot=beat.startsWith('thanks')&&growthFeet[beat.slice(6,8)];
+  if(foot&&lively()) growth={...foot,start:performance.now()};
   if(beat==='beatB12'||beat==='beatC12'||beat==='endWorkshop'){
     closeMap();setView('workshop');pending();
   } else if(gifts.includes(beat.slice(-3))){
