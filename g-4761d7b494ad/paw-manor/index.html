@@ -6057,15 +6057,13 @@ function drawBoard(time){
   }
   const moving=f?.moving||press;
   const from=moving?.i,to=moving?.j;
+  const above=(d,p)=>n*d*(anim.pictures?1-Math.min(1,p*p*f.longest/d):(1-p)**2);
   function render(i,dx=0,dy=0,lift=false){
     const d=f?.drop?.[i];
-    if(d){
-      const q=Math.min(1,f.p/Math.sqrt(d/f.longest));
-      dy-=n*d*(anim.pictures?1-q*q:(1-f.p)**2);
-    }
+    if(d) dy-=above(d,f.p);
     if(party&&!s.box[i]){
       const phase=((time||performance.now())-party.at-42*(i%7+7-(i/7|0)))/255;
-      if(phase>0&&phase<1) dy-=.2*n*Math.sin(phase*Math.PI);
+      if(phase>0&&phase<1) dy-=.1*n*Math.sin(phase*Math.PI);
     }
     const a=x(i)+dx,b=y(i)+dy;
     const t=s.t[i],sp=s.sp[i],r=s.burr[i],box=s.box[i];
@@ -6085,7 +6083,14 @@ function drawBoard(time){
     const land=landing.get(i),p=land?((time||performance.now())-land.at)/150:0;
     const squash=p>0&&p<1?land.amount*Math.sin(Math.PI*p):0;
     const width=n*k*(1+squash),height=n*k*(1-squash);
-    c.drawImage(pic,a+(n-width)/2,b+w+(1-k)*n/2+n*k*squash,width,height);
+    // A falling piece leaves a soft trail: sharp edges rushing through a square flicker (WCAG 2.3.1).
+    const trail=d&&f.p<1?5:1;
+    for(let j=0;j<trail;j++){
+      const up=j?above(d,Math.max(0,f.p-j*.1))-above(d,f.p):0;
+      c.globalAlpha=1/(j+1);
+      c.drawImage(pic,a+(n-width)/2,b-up+w+(1-k)*n/2+n*k*squash,width,height);
+    }
+    c.globalAlpha=1;
   }
   for(let i=0;i<56;i++) if(i!==from&&i!==to&&!f?.home?.includes(i)) render(i);
   if(f?.home) for(const i of f.home) render(i,0,(8*n-y(i))*f.p*f.p);
@@ -6340,7 +6345,10 @@ function animateMove(t){
   else {
     let part=d-a.duration,n=0;
     while(n<a.waves.length){
-      const w=a.waves[n],len=w.home?432:340;
+      const w=a.waves[n],next=a.waves[n+1];
+      const clear=w.home?250:158,fallen=clear+182;
+      // In a chain the board rests before the next clear, or it flickers (WCAG 2.3.1).
+      const len=next&&!next.home?500:fallen;
       if(n>a.idx){
         pop(w,a.chain);a.idx=n;
         if(!w.home) a.chain++;
@@ -6357,12 +6365,11 @@ function animateMove(t){
           }
         });
       }
-      const clear=w.home?250:158;
       if(a.pictures&&!w.falling&&part>=clear){
         startFall(w,t-part+clear);w.falling=true;
       }
+      if(part>=fallen&&w.longest&&!w.landed){knock();w.landed=true;}
       if(part<len) break;
-      if(w.longest&&!w.landed){knock();w.landed=true;}
       part-=len;n++;
     }
     if(n>=a.waves.length){
@@ -6373,7 +6380,7 @@ function animateMove(t){
       a.frame=a.waves[n];
       const effect=a.frame.home?250:158;
       if(part<effect) a.frame.p=part/effect;
-      else a.frame={s:a.waves[n+1]?.s||state,drop:a.frame.distances,longest:a.frame.longest,p:(part-effect)/182};
+      else a.frame={s:a.waves[n+1]?.s||state,drop:a.frame.distances,longest:a.frame.longest,p:Math.min(1,(part-effect)/182)};
     }
   }
   drawBoard(t);
