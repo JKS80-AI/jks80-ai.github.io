@@ -553,14 +553,13 @@ function exchange(t,a,b){
 // R17: a slipper can trade places with the toy beside it.
 const pair=(s,a,b)=>free(s,a)?free(s,b)||s.t[b]===SLIPPER:s.t[a]===SLIPPER&&free(s,b);
 // The working array is private, even when the caller freezes its entire state.
-// Beside a slipper only a run counts, a special does not go off by itself there.
-function matches(s,t,a,b){
-  if((special(s,a)||special(s,b))&&t[a]!==SLIPPER&&t[b]!==SLIPPER) return true;
+function joins(t,a,b){
   exchange(t,a,b);
   const ok=tile(t[a])&&through(t,a,t[a])||tile(t[b])&&through(t,b,t[b]);
   exchange(t,a,b);
   return ok;
 }
+const matches=(s,t,a,b)=>!!(special(s,a)||special(s,b))||joins(t,a,b);
 function legal(s,u){
   const a=at(u.x,u.y), b=a+offset[u.dir], inside=u.x>=0&&u.x<W&&u.y>=0&&u.y<H;
   let reason;
@@ -681,14 +680,15 @@ function wave(s,u,n,list,observe){
         all=true;
         s.ev.push(event('fire',6,a),event('fire',6,b));
         cells.forEach(i=>hit.add(i));
-      } else if(wa||wb){
+      } else if((wa||wb)&&s.t[wa?b:a]!==SLIPPER){
         const w=wa?a:b,k=s.t[wa?b:a];
         s.ev.push(event('fire',6,w));
         hit.add(w);spent=w;  // R6 b: the swapped whistle counts as fired; a chain never fires it again
         cells.forEach(i=>{if(s.t[i]===k) add(i);});
       } else {
-        if(s.sp[a]) fire.add(a);
-        if(s.sp[b]) fire.add(b);
+        // Beside a slipper a whistle has no kind to call: it picks one as in a blast.
+        if(special(s,a)) fire.add(a);
+        if(special(s,b)) fire.add(b);
       }
       list=runs(s);
     }
@@ -869,7 +869,12 @@ function obstacles(s,u){
 function bot(s){
   const toy=s.goals.some(g=>g.type==='toy'&&g.have<g.need);
   let best=null,high=-Infinity;
-  for(const u of moves(s)){
+  // The levels are measured without a special set off by a slipper alone. It stays the player's own idea.
+  const all=moves(s),plain=toy?all.filter(u=>{
+    const a=at(u.x,u.y),b=a+offset[u.dir];
+    return s.t[a]!==SLIPPER&&s.t[b]!==SLIPPER||joins(s.t.slice(),a,b);
+  }):all;
+  for(const u of plain.length?plain:all){
     const test=copy(s);
     wave(test,u,1,[]);
     // Initial progress and mass are constant across all candidate moves.
@@ -1361,7 +1366,7 @@ const ids=SIM.order;
 // TEXT
 const text={
   "slipper":["Kapeć","Slipper","Pantoffel"],
-  "tipSlipper":["Ktoś schował kapeć między zabawkami! Ułóż pod nim trójkę, a spadnie. Przesunąć go możesz tylko wtedy, gdy powstanie przy tym trójka. Na samym dole wróci do domku.","Somebody has hidden a slipper among the toys! Make a match under it and it drops. You can only slide it if that makes a match. At the very bottom it goes back home.","Jemand hat einen Pantoffel zwischen den Spielsachen versteckt! Bilde unter ihm eine Dreierreihe, dann fällt er. Verschieben kannst du ihn nur, wenn dabei eine Dreierreihe entsteht. Ganz unten kommt er wieder nach Hause."],
+  "tipSlipper":["Ktoś schował kapeć między zabawkami! Ułóż pod nim trójkę, a spadnie. Przesunąć go możesz tylko wtedy, gdy powstanie przy tym trójka. Możesz go też zamienić miejscami ze Zrywem, Hau lub Gwizdkiem. Na samym dole wróci do domku.","Somebody has hidden a slipper among the toys! Make a match under it and it drops. You can only slide it if that makes a match, or swap it with a Dash, a Bark or a Whistle. At the very bottom it goes back home.","Jemand hat einen Pantoffel zwischen den Spielsachen versteckt! Bilde unter ihm eine Dreierreihe, dann fällt er. Verschieben kannst du ihn nur, wenn dabei eine Dreierreihe entsteht, oder im Tausch mit Sprint, Wuff oder Pfeife. Ganz unten kommt er wieder nach Hause."],
   "walk":["Spacer z Raną","A walk with Rana","Spaziergang mit Rana"],
   "walk_dog":["Psi spacer","A walk with {dog}","Spaziergang mit {dog}"],
   "walkLine":["Patyki: {have}/{need}","Sticks: {have}/{need}","Stöcke: {have}/{need}"],
