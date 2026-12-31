@@ -550,11 +550,14 @@ const special=(s,i)=>s.t[i]===6?6:s.sp[i];
 function exchange(t,a,b){
   const tmp=t[a]; t[a]=t[b]; t[b]=tmp;
 }
+// R17: a slipper can trade places with the toy beside it.
+const pair=(s,a,b)=>free(s,a)?free(s,b)||s.t[b]===SLIPPER:s.t[a]===SLIPPER&&free(s,b);
 // The working array is private, even when the caller freezes its entire state.
+// Beside a slipper only a run counts, a special does not go off by itself there.
 function matches(s,t,a,b){
-  if(special(s,a)||special(s,b)) return true;
+  if((special(s,a)||special(s,b))&&t[a]!==SLIPPER&&t[b]!==SLIPPER) return true;
   exchange(t,a,b);
-  const ok=through(t,a,t[a])||through(t,b,t[b]);
+  const ok=tile(t[a])&&through(t,a,t[a])||tile(t[b])&&through(t,b,t[b]);
   exchange(t,a,b);
   return ok;
 }
@@ -570,7 +573,7 @@ function legal(s,u){
     if(!s.brooms) reason='nobroom';
     else if(!inside||s.t[a]===SLIPPER||s.t[a]<0&&!s.box[a]) reason='empty';
   } else if(!inside||!near[a].includes(b)) reason='edge';
-  else if(!free(s,a)||!free(s,b)) reason='fixed';
+  else if(!pair(s,a,b)) reason='fixed';
   else if(!matches(s,s.t.slice(),a,b)) reason='nomatch';
   return reason?{ok:false,reason}:{ok:true};
 }
@@ -579,8 +582,8 @@ function moves(s){
   const out=[];
   if(s.over) return out;
   const t=s.t.slice();
-  const can=(i,j)=>free(s,j)&&matches(s,t,i,j);
-  for(let i=0;i<N;i++) if(free(s,i)){
+  const can=(i,j)=>pair(s,i,j)&&matches(s,t,i,j);
+  for(let i=0;i<N;i++){
     if(col(i)<6&&can(i,i+1)) out.push(swap(col(i),row(i),'E'));
     if(i<49&&can(i,i+7)) out.push(swap(col(i),row(i),'S'));
   }
@@ -589,9 +592,9 @@ function moves(s){
 // R8. Stop at the first swap.
 function stuck(s){
   const t=s.t.slice();
-  for(let i=0;i<N;i++) if(free(s,i)){
-    if(col(i)<6&&free(s,i+1)&&matches(s,t,i,i+1)) return false;
-    if(i<49&&free(s,i+7)&&matches(s,t,i,i+7)) return false;
+  for(let i=0;i<N;i++){
+    if(col(i)<6&&pair(s,i,i+1)&&matches(s,t,i,i+1)) return false;
+    if(i<49&&pair(s,i,i+7)&&matches(s,t,i,i+7)) return false;
   }
   return true;
 }
@@ -800,6 +803,19 @@ function sink(s){
     for(let j=i+W;j<N;j+=W) if(emptySlot(s,j)) total++;
   return total;
 }
+// What square j costs a slipper above it: 10 when nothing can ever clear it from there (holes on both sides, no three
+// downwards), 5 in the bottom row, which is fed only from above, else 1.
+function price(s,j){
+  const x=col(j),y=row(j),open=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&!s.hole[at(x,y)];
+  if([-2,-1,0].some(d=>[0,1,2].every(q=>open(x+d+q,y)))) return y===H-1?5:1;
+  return [0,1,2].every(q=>open(x,y+q))?1:10;
+}
+// The way home from cell i: the slots under it.
+function under(s,i){
+  let total=0;
+  for(let j=i+W;j<N;j+=W) if(!s.hole[j]&&!s.box[j]) total+=price(s,j);
+  return total;
+}
 // The tiles after the fall. New ones are unknown (-1).
 function dropped(s){
   const t=s.t.slice();
@@ -859,7 +875,10 @@ function bot(s){
     // Initial progress and mass are constant across all candidate moves.
     const [stirred,proximity]=obstacles(test,u);
     // A row a slipper falls counts as two goal cells, a match ready under one as one.
-    const ready=toy?aim(test):0,gain=progress(test)+(toy?2*sink(test)+Math.min(1,ready):0);
+    // So does a row that a slipper swap brings it nearer home.
+    const a=at(u.x,u.y),b=a+offset[u.dir];
+    const way=s.t[a]===SLIPPER?under(s,a)-under(s,b):s.t[b]===SLIPPER?under(s,b)-under(s,a):0;
+    const ready=toy?aim(test):0,gain=progress(test)+(toy?2*(sink(test)+way)+Math.min(1,ready):0);
     const score=((gain*512+stirred+ready)*256-mass(test))*16+proximity;
     if(score>high){high=score;best=u;}
   }
@@ -1219,7 +1238,7 @@ function draft(n,salt){
   return {id:'L'+n,kinds,map,goals,pre};
 }
 
-// carried: the draft of step 12, when a slipper could be moved by hand. Old saves still hold its boards.
+// carried: the draft of step 12, when a slipper could be carried anywhere. Old saves still hold its boards.
 function draftSl(n,salt,carried=false){
   const t=tier(n),r={rs:(Math.imul(n,0xC2B2AE35)+Math.imul(salt,0x632BE5AB))>>>0};
   const k=1+draw(r,1+Math.min(2,Math.floor((t+1)/2))),three=k===3&&!carried;
@@ -1258,7 +1277,7 @@ function draftSl(n,salt,carried=false){
 const made=[],maps=new Set(order.map(id=>levels[id].map.join('/')));
 const measuring=new Map(),finished=new Map(),oldSalts=new Map(),carrySalts=new Map();
 const levelCopy=lv=>JSON.parse(JSON.stringify(lv));
-// was: the level this number had before slippers (true), or while they were moved by hand ('carried').
+// was: the level this number had before slippers (true), or while they could be carried ('carried').
 function recipe(n,was){
   while(made.length<=n-FIRST){
     const m=FIRST+made.length;
@@ -1342,7 +1361,7 @@ const ids=SIM.order;
 // TEXT
 const text={
   "slipper":["Kapeć","Slipper","Pantoffel"],
-  "tipSlipper":["Ktoś schował kapeć między zabawkami! Nie da się go przesunąć, ale gdy ułożysz pod nim trójkę, sam spadnie. Na samym dole wróci do domku.","Somebody has hidden a slipper among the toys! You can't move it, but make a match under it and it drops by itself. At the very bottom it goes back home.","Jemand hat einen Pantoffel zwischen den Spielsachen versteckt! Er lässt sich nicht verschieben. Bilde unter ihm eine Dreierreihe, dann fällt er von selbst. Ganz unten kommt er wieder nach Hause."],
+  "tipSlipper":["Ktoś schował kapeć między zabawkami! Ułóż pod nim trójkę, a spadnie. Przesunąć go możesz tylko wtedy, gdy powstanie przy tym trójka. Na samym dole wróci do domku.","Somebody has hidden a slipper among the toys! Make a match under it and it drops. You can only slide it if that makes a match. At the very bottom it goes back home.","Jemand hat einen Pantoffel zwischen den Spielsachen versteckt! Bilde unter ihm eine Dreierreihe, dann fällt er. Verschieben kannst du ihn nur, wenn dabei eine Dreierreihe entsteht. Ganz unten kommt er wieder nach Hause."],
   "walk":["Spacer z Raną","A walk with Rana","Spaziergang mit Rana"],
   "walk_dog":["Psi spacer","A walk with {dog}","Spaziergang mit {dog}"],
   "walkLine":["Patyki: {have}/{need}","Sticks: {have}/{need}","Stöcke: {have}/{need}"],
@@ -2106,7 +2125,7 @@ function openJobs(){
 }
 const knownLevel=id=>typeof id==='string'&&/^L[0-9]+$/.test(id)&&
   (ids.includes(id)||(+id.slice(1)>=21&&Number.isSafeInteger(+id.slice(1))&&id[1]!=='0'));
-// A stored attempt from before slippers, or with a slipper that was moved by hand (six kinds), keeps its level.
+// A stored attempt from before slippers, or with a slipper that could be carried (six kinds), keeps its level.
 const carried=s=>s.kinds===6&&s.goals.some(g=>g.type==='toy');
 const levelData=(id,s)=>SIM.levels[id]||
   SIM.recipe(+id.slice(1),carried(s)?'carried':!s.goals.some(g=>g.type==='toy'));
@@ -2117,7 +2136,7 @@ function nextLevel(levels=save.levels){
 }
 const mercy=id=>save.levels[id]?.lossStreak>=4?6:save.levels[id]?.lossStreak>=2?3:0;
 const RELAXED_MOVES = 5;
-const CARRIED_MOVES = 30; // once, for a board made when slippers were moved by hand
+const CARRIED_MOVES = 30; // once, for a board made when slippers could be carried
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const calm=()=>save.settings.calm??reduced.matches;
 const lively=()=>motion&&!calm();
@@ -6795,7 +6814,7 @@ function hud(){
   }
 }
 let tipKey,canAvailable=false;
-// seen.tipSlipper belongs to the older tip, about moving a slipper by hand.
+// seen.tipSlipper belongs to the older tip, about carrying a slipper.
 const newToy=()=>state.goals.some(g=>g.type==='toy')&&!save.seen.tipSlipperFall;
 function slipperArt(){
   art($('tip-art'),120,120,()=>{
