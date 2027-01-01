@@ -43,6 +43,7 @@ button:disabled,button[aria-disabled=true]{background:#dcd8ce;color:#756e64;box-
 small{position:absolute;bottom:44px;font-size:.74rem;letter-spacing:.04em}
 header{height:44px;flex:none;width:100%;display:flex;align-items:center;padding:0 6px;font-weight:780;gap:2px}
 header b{flex:1;padding-left:5px;font-weight:800;font-size:1.03rem}
+.large-text[lang=de] #level.hill{letter-spacing:-.04em}
 #wallet{display:flex;gap:6px;align-items:center;padding:6px 15px;position:relative;border-radius:18px;background:#edd4a1}
 #wallet:after{border-color:#b48850;inset:3px}
 @media(max-width:340px){#wallet{padding:6px 9px}}
@@ -2440,7 +2441,7 @@ Object.assign(stories,{
 const isMade=id=>isOrder(id)||gifts.includes(id);
 const missionDefs=SIM.missions;
 const neighbours=['01','07','08'];
-const playable=['O01','O07'];
+const playable=['O01','O07','O08'];
 const sets={};
 for(const who of neighbours){
   const list=Object.keys(missionDefs).filter(id=>id.startsWith('M'+who)).sort();
@@ -6258,7 +6259,8 @@ let shopFrame;
 let growth=null;
 const growthFeet={
   '01':{name:'heap',x:35,y:398},
-  '07':{name:'pond',x:235,y:366}
+  '07':{name:'pond',x:235,y:366},
+  '08':{name:'hill',x:113,y:374}
 };
 function forestLayer(name,draw,front){
   if(growth?.name===name){growth.draw=draw;growth.front=front;return;}
@@ -6776,6 +6778,10 @@ function wishArt(w){
 function tipPicture(id){
   if(id.startsWith('M01')) place(5,14,.72,()=>{leafSquare(1);leafTail('E');});
   else if(id.startsWith('M07')){riverSquare(3);boatPiece('red');}
+  else if(id.startsWith('M08')){
+    place(1,26,.47,molePiece);
+    place(51,26,.46,()=>{crackedEarth();crackArrow();});
+  }
   else if(id==='L01'){
     place(5,26,.42,()=>piece(1));place(54,26,.42,()=>piece(0));
     stroke('M27 21H70L62 13M70 21L62 28',GREEN,5);
@@ -6890,6 +6896,16 @@ function boatMoves(s,placed){
 }
 function damagePictures(w,placed){
   const s=w.s;
+  if(s.trail&&s.trail.length>placed.trail.length){
+    const from=s.t.indexOf(SIM.MOLE),to=s.trail[0];
+    w.jump={from,to};
+    // Compare damage at the pre-trade squares. The fall still uses the traded board.
+    placed={...placed};
+    for(const key of ['t','sp','burr']){
+      const a=placed[key]=placed[key].slice();
+      [a[from],a[to]]=[a[to],a[from]];
+    }
+  }
   const burr=s.fleet?placed.burr.slice():placed.burr;
   if(s.fleet){
     w.routes=boatMoves(s,placed);
@@ -6907,6 +6923,7 @@ function damagePictures(w,placed){
   // A new special can occupy the very square that earned a tile.
   // Use the hit colours above, but only spend the actual per-goal delta.
   w.credits=[];
+  if(w.jump) w.credits.push({i:w.jump.to,j:s.goals.findIndex(g=>g.type==='mole'),mole:true});
   if(w.routes){
     const j=s.goals.findIndex(g=>g.type==='boat');
     for(const {to} of w.routes) if(j>=0&&to%7===6) w.credits.push({i:to,j,boat:true});
@@ -6925,21 +6942,22 @@ function damagePictures(w,placed){
     }
   });
   w.made=w.hit.filter(i=>placed.sp[i]||placed.t[i]===6);
+  if(w.jump) w.made=w.made.map(i=>i===w.jump.to?w.jump.from:i);
   w.completed=s.goals.some((g,j)=>g.have<g.need&&placed.goals[j].have===g.need);
 }
 const CLEAR_MS=158;
 function queueFlights(w,at,{x,y,n}){
   let delay=0;
-  for(const {i,j,mouse,boat} of w.credits||[]){
+  for(const {i,j,mouse,boat,mole} of w.credits||[]){
     if(flights.length===24){
       const last=flights.reduce((a,b)=>a.at>b.at?a:b);
       last.arrivals.push(j);
       continue;
     }
     const pic=$('hud-goals').children[j].firstChild;
-    const wait=boat?CLEAR_MS+182:mouse?CLEAR_MS:delay;
+    const wait=mole?CLEAR_MS+160:boat?CLEAR_MS+182:mouse?CLEAR_MS:delay;
     flights.push({at:at+wait,x:x+(i%7+.5)*n,y:y+((i/7|0)+.5)*n,n,j,pic,arrivals:[j]});
-    if(!mouse&&!boat) delay+=35;
+    if(!mouse&&!boat&&!mole) delay+=35;
   }
 }
 function goalNumber(j,hop=false){
@@ -7140,6 +7158,7 @@ function drawBoard(time){
     const depth=s.mud[i];
     if(depth) c.drawImage(s.hid?sprite('leaf'+depth,()=>leafSquare(depth)):
       sprite('m'+depth,()=>puddle(depth)),a,b,n,n);
+    if(i===s.trail?.[0]) c.drawImage(sprite('cracks',crackedEarth),a,b,n,n);
   }
   const moving=f?.moving||press;
   const from=moving?.i,to=moving?.j;
@@ -7147,7 +7166,7 @@ function drawBoard(time){
   function render(i,dx=0,dy=0,lift=false){
     const d=f?.drop?.[i];
     if(d) dy-=above(d,f.p);
-    if(party&&!s.box[i]){
+    if(party&&!s.box[i]&&s.t[i]!==SIM.MOLE){
       const phase=((time||performance.now())-party.at-42*(i%7+7-(i/7|0)))/255;
       if(phase>0&&phase<1) dy-=.1*n*Math.sin(phase*Math.PI);
     }
@@ -7167,7 +7186,7 @@ function drawBoard(time){
     if(lift||i===selected&&!anim){
       rect(a+1,b+1,n-2,n-2,9,'#fff6bfcc',GREEN,3);k=1.12;w=-4;
     }
-    if(t!==SIM.SLIPPER&&t!==SIM.BOAT&&f?.hit?.includes(i)){
+    if(t!==SIM.SLIPPER&&t!==SIM.BOAT&&t!==SIM.MOLE&&f?.hit?.includes(i)){
       k=f.p<.23?1+f.p*.46:Math.max(0,1.1*(1-f.p)/.77);
       if(!anim.pictures) for(let j=0;j<6;j++) dot(a+n*(.5+Math.cos(j*1.05)*f.p*.61),b+n*(.5+Math.sin(j*1.05)*f.p*.61),4*(1-f.p),MILK);
     }
@@ -7176,7 +7195,12 @@ function drawBoard(time){
     }
     const wet=t===4&&s.hid&&s.mud[i]===2;
     const look=sails[i/7|0],key=[t,sp,r,box].join();
-    const pic=t===SIM.BOAT?sprite('boat'+look,()=>boatPiece(look)):
+    if(t===SIM.MOLE&&f?.up<1){
+      place(a,b,n/100,()=>molePiece(f.up));
+      return;
+    }
+    const pic=t===SIM.MOLE?sprite('hill',molePiece):
+      t===SIM.BOAT?sprite('boat'+look,()=>boatPiece(look)):
       s.fleet&&box?sprite('logs'+box,()=>logArt(box)):
       s.fleet&&r?sprite('reeds'+key,()=>{piece(t,sp);reedClumps(false,3);}):
       sprite(key+(wet?'wet':''),()=>box?boxArt(box):piece(t,sp,r,wet));
@@ -7206,6 +7230,10 @@ function drawBoard(time){
   if(s.fleet) s.fleet.forEach((waiting,row)=>{
     if(waiting) place(0,row*n,n/100,()=>boatTab(waiting));
   });
+  if(s.trail){
+    const i=s.trail[0]??s.t.indexOf(SIM.MOLE);
+    place(x(i),y(i),n/100,()=>s.trail.length>1?crackArrow(time):lastPost(lookFor('O08')||'yellow'));
+  }
   if(f?.water!=null){
     const y=(f.water+.5)*n;
     c.globalAlpha=1-f.p*.75;
@@ -7450,7 +7478,7 @@ function act(u,drag){
     });
     hud();
   } else note(180,88,.19);
-  if(motion&&(!check.ok||!before.fleet||lively())){
+  if(motion&&(!check.ok||!before.fleet&&!before.trail||lively())){
     const i=index(u),j=i+delta[u.dir],edge=check.reason==='edge';
     const dx=u.dir==='E'?1:u.dir==='W'?-1:0,dy=u.dir==='N'?-1:u.dir==='S'?1:0;
     const start=(drag?Math.abs(drag.dx+drag.dy):0)/cellSize();
@@ -7510,11 +7538,15 @@ function animateMove(t){
     } else {
       a.frame=a.waves[n];
       const effect=a.frame.home?250:CLEAR_MS;
-      if(part<effect) a.frame.p=part/effect;
+      if(part<effect){
+        a.frame.p=part/effect;
+        if(a.frame.jump) a.frame.up=Math.min(1,(effect-part)/110);
+      }
       else {
-        const {distances,longest,routes}=a.frame,p=Math.min(1,(part-effect)/182);
+        const {distances,longest,routes,jump}=a.frame,p=Math.min(1,(part-effect)/182);
         const boats=a.pictures&&p<1&&routes?.length?routes:null;
         a.frame={s:a.waves[n+1]?.s||state,drop:distances,longest,p,boats};
+        if(jump) a.frame.up=Math.min(1,(part-effect)/160);
       }
     }
   }
@@ -7542,7 +7574,7 @@ function tick(t){
   else if(screen()==='home'&&lively()&&card()==='none') drawRoom(t);
   else if(ready()&&!press&&!picking){
     if(!hint&&t-lastInput>=IDLE){hint=SIM.bot(state);drawBoard(t);}
-    else if(lively()&&(hint||state.hid&&t%5200<700)) drawBoard(t);
+    else if(lively()&&(hint||state.trail?.length>1||state.hid&&t%5200<700)) drawBoard(t);
   }
   drawEffects(t);
   requestAnimationFrame(tick);
@@ -7895,6 +7927,7 @@ function home(){
 }
 function hud(){
   const id=state.lv;
+  $('level').classList.toggle('hill',!!state.trail);
   $('level').textContent=knownMission(id)?
     tr('missionLevel',{who:tr(tasks['O'+id.slice(1,3)].guest),n:missionNumber(id)}):
     tr('level',{n:+id.slice(1)||id});
@@ -7911,6 +7944,7 @@ function hud(){
     icon(chip,36,()=>{
       if(g.type==='collect') piece(g.kind);
       if(g.type==='boat') boatPiece('red');
+      if(g.type==='mole') molePiece();
       if(g.type==='box') state.fleet?logArt(1):boxArt(1);
       if(g.type==='mud') puddle(1);
       if(g.type==='cone') piece(7);
